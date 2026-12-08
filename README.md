@@ -2,6 +2,8 @@
 
 Website acara Year End Party & Reunian di villa Rumah Pun Pun, Megamendung, Bogor (31 Des 2026 – 2 Jan 2027).
 
+**Website:** https://keviinss.github.io/year-end-party/
+
 ## Fitur
 
 - Countdown otomatis: menuju keberangkatan → menuju tahun baru 2027 → sisa acara
@@ -36,9 +38,8 @@ Semua data ada di `js/main.js`:
 | Waktu countdown (WIB) | `START`, `NY`, `END` |
 | Budget per orang | `700000` di fungsi `bud` |
 
-## Deploy ke GitHub Pages
+## Deploy
 
-1. Push repo ini ke GitHub.
-2. Buka **Settings → Pages**.
-3. Di **Build and deployment**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu **Save**.
-4. Tunggu 1–2 menit, website tersedia di `https://<username>.github.io/<nama-repo>/`.
+Website di-host di GitHub Pages dari branch `main`, folder `/ (root)`. Setiap `git push` ke `main` otomatis meng-update https://keviinss.github.io/year-end-party/ dalam 1–2 menit.
+
+Status deploy bisa dilihat di tab **Actions** repo (workflow *pages build and deployment*).
