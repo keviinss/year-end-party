@@ -34,12 +34,39 @@ $("#tea").innerHTML=Array.from({length:7},(_,i)=>`<path d="M${-20+i*10} ${560+i*
 $("#pc").textContent=PEOPLE.length;
 $("#ppl").innerHTML=PEOPLE.map((p,i)=>`<div class="p"><span class="av col-${i%NCOL}">${esc(p[0])}</span>${esc(p)}</div>`).join("");
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let mode="2";
+// pengacak tim: default 4 vs 4 + 1 wasit + 1 dokumentasi
+let mode="vs",groups=null,timer=null;
 const DIVS=["Acara","Logistik","Konsumsi","Dokumentasi"];
-const deal=()=>{const names=mode==="div"?DIVS:Array.from({length:+mode},(_,i)=>"Tim "+"ABC"[i]);const g=names.map(()=>[]);shuffle(PEOPLE).forEach((p,i)=>g[i%names.length].push(p));
-$("#teams").innerHTML=names.map((n,i)=>`<div class="team col-${i}"><h4>${n}</h4><ol>${g[i].map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>`).join("")};
-$("#mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;document.querySelectorAll("#mode button").forEach(x=>x.setAttribute("aria-pressed",x===b));deal()});
-$("#shuf").addEventListener("click",deal);deal();
+const OUT=new Set(store.get("yep-out",[]).filter(p=>PEOPLE.includes(p)));
+const active=()=>PEOPLE.filter(p=>!OUT.has(p));
+const drawWho=()=>{$("#who").innerHTML=PEOPLE.map(p=>`<button class="chip" data-p="${esc(p)}" aria-pressed="${!OUT.has(p)}">${esc(p)}</button>`).join("")};
+// wasit & dokumentasi diambil dulu, sisanya dibagi rata ke Tim A dan Tim B
+const plan=ppl=>{const sh=shuffle(ppl);
+if(mode==="vs"){if(sh.length<4)return null;const rest=sh.slice(2);
+return[{n:"Tim A",c:0,list:rest.filter((_,i)=>i%2===0)},{n:"Tim B",c:1,list:rest.filter((_,i)=>i%2===1)},{n:"Wasit",c:3,role:1,list:[sh[0]]},{n:"Dokumentasi",c:5,role:1,list:[sh[1]]}]}
+const names=mode==="div"?DIVS:["Tim A","Tim B","Tim C"];if(sh.length<names.length)return null;
+const G=names.map((n,i)=>({n,c:i,list:[]}));sh.forEach((p,i)=>G[i%G.length].list.push(p));return G};
+const busy=on=>{$("#shuf").disabled=on;$("#tcopy").disabled=on;$("#shuf").textContent=on?"Mengacak...":"Acak lagi"};
+const deal=anim=>{clearInterval(timer);const ppl=active();groups=plan(ppl);const box=$("#teams");
+box.className="teams"+(mode==="vs"?" vs":"");
+const need=mode==="vs"?4:mode==="div"?DIVS.length:3;
+$("#tmsg").textContent=!groups?`Minimal ${need} orang buat format ini, sekarang baru ${ppl.length}.`:mode==="vs"&&ppl.length!==10?`Format idealnya 10 orang. Sekarang ${ppl.length} orang, jadi ${groups[0].list.length} vs ${groups[1].list.length}.`:"";
+if(!groups){box.innerHTML="";busy(false);$("#tcopy").disabled=true;return}
+box.innerHTML=groups.map(g=>`<div class="team col-${g.c}${g.role?" role":""}"><h4>${g.n}</h4><ol>${g.list.map(()=>`<li class="slot"></li>`).join("")}</ol></div>`).join("");
+const slots=[...box.querySelectorAll(".slot")],finals=groups.flatMap(g=>g.list);
+if(!anim||matchMedia("(prefers-reduced-motion: reduce)").matches){slots.forEach((s,i)=>{s.textContent=finals[i];s.classList.add("set")});busy(false);return}
+// nama berputar acak, lalu berhenti satu per satu
+busy(true);const t0=performance.now();
+timer=setInterval(()=>{const t=performance.now()-t0;let left=0;
+slots.forEach((s,i)=>{if(s.classList.contains("land"))return;if(t>=700+i*160){s.textContent=finals[i];s.classList.add("land","set")}else{s.textContent=ppl[Math.random()*ppl.length|0];left++}});
+if(!left){clearInterval(timer);busy(false)}},70)};
+$("#who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=b.dataset.p;OUT.has(p)?OUT.delete(p):OUT.add(p);store.set("yep-out",[...OUT]);drawWho();deal(false)});
+$("#mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.getAttribute("aria-pressed")==="true")return;mode=b.dataset.m;document.querySelectorAll("#mode button").forEach(x=>x.setAttribute("aria-pressed",x===b));deal(true)});
+$("#shuf").addEventListener("click",()=>deal(true));
+$("#tcopy").addEventListener("click",async e=>{const b=e.currentTarget;if(!groups)return;
+const txt="Pembagian tim YEP Puncak\n"+groups.map(g=>`${g.n}: ${g.list.join(", ")}`).join("\n");
+try{await navigator.clipboard.writeText(txt);b.textContent="Tersalin!"}catch(err){b.textContent="Gagal salin"}setTimeout(()=>b.textContent="Salin hasil",2000)});
+drawWho();deal(false);$("#shuf").textContent="Acak sekarang";
 // games
 const ICON={music:'<circle cx="18" cy="40" r="8" fill="#ffd166"/><circle cx="42" cy="34" r="8" fill="#ffd166"/><path d="M24 40V12l26-6v28" stroke="#ffd166" stroke-width="5" fill="none"/>',straw:'<rect x="10" y="20" width="36" height="8" rx="4" transform="rotate(-25 28 24)" fill="#ff7a45"/><rect x="14" y="34" width="36" height="8" rx="4" transform="rotate(-25 32 38)" fill="#7fe3e0"/><circle cx="46" cy="14" r="5" fill="#f3f1e8"/>',wolf:'<circle cx="28" cy="28" r="22" fill="#c6a5ff"/><path d="M14 24l6-14 6 10h4l6-10 6 14-14 18z" fill="#10231c"/>',ball:'<rect x="6" y="14" width="44" height="28" rx="14" fill="#5fb878"/><circle cx="18" cy="28" r="5" fill="#10231c"/><circle cx="38" cy="24" r="3" fill="#10231c"/><circle cx="38" cy="32" r="3" fill="#10231c"/>'};
 const GAMES=[["Tebak lagu","Smart TV villa","music","Indoor","Putar potongan lagu, tim paling cepat nebak judul dapat poin."],["Estafet sedotan","Sedotan","straw","Outdoor","Oper barang pakai sedotan di mulut, tim tercepat sampai ujung menang."],["Werewolf","Kartu","wolf","Indoor","Werewolf vs warga. Cocok buat malam sebelum renungan."],["FIFA","Stick, laptop","ball","Indoor","Turnamen gugur 1 lawan 1 atau 2 lawan 2."]];

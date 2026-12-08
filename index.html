@@ -1,174 +1,404 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Year End Party Puncak</title>
-<meta name="claude:search" content="Halaman acara Year End Party dan reunian di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pengacak tim dan divisi, roda pemilih game, pembagi peran werewolf, estimasi budget, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<nav><div class="wrap"><b>YEP Puncak '26</b><span class="links"><a href="#rundown">Rundown</a><a href="#peserta">Peserta</a><a href="#games">Games</a><a href="#budget">Budget</a><a href="#lokasi">Lokasi</a></span></div></nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Year End Party Puncak</title>
+    <meta
+      name="claude:search"
+      content="Halaman acara Year End Party dan reunian di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pengacak tim dan divisi, roda pemilih game, pembagi peran werewolf, estimasi budget, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <b>YEP Puncak '26</b
+        ><span class="links"
+          ><a href="#rundown">Rundown</a><a href="#peserta">Peserta</a
+          ><a href="#games">Games</a><a href="#budget">Budget</a
+          ><a href="#lokasi">Lokasi</a></span
+        >
+      </div>
+    </nav>
 
-<header class="hero">
-<svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs>
-<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6150"/><stop offset="1" stop-color="#173e33"/></linearGradient>
-<linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7a52"/><stop offset="1" stop-color="#1a4a34"/></linearGradient>
-<linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d9461"/><stop offset="1" stop-color="#0c231d"/></linearGradient>
-<linearGradient id="pool" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3e0"/><stop offset="1" stop-color="#2a9fb0"/></linearGradient>
-<radialGradient id="glow"><stop offset="0" stop-color="#ffb46b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb46b" stop-opacity="0"/></radialGradient>
-<g id="burst"><circle r="60" fill="none" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/><circle r="34" fill="none" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/></g>
-</defs>
-<g id="stars" fill="#fff"></g>
-<circle cx="1080" cy="110" r="34" fill="#f6f0d6"/><circle cx="1094" cy="100" r="30" fill="#0e2a33"/>
-<g class="fw">
-<use href="#burst" x="760" y="150" stroke="#ffd166"/>
-<use href="#burst" x="930" y="230" stroke="#ff6f9c" class="d1"/>
-<use href="#burst" x="620" y="250" stroke="#7fe3e0" class="d2"/>
-</g>
-<path d="M0 470 C150 380 300 400 430 430 S700 340 860 380 1100 350 1200 400 V700 H0Z" fill="url(#h1)"/>
-<path d="M0 540 C200 470 380 500 560 520 S900 450 1200 500 V700 H0Z" fill="url(#h2)"/>
-<g id="tea" stroke="#5fb878" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"></g>
-<g transform="translate(760 455)">
-<rect x="-12" y="168" width="290" height="14" rx="7" fill="#06140f" opacity=".5"/>
-<rect x="0" y="60" width="250" height="115" fill="#e9dcc4"/><rect x="0" y="60" width="250" height="18" fill="#cdbb9b"/>
-<path d="M-24 66 L125 -10 L274 66Z" fill="#7a2f22"/><path d="M125 -10 L274 66 H200Z" fill="#5c2117"/>
-<g fill="#ffc86b"><rect x="22" y="92" width="38" height="44" rx="3"/><rect x="80" y="92" width="38" height="44" rx="3"/><rect x="190" y="92" width="38" height="44" rx="3"/></g>
-<rect x="136" y="100" width="36" height="75" rx="3" fill="#5c2117"/>
-<circle cx="125" cy="120" r="150" fill="url(#glow)" opacity=".4"/>
-</g>
-<ellipse cx="640" cy="630" rx="120" ry="26" fill="url(#pool)"/><ellipse cx="640" cy="626" rx="98" ry="15" fill="#b9f3ef" opacity=".35"/>
-<path d="M0 610 C200 570 420 600 560 640 S900 610 1200 600 V700 H0Z" fill="url(#h3)"/>
-<g transform="translate(300 560)">
-<circle cx="0" cy="10" r="90" fill="url(#glow)"/>
-<path d="M-12 -40 q-14 -30 6 -56 q-8 28 14 40 q-4 -22 8 -34" fill="none" stroke="#d6d1c2" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
-<path d="M-46 0 H46 L36 26 H-36Z" fill="#2b2b2b"/><rect x="-50" y="-6" width="100" height="8" rx="3" fill="#555"/>
-<path d="M-30 -8 q8 -22 16 -6 q6 -20 14 -2 q8 -18 14 2 q8 -14 12 6Z" fill="#ff7a45"/>
-<path d="M-30 26 L-40 64 M30 26 L40 64" stroke="#2b2b2b" stroke-width="6"/>
-</g>
-<g fill="#0b2019"><path d="M70 640 l26 -110 26 110Z"/><path d="M120 650 l34 -150 34 150Z"/><path d="M1110 640 l28 -120 28 120Z"/></g>
-</svg>
-<div class="wrap band hgrid">
-<div>
-<h1>Year End Party &amp; Reunian<span>Puncak, Bogor 2026 → 2027</span></h1>
-<ul class="meta"><li>31 Des – 2 Jan</li><li>Villa 2 malam 3 hari</li><li>10–15 orang</li><li>±Rp700rb/orang</li></ul>
-<p>Bukan sekadar tahun baruan. Kita kumpul lagi kayak dulu, seru-seruan bareng, sebelum makin sibuk sama urusan masing-masing.</p>
-</div>
-<div class="cd" aria-live="polite">
-<p class="lbl" id="cdl">Menuju keberangkatan</p>
-<div class="cdg"><div><span class="num" id="dd">0</span><small>hari</small></div><div><span class="num" id="hh">00</span><small>jam</small></div><div><span class="num" id="mm">00</span><small>menit</small></div><div><span class="num" id="ss">00</span><small>detik</small></div></div>
-<div class="bar"><i id="bar"></i></div>
-<p class="sub" id="cds">Kamis, 31 Des 2026 · 15.00 WIB otw villa</p>
-</div>
-</div>
-</header>
+    <header class="hero">
+      <svg
+        class="scene"
+        viewBox="0 0 1200 700"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a6150" />
+            <stop offset="1" stop-color="#173e33" />
+          </linearGradient>
+          <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2f7a52" />
+            <stop offset="1" stop-color="#1a4a34" />
+          </linearGradient>
+          <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3d9461" />
+            <stop offset="1" stop-color="#0c231d" />
+          </linearGradient>
+          <linearGradient id="pool" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7fe3e0" />
+            <stop offset="1" stop-color="#2a9fb0" />
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop offset="0" stop-color="#ffb46b" stop-opacity=".75" />
+            <stop offset="1" stop-color="#ffb46b" stop-opacity="0" />
+          </radialGradient>
+          <g id="burst">
+            <circle
+              r="60"
+              fill="none"
+              stroke-width="3"
+              stroke-dasharray="2 14"
+              stroke-linecap="round"
+            />
+            <circle
+              r="34"
+              fill="none"
+              stroke-width="4"
+              stroke-dasharray="1 10"
+              stroke-linecap="round"
+            />
+          </g>
+        </defs>
+        <g id="stars" fill="#fff"></g>
+        <circle cx="1080" cy="110" r="34" fill="#f6f0d6" />
+        <circle cx="1094" cy="100" r="30" fill="#0e2a33" />
+        <g class="fw">
+          <use href="#burst" x="760" y="150" stroke="#ffd166" />
+          <use href="#burst" x="930" y="230" stroke="#ff6f9c" class="d1" />
+          <use href="#burst" x="620" y="250" stroke="#7fe3e0" class="d2" />
+        </g>
+        <path
+          d="M0 470 C150 380 300 400 430 430 S700 340 860 380 1100 350 1200 400 V700 H0Z"
+          fill="url(#h1)"
+        />
+        <path
+          d="M0 540 C200 470 380 500 560 520 S900 450 1200 500 V700 H0Z"
+          fill="url(#h2)"
+        />
+        <g
+          id="tea"
+          stroke="#5fb878"
+          stroke-opacity=".35"
+          stroke-width="5"
+          fill="none"
+          stroke-linecap="round"
+        ></g>
+        <g transform="translate(760 455)">
+          <rect
+            x="-12"
+            y="168"
+            width="290"
+            height="14"
+            rx="7"
+            fill="#06140f"
+            opacity=".5"
+          />
+          <rect x="0" y="60" width="250" height="115" fill="#e9dcc4" />
+          <rect x="0" y="60" width="250" height="18" fill="#cdbb9b" />
+          <path d="M-24 66 L125 -10 L274 66Z" fill="#7a2f22" />
+          <path d="M125 -10 L274 66 H200Z" fill="#5c2117" />
+          <g fill="#ffc86b">
+            <rect x="22" y="92" width="38" height="44" rx="3" />
+            <rect x="80" y="92" width="38" height="44" rx="3" />
+            <rect x="190" y="92" width="38" height="44" rx="3" />
+          </g>
+          <rect x="136" y="100" width="36" height="75" rx="3" fill="#5c2117" />
+          <circle cx="125" cy="120" r="150" fill="url(#glow)" opacity=".4" />
+        </g>
+        <ellipse cx="640" cy="630" rx="120" ry="26" fill="url(#pool)" />
+        <ellipse
+          cx="640"
+          cy="626"
+          rx="98"
+          ry="15"
+          fill="#b9f3ef"
+          opacity=".35"
+        />
+        <path
+          d="M0 610 C200 570 420 600 560 640 S900 610 1200 600 V700 H0Z"
+          fill="url(#h3)"
+        />
+        <g transform="translate(300 560)">
+          <circle cx="0" cy="10" r="90" fill="url(#glow)" />
+          <path
+            d="M-12 -40 q-14 -30 6 -56 q-8 28 14 40 q-4 -22 8 -34"
+            fill="none"
+            stroke="#d6d1c2"
+            stroke-opacity=".45"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <path d="M-46 0 H46 L36 26 H-36Z" fill="#2b2b2b" />
+          <rect x="-50" y="-6" width="100" height="8" rx="3" fill="#555" />
+          <path
+            d="M-30 -8 q8 -22 16 -6 q6 -20 14 -2 q8 -18 14 2 q8 -14 12 6Z"
+            fill="#ff7a45"
+          />
+          <path
+            d="M-30 26 L-40 64 M30 26 L40 64"
+            stroke="#2b2b2b"
+            stroke-width="6"
+          />
+        </g>
+        <g fill="#0b2019">
+          <path d="M70 640 l26 -110 26 110Z" />
+          <path d="M120 650 l34 -150 34 150Z" />
+          <path d="M1110 640 l28 -120 28 120Z" />
+        </g>
+      </svg>
+      <div class="wrap band hgrid">
+        <div>
+          <h1>
+            Year End Party &amp; Reunian<span>Puncak, Bogor 2026 → 2027</span>
+          </h1>
+          <ul class="meta">
+            <li>31 Des – 2 Jan</li>
+            <li>Villa 2 malam 3 hari</li>
+            <li>10–15 orang</li>
+            <li>±Rp900rb/orang</li>
+          </ul>
+          <p>
+            Bukan sekadar tahun baruan. Kita kumpul lagi kayak dulu, seru-seruan
+            bareng, sebelum makin sibuk sama urusan masing-masing.
+          </p>
+        </div>
+        <div class="cd" aria-live="polite">
+          <p class="lbl" id="cdl">Menuju keberangkatan</p>
+          <div class="cdg">
+            <div><span class="num" id="dd">0</span><small>hari</small></div>
+            <div><span class="num" id="hh">00</span><small>jam</small></div>
+            <div><span class="num" id="mm">00</span><small>menit</small></div>
+            <div><span class="num" id="ss">00</span><small>detik</small></div>
+          </div>
+          <div class="bar"><i id="bar"></i></div>
+          <p class="sub" id="cds">Kamis, 31 Des 2026 · 15.00 WIB otw villa</p>
+        </div>
+      </div>
+    </header>
 
-<section class="band" id="rundown"><div class="wrap">
-<h2>Rundown 3 hari</h2>
-<p class="lead">Dari otw Kamis sore sampai sayonara Sabtu siang. Acara yang lagi jalan otomatis ditandai pas hari H.</p>
-<div class="legend"><span class="k-rest">Waktu santai / istirahat</span><span class="k-out">Acara outdoor</span><span class="k-meal">MBG = jatah makan</span></div>
-<div class="days" id="days"></div>
-</div></section>
+    <section class="band" id="rundown">
+      <div class="wrap">
+        <h2>Rundown 3 hari</h2>
+        <p class="lead">
+          Dari otw Kamis sore sampai sayonara Sabtu siang. Acara yang lagi jalan
+          otomatis ditandai pas hari H.
+        </p>
+        <div class="legend">
+          <span class="k-rest">Waktu santai / istirahat</span
+          ><span class="k-out">Acara outdoor</span
+          ><span class="k-meal">MBG = jatah makan</span>
+        </div>
+        <div class="days" id="days"></div>
+      </div>
+    </section>
 
-<section class="band alt" id="peserta"><div class="wrap">
-<h2>Peserta</h2>
-<p class="lead"><span id="pc"></span> orang udah masuk list. Pakai pengacak di sebelah buat bagi tim game atau divisi panitia.</p>
-<div class="two">
-<div class="ppl" id="ppl"></div>
-<div class="panel inset">
-<h3>Pengacak tim</h3>
-<div class="seg" id="mode"><button data-m="2" aria-pressed="true">2 tim</button><button data-m="3" aria-pressed="false">3 tim</button><button data-m="div" aria-pressed="false">Divisi panitia</button></div>
-<button class="btn" id="shuf">Acak sekarang</button>
-<div class="teams" id="teams"></div>
-</div>
-</div>
-</div></section>
+    <section class="band alt" id="peserta">
+      <div class="wrap">
+        <h2>Peserta</h2>
+        <p class="lead">
+          <span id="pc"></span> orang udah masuk list. Pakai pengacak di sebelah
+          buat bagi tim game atau divisi panitia.
+        </p>
+        <div class="two">
+          <div class="ppl" id="ppl"></div>
+          <div class="panel inset">
+            <h3>Pengacak tim</h3>
+            <div class="seg" id="mode">
+              <button data-m="vs" aria-pressed="true">2 tim + wasit</button
+              ><button data-m="3" aria-pressed="false">3 tim</button
+              ><button data-m="div" aria-pressed="false">Divisi panitia</button>
+            </div>
+            <p class="who-lbl">
+              Yang ikut main <small>(tap nama buat keluarin)</small>
+            </p>
+            <div class="who" id="who"></div>
+            <div class="acts">
+              <button class="btn" id="shuf">Acak sekarang</button
+              ><button class="btn ghost" id="tcopy">Salin hasil</button>
+            </div>
+            <p class="note" id="tmsg" aria-live="polite"></p>
+            <div class="teams" id="teams" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="band" id="games"><div class="wrap">
-<h2>Games</h2>
-<p class="lead">Fun game I (Jum'at 14.00–17.00, outdoor 3 jam) dan fun game II (Jum'at 19.00–21.00, indoor 2 jam).</p>
-<div class="games" id="glist"></div>
-<div class="two">
-<div class="panel">
-<h3>Main apa duluan?</h3>
-<div class="wheelbox spaced">
-<div class="wheel"><svg id="wheel" viewBox="-110 -110 220 220"></svg></div>
-<div><p class="res" id="wres">Putar rodanya</p><button class="btn" id="spin">Putar</button></div>
-</div>
-</div>
-<div class="panel">
-<h3>Pembagi peran Werewolf</h3>
-<p class="note how">Oper HP gantian. Tiap orang tap namanya sendiri, lihat peran, lalu tutup. Peran ini nggantiin kartu kalau kartunya kurang.</p>
-<div class="wolf" id="wolf"></div>
-<button class="btn ghost" id="redeal">Bagikan ulang peran</button>
-<p class="note" id="wcomp"></p>
-</div>
-</div>
-</div></section>
+    <section class="band" id="games">
+      <div class="wrap">
+        <h2>Games</h2>
+        <p class="lead">
+          Fun game I (Jum'at 14.00–17.00, outdoor 3 jam) dan fun game II (Jum'at
+          19.00–21.00, indoor 2 jam).
+        </p>
+        <div class="games" id="glist"></div>
+        <div class="two">
+          <div class="panel">
+            <h3>Main apa duluan?</h3>
+            <div class="wheelbox spaced">
+              <div class="wheel">
+                <svg id="wheel" viewBox="-110 -110 220 220"></svg>
+              </div>
+              <div>
+                <p class="res" id="wres">Putar rodanya</p>
+                <button class="btn" id="spin">Putar</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Pembagi peran Werewolf</h3>
+            <p class="note how">
+              Oper HP gantian. Tiap orang tap namanya sendiri, lihat peran, lalu
+              tutup. Peran ini nggantiin kartu kalau kartunya kurang.
+            </p>
+            <div class="wolf" id="wolf"></div>
+            <button class="btn ghost" id="redeal">Bagikan ulang peran</button>
+            <p class="note" id="wcomp"></p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="band alt" id="budget"><div class="wrap">
-<h2>Budget &amp; benefit</h2>
-<p class="lead">Estimasi awal sekitar Rp700 ribuan per orang. Angka final nyusul setelah jumlah peserta pasti. Mulai nabung / nyicil dari sekarang ya.</p>
-<div class="money">
-<div class="panel inset">
-<label for="n" class="field">Kalau yang ikut <b id="nv">10</b> orang</label>
-<input type="range" id="n" min="10" max="15" value="10">
-<p class="tot-lbl">Total dana terkumpul</p>
-<div class="big" id="tot">Rp7.000.000</div>
-<p class="note" id="sav"></p>
-</div>
-<ul class="ben">
-<li>Villa 2 malam 3 hari<small>Kolam renang, billiard, fasilitas villa</small></li>
-<li>Makan 6x<small>MBG I–V di rundown + BBQ</small></li>
-<li>Snack<small>Buat break santai &amp; ngemil</small></li>
-<li>BBQ malam tahun baru<small>Kamis 22.30 sampai lewat jam 2</small></li>
-<li>Games &amp; hadiah<small>Budget games diisi saat open budget</small></li>
-<li>Dokumentasi<small>Foto bareng sebelum sayonara</small></li>
-</ul>
-</div>
-</div></section>
+    <section class="band alt" id="budget">
+      <div class="wrap">
+        <h2>Budget &amp; benefit</h2>
+        <p class="lead">
+          Estimasi awal sekitar Rp700 ribuan per orang. Angka final nyusul
+          setelah jumlah peserta pasti. Mulai nabung / nyicil dari sekarang ya.
+        </p>
+        <div class="money">
+          <div class="panel inset">
+            <label for="n" class="field"
+              >Kalau yang ikut <b id="nv">10</b> orang</label
+            >
+            <input type="range" id="n" min="10" max="15" value="10" />
+            <p class="tot-lbl">Total dana terkumpul</p>
+            <div class="big" id="tot">Rp7.000.000</div>
+            <p class="note" id="sav"></p>
+          </div>
+          <ul class="ben">
+            <li>
+              Villa 2 malam 3 hari<small
+                >Kolam renang, billiard, fasilitas villa</small
+              >
+            </li>
+            <li>Makan 6x<small>MBG I–V di rundown + BBQ</small></li>
+            <li>Snack<small>Buat break santai &amp; ngemil</small></li>
+            <li>
+              BBQ malam tahun baru<small>Kamis 22.30 sampai lewat jam 2</small>
+            </li>
+            <li>
+              Games &amp; hadiah<small
+                >Budget games diisi saat open budget</small
+              >
+            </li>
+            <li>Dokumentasi<small>Foto bareng sebelum sayonara</small></li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-<section class="band" id="lokasi"><div class="wrap">
-<h2>Lokasi: Rumah Pun Pun</h2>
-<p class="lead">Jl. Lembah Nendeut, Sukagalih, Kec. Megamendung, Kabupaten Bogor, Jawa Barat 16770</p>
-<div class="map">
-<div class="route">
-<svg viewBox="0 0 560 200" role="img" aria-label="Rute: titik kumpul, Tol Jagorawi, Gadog, Megamendung, villa">
-<path d="M30 150 C130 150 150 70 250 80 S380 160 430 110 S500 50 530 60" fill="none" stroke="#ff7a45" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
-<g font-size="15" font-weight="600" fill="#f3f1e8" class="map-lbl">
-<circle cx="30" cy="150" r="9" fill="#5fb878"/><text x="30" y="182" text-anchor="middle">Kumpul</text>
-<circle cx="170" cy="105" r="7" fill="#f3f1e8"/><text x="170" y="88" text-anchor="middle">Jagorawi</text>
-<circle cx="330" cy="118" r="7" fill="#f3f1e8"/><text x="330" y="150" text-anchor="middle">Gadog</text>
-<circle cx="440" cy="102" r="7" fill="#f3f1e8"/><text x="440" y="134" text-anchor="middle">Megamendung</text>
-<circle cx="530" cy="60" r="11" fill="#ffd166"/><text x="530" y="36" text-anchor="end">Villa</text>
-</g></svg>
-<p class="note">Jadwal otw 15.00–21.00: siap macet Puncak malam tahun baru, cek info ganjil-genap / one way sebelum jalan.</p>
-</div>
-<div class="panel stack">
-<p class="m0">Hawa Megamendung dingin kalau malam. Kolam ada, bawa baju renang.</p>
-<a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Rumah+Pun+Pun+Jl.+Lembah+Nendeut+Sukagalih+Megamendung+Bogor" target="_blank" rel="noopener">Buka di Google Maps</a>
-<button class="btn ghost" id="copy">Salin alamat</button>
-</div>
-</div>
-</div></section>
+    <section class="band" id="lokasi">
+      <div class="wrap">
+        <h2>Lokasi: Rumah Pun Pun</h2>
+        <p class="lead">
+          Jl. Lembah Nendeut, Sukagalih, Kec. Megamendung, Kabupaten Bogor, Jawa
+          Barat 16770
+        </p>
+        <div class="map">
+          <div class="route">
+            <svg
+              viewBox="0 0 560 200"
+              role="img"
+              aria-label="Rute: titik kumpul, Tol Jagorawi, Gadog, Megamendung, villa"
+            >
+              <path
+                d="M30 150 C130 150 150 70 250 80 S380 160 430 110 S500 50 530 60"
+                fill="none"
+                stroke="#ff7a45"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-dasharray="1 14"
+              />
+              <g
+                font-size="15"
+                font-weight="600"
+                fill="#f3f1e8"
+                class="map-lbl"
+              >
+                <circle cx="30" cy="150" r="9" fill="#5fb878" />
+                <text x="30" y="182" text-anchor="middle">Kumpul</text>
+                <circle cx="170" cy="105" r="7" fill="#f3f1e8" />
+                <text x="170" y="88" text-anchor="middle">Jagorawi</text>
+                <circle cx="330" cy="118" r="7" fill="#f3f1e8" />
+                <text x="330" y="150" text-anchor="middle">Gadog</text>
+                <circle cx="440" cy="102" r="7" fill="#f3f1e8" />
+                <text x="440" y="134" text-anchor="middle">Megamendung</text>
+                <circle cx="530" cy="60" r="11" fill="#ffd166" />
+                <text x="530" y="36" text-anchor="end">Villa</text>
+              </g>
+            </svg>
+            <p class="note">
+              Jadwal otw 15.00–21.00: siap macet Puncak malam tahun baru, cek
+              info ganjil-genap / one way sebelum jalan.
+            </p>
+          </div>
+          <div class="panel stack">
+            <p class="m0">
+              Hawa Megamendung dingin kalau malam. Kolam ada, bawa baju renang.
+            </p>
+            <a
+              class="btn"
+              href="https://www.google.com/maps/search/?api=1&amp;query=Rumah+Pun+Pun+Jl.+Lembah+Nendeut+Sukagalih+Megamendung+Bogor"
+              target="_blank"
+              rel="noopener"
+              >Buka di Google Maps</a
+            >
+            <button class="btn ghost" id="copy">Salin alamat</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="band alt"><div class="wrap">
-<h2>Checklist bawaan</h2>
-<p class="lead">Centang yang udah masuk tas. Tersimpan di browser kamu sendiri.</p>
-<ul class="check" id="check"></ul>
-</div></section>
+    <section class="band alt">
+      <div class="wrap">
+        <h2>Checklist bawaan</h2>
+        <p class="lead">
+          Centang yang udah masuk tas. Tersimpan di browser kamu sendiri.
+        </p>
+        <ul class="check" id="check"></ul>
+      </div>
+    </section>
 
-<footer class="band"><div class="wrap">
-<span class="num">Gaskeun! Sampai ketemu di Puncak</span>
-<p class="m0">Year End Party &amp; Reunian · 31 Des 2026 – 2 Jan 2027</p>
-</div></footer>
+    <footer class="band">
+      <div class="wrap">
+        <span class="num">Gaskeun! Sampai ketemu di Puncak</span>
+        <p class="m0">
+          Year End Party &amp; Reunian · 31 Des 2026 – 2 Jan 2027
+        </p>
+      </div>
+    </footer>
 
-<dialog id="dlg"><p id="dn"></p><div class="num" id="dr"></div><p id="dd2"></p><button class="btn" id="dc">Tutup &amp; oper HP</button></dialog>
+    <dialog id="dlg">
+      <p id="dn"></p>
+      <div class="num" id="dr"></div>
+      <p id="dd2"></p>
+      <button class="btn" id="dc">Tutup &amp; oper HP</button>
+    </dialog>
 
-<script src="js/main.js"></script>
-</body>
+    <script src="js/main.js"></script>
+  </body>
 </html>
