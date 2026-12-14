@@ -8,9 +8,9 @@ Website acara Year End Party & Reunian di villa Rumah Pun Pun, Megamendung, Bogo
 
 - Countdown otomatis: menuju keberangkatan → menuju tahun baru 2027 → sisa acara
 - Rundown 3 hari, acara yang sedang berlangsung ditandai otomatis saat hari H
-- Daftar peserta + pengacak tim (2 tim, 3 tim, divisi panitia)
+- Daftar peserta + pengacak tim (4 vs 4 + 1 wasit + 1 dokumentasi, dengan animasi acak)
 - Daftar games, roda pemilih game, dan pembagi peran Werewolf
-- Kalkulator budget (Rp700rb/orang) + saran cicilan per minggu
+- Iuran Rp900rb/orang (10 orang) dicicil 3x (Oktober, November, Desember)
 - Lokasi villa + link Google Maps
 - Checklist barang bawaan (tersimpan di browser masing-masing)
 
@@ -36,7 +36,7 @@ Semua data ada di `js/main.js`:
 | Games | `GAMES` |
 | Checklist bawaan | `ITEMS` |
 | Waktu countdown (WIB) | `START`, `NY`, `END` |
-| Budget per orang | `700000` di fungsi `bud` |
+| Iuran per orang | `FEE` |
 
 ## Deploy
 
