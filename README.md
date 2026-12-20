@@ -1,6 +1,6 @@
-# Year End Party & Reunian — Puncak 2026
+# Year End Party — Puncak 2026
 
-Website acara Year End Party & Reunian di villa Rumah Pun Pun, Megamendung, Bogor (31 Des 2026 – 2 Jan 2027).
+Website acara Year End Party di villa Rumah Pun Pun, Megamendung, Bogor (31 Des 2026 – 2 Jan 2027).
 
 **Website:** https://keviinss.github.io/year-end-party/
 
@@ -8,8 +8,13 @@ Website acara Year End Party & Reunian di villa Rumah Pun Pun, Megamendung, Bogo
 
 - Countdown otomatis: menuju keberangkatan → menuju tahun baru 2027 → sisa acara
 - Rundown 3 hari, acara yang sedang berlangsung ditandai otomatis saat hari H
-- Daftar peserta + pengacak tim (4 vs 4 + 1 wasit + 1 dokumentasi, dengan animasi acak)
+- Daftar peserta + pembagi wasit & dokumentasi tiap game (semua main sendiri-sendiri cari poin)
 - Daftar games, roda pemilih game, dan pembagi peran Werewolf
+- Tebak lagu: 50 lagu (25 Indonesia + 25 barat), bener +1 / salah -1, poin paling kecil joget sendirian
+- Buzzer HP (buzz.html): scan QR di monitor, tap ✋ dari HP, yang duluan dapet 10 detik jawab (lewat broker MQTT publik HiveMQ)
+- Estafet sedotan 5 ronde: tim diacak tiap ronde, poin per orang, 5 terbawah kena hukuman joget
+- Mode TV (tombol 📺 di navbar): jam, acara sekarang & berikutnya, hitung mundur ke 2027, skor — buat Smart TV villa
+- Mode malam tahun baru: 10 detik sebelum 00.00 WIB layar hitung mundur + kembang api muncul otomatis. Tes kapan aja lewat `?ny` di URL atau tombol tes di Mode TV
 - Iuran Rp900rb/orang (10 orang) dicicil 3x (Oktober, November, Desember)
 - Lokasi villa + link Google Maps
 - Checklist barang bawaan (tersimpan di browser masing-masing)
@@ -20,7 +25,11 @@ Website acara Year End Party & Reunian di villa Rumah Pun Pun, Megamendung, Bogo
 index.html      # struktur halaman (HTML)
 css/style.css   # semua styling
 js/main.js      # semua logika & data
+js/live.js      # mode TV, mode tahun baru
+js/tebak.js     # game tebak lagu
+js/sky.js       # background langit animasi
 favicon.svg     # ikon tab
+og.png          # gambar preview saat link dibagikan (WhatsApp, dll)
 ```
 
 Tidak perlu build atau install apa pun. Cukup buka `index.html` di browser.

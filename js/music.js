@@ -1,0 +1,392 @@
+// Musik latar: "All Night" (Icona Pop) dari YouTube, diputar lewat player tersembunyi.
+// Autoplay pas web dibuka. Kalau browser nolak autoplay bersuara, lagu tetap jalan
+// tanpa suara dan langsung bunyi di sentuhan/klik/tombol pertama.
+// Bisa dijeda lewat tombol; pilihan "mati" diingat. Status musik dikirim lewat
+// event "yep-music" biar kembang api header & mode tahun baru ikut nyesuaiin.
+(() => {
+  const VID = "WHs19Ci5NiU",
+    NY_VID = "HRK_-LNDpcQ", // Coldplay - A Sky Full of Stars, buat 10 detik terakhir
+    NY_AT = 67, // menit 1.07 pas angka 10 muncul -> menit 1.17 pas 00.00
+    JOGET_VID = "st3Oo1Zf7x0", // Cita Citata - Goyang Dumang, buat hukuman joget estafet
+    JOGET_SEC = 95, // diputar 0.00 - 1.35
+    KEY = "yep-music",
+    VOL = 70;
+  const btn = document.getElementById("music");
+  if (!btn) return;
+  const label = btn.querySelector(".mu-st"),
+    title = btn.querySelector(".mu-t"),
+    artist = btn.querySelector(".mu-a");
+  let player = null,
+    ready = false,
+    playing = false, // video lagi jalan
+    muted = false, // jalan tapi tanpa suara (autoplay diblok browser)
+    wantPlay = localStorage.getItem(KEY) !== "off",
+    failed = false,
+    target = VOL,
+    fadeT = 0,
+    mode = "main", // "main" = All Night, "ny" = lagu hitung mundur tahun baru, "joget" = hukuman estafet
+    jogetCb = null, // dipanggil sekali pas lagu joget beneran mulai bunyi
+    tebakCb = null, // game tebak lagu: dikabarin "play" / "pause" / "end" / "error"
+    tvHold = false, // lagi di mode TV: musik latar dijeda
+    nyT0 = 0,
+    nyPos = 0,
+    nyLoop = 0,
+    syncMute = false, // dibisuin sebentar selama posisi lagu belum pas sama hitungan
+    pre = false; // lagu tahun baru lagi di-preload diam-diam (mode TV)
+  const vidNow = () => (player.getVideoData ? player.getVideoData().video_id : "");
+  const nyExp = () => nyPos + (performance.now() - nyT0) / 1000;
+  const preload = () => {
+    if (failed) return;
+    const was = playing && !muted;
+    pre = true;
+    playing = false;
+    player.mute();
+    player.loadVideoById({ videoId: NY_VID, startSeconds: NY_AT });
+    if (was) emit();
+  };
+
+  const audible = () => playing && !muted;
+  const emit = () => dispatchEvent(new CustomEvent("yep-music", { detail: { playing: audible() } }));
+  const render = () => {
+    // mode tebak: judulnya dirahasiain, kan lagi ditebak
+    title.textContent =
+      mode === "ny" ? "A Sky Full of Stars" : mode === "joget" ? "Goyang Dumang" : mode === "tebak" ? "🎵 Tebak lagu" : "All Night";
+    artist.textContent = mode === "ny" ? "Coldplay" : mode === "joget" ? "Cita Citata" : mode === "tebak" ? "???" : "Icona Pop";
+    btn.classList.toggle("on", audible());
+    btn.classList.toggle("mut", playing && muted);
+    btn.classList.toggle("wait", wantPlay && !playing && !failed);
+    btn.setAttribute("aria-pressed", audible());
+    btn.setAttribute("aria-label", audible() ? "Jeda musik" : "Putar musik");
+    label.textContent = failed
+      ? "Buka di YouTube"
+      : audible()
+        ? "Lagi diputar"
+        : playing
+          ? "Tap buat suara 🔊"
+          : wantPlay && !tvHold
+            ? "Memuat…"
+            : "Dijeda";
+  };
+
+  // volume pelan-pelan (dipakai pas mulai, dan pas hitung mundur tahun baru)
+  const fadeTo = (v, ms = 1200) => {
+    target = v;
+    if (!ready || muted) return;
+    clearInterval(fadeT);
+    const from = player.getVolume(),
+      t0 = performance.now();
+    fadeT = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      player.setVolume(Math.round(from + (v - from) * k));
+      if (k >= 1) clearInterval(fadeT);
+    }, 50);
+  };
+
+  const unmute = () => {
+    if (!ready || !muted) return;
+    muted = false;
+    player.setVolume(0);
+    player.unMute();
+    if (!playing) player.playVideo();
+    fadeTo(target, 1500);
+    emit();
+    render();
+  };
+  const play = () => {
+    wantPlay = true;
+    localStorage.setItem(KEY, "on");
+    if (failed) return window.open("https://www.youtube.com/watch?v=" + VID, "_blank", "noopener");
+    if (ready) {
+      if (muted) return unmute();
+      if (mode === "main") player.setVolume(0);
+      player.playVideo();
+    }
+    render();
+  };
+  const pause = () => {
+    wantPlay = false;
+    localStorage.setItem(KEY, "off");
+    if (ready) player.pauseVideo();
+    render();
+  };
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (playing && muted) unmute();
+    else if (playing || (wantPlay && !tvHold)) pause();
+    else play();
+  });
+
+  // sentuhan/klik/tombol pertama di mana aja = suaranya nyala
+  const wake = (e) => {
+    if (btn.contains(e.target)) return;
+    if (!wantPlay || tvHold) return;
+    if (playing && muted) unmute();
+    else if (ready && !playing && mode === "main") play(); // lagu joget / tebak yang lagi dijeda jangan ikut nyala
+  };
+  ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, wake, true));
+
+  // tab disembunyiin = musik jeda, balik lagi = lanjut
+  let hiddenPaused = false;
+  document.addEventListener("visibilitychange", () => {
+    if (!ready) return;
+    if (document.hidden && playing) {
+      hiddenPaused = true;
+      player.pauseVideo();
+    } else if (!document.hidden && hiddenPaused) {
+      hiddenPaused = false;
+      if (wantPlay && !(tvHold && mode === "main")) player.playVideo();
+    }
+  });
+
+  // dipanggil dari live.js
+  window.YEPMusic = {
+    get playing() {
+      return audible();
+    },
+    duck: (v, ms) => fadeTo(v, ms),
+    restore: (ms) => fadeTo(VOL, ms),
+    // masuk mode TV: musik latar berhenti; keluar: lanjut lagi (kalau memang lagi nyala)
+    // + lagu tahun baru di-preload diam-diam di menit 1.07, biar pas hitung mundur langsung bunyi
+    tvEnter() {
+      tvHold = true;
+      if (ready && mode === "main") {
+        player.pauseVideo();
+        preload();
+      }
+      render();
+    },
+    tvExit() {
+      tvHold = false;
+      if (ready && mode === "main") {
+        if (pre || vidNow() !== VID) {
+          pre = false;
+          if (!muted) player.unMute();
+          if (wantPlay) {
+            player.setVolume(0);
+            player.loadVideoById({ videoId: VID });
+          } else player.cueVideoById({ videoId: VID });
+        } else if (wantPlay) player.playVideo();
+      }
+      render();
+    },
+    // 10 detik terakhir: ganti ke "A Sky Full of Stars", menit 1.07 pas di angka 10
+    // (left = sisa milidetik ke 00.00; kalau layar muncul telat dikit, lagunya ikut maju)
+    // posisi lagu terus dicocokin sama jam hitung mundur; selama belum pas suaranya dibisuin,
+    // jadi "I think I saw you" tetap jatuh di detik yang benar walau loading-nya telat
+    nyStart(left = 10000) {
+      if (!ready) return;
+      nyT0 = performance.now();
+      nyPos = NY_AT + Math.max(0, 10 - left / 1000);
+      if (mode !== "ny") {
+        mode = "ny";
+        clearInterval(fadeT);
+        muted = false;
+        target = 100;
+        player.setVolume(100);
+        syncMute = true;
+        player.mute();
+        if (pre && vidNow() === NY_VID) {
+          player.seekTo(nyExp(), true);
+          player.playVideo();
+        } else player.loadVideoById({ videoId: NY_VID, startSeconds: nyExp() });
+        pre = false;
+      }
+      clearInterval(nyLoop);
+      nyLoop = setInterval(() => {
+        if (mode !== "ny") return clearInterval(nyLoop);
+        const exp = nyExp();
+        // lewat 00.00 beberapa detik: biarin lagunya jalan bebas
+        if (exp > NY_AT + 14) {
+          clearInterval(nyLoop);
+          if (syncMute) {
+            syncMute = false;
+            player.unMute();
+          }
+          return;
+        }
+        if (!playing) return;
+        const d = player.getCurrentTime() - exp;
+        if (Math.abs(d) > 0.3) {
+          if (!syncMute) {
+            syncMute = true;
+            player.mute();
+          }
+          player.seekTo(exp + 0.2, true);
+        } else if (syncMute) {
+          syncMute = false;
+          player.unMute();
+          player.setVolume(100);
+        }
+      }, 250);
+      render();
+    },
+    // layar tahun baru ditutup: balik ke All Night (atau diam kalau lagi mode TV / dimatiin)
+    nyEnd() {
+      if (!ready || mode !== "ny") return;
+      backToMain();
+    },
+    // hukuman joget: "Goyang Dumang" dari 0.00 sampai 1.30, full volume.
+    // onPlay dipanggil begitu lagunya beneran bunyi (biar timer di layar mulai barengan)
+    jogetStart(onPlay) {
+      if (!ready || failed) return false;
+      clearInterval(nyLoop);
+      clearInterval(fadeT);
+      pre = false;
+      syncMute = false;
+      mode = "joget";
+      jogetCb = onPlay || null;
+      muted = false;
+      target = 100;
+      player.unMute();
+      player.setVolume(100);
+      player.loadVideoById({ videoId: JOGET_VID, startSeconds: 0, endSeconds: JOGET_SEC });
+      render();
+      return true;
+    },
+    // timer habis / diulang: lagu joget dipelanin lalu berhenti
+    jogetStop() {
+      if (!ready || mode !== "joget") return;
+      jogetCb = null;
+      fadeTo(0, 900);
+      setTimeout(() => mode === "joget" && player.pauseVideo(), 950);
+    },
+    // layar joget ditutup: balik ke All Night
+    jogetEnd() {
+      if (!ready || mode !== "joget") return;
+      jogetCb = null;
+      backToMain();
+    },
+    // game tebak lagu: putar lagu dari awal (atau dari detik `at`), full volume
+    tebakPlay(id, cb, at = 0) {
+      if (!ready || failed) return false;
+      clearInterval(nyLoop);
+      clearInterval(fadeT);
+      pre = false;
+      syncMute = false;
+      jogetCb = null;
+      mode = "tebak";
+      tebakCb = cb || null;
+      muted = false;
+      target = 100;
+      player.unMute();
+      player.setVolume(100);
+      player.loadVideoById({ videoId: id, startSeconds: at });
+      render();
+      return true;
+    },
+    tebakPause() {
+      if (ready && mode === "tebak") player.pauseVideo();
+    },
+    tebakResume() {
+      if (ready && mode === "tebak") player.playVideo();
+    },
+    tebakSeek(d) {
+      if (ready && mode === "tebak") player.seekTo(Math.max(0, player.getCurrentTime() + d), true);
+    },
+    get tebakOn() {
+      return mode === "tebak";
+    },
+    // selesai main tebak lagu: balik ke All Night
+    tebakEnd() {
+      if (!ready || mode !== "tebak") return;
+      tebakCb = null;
+      backToMain();
+    },
+  };
+  // balik ke musik latar All Night (atau diam kalau lagi mode TV / dimatiin)
+  const backToMain = () => {
+    mode = "main";
+    target = VOL;
+    clearInterval(nyLoop);
+    clearInterval(fadeT);
+    syncMute = false;
+    player.unMute();
+    if (tvHold) preload(); // masih di mode TV: siap-siap buat tes berikutnya
+    else if (wantPlay) {
+      player.setVolume(0);
+      player.loadVideoById({ videoId: VID });
+    } else player.cueVideoById({ videoId: VID });
+    render();
+  };
+
+  // autoplay: coba bersuara dulu, kalau diblok jalanin tanpa suara
+  const autostart = () => {
+    if (!wantPlay) return;
+    player.setVolume(0);
+    player.unMute();
+    player.playVideo();
+    setTimeout(() => {
+      if (playing || !wantPlay) return;
+      muted = true;
+      player.mute();
+      player.playVideo();
+      render();
+    }, 1200);
+  };
+
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player("ytp", {
+      width: 200,
+      height: 200,
+      videoId: VID,
+      playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, loop: 1, playlist: VID, playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => {
+          ready = true;
+          autostart();
+        },
+        onStateChange: (e) => {
+          // preload lagu tahun baru: begitu udah ke-buffer langsung dijeda, nggak dianggap "main"
+          if (pre) {
+            if (e.data === YT.PlayerState.PLAYING) player.pauseVideo();
+            return;
+          }
+          const was = audible();
+          playing = e.data === YT.PlayerState.PLAYING;
+          if (playing && !syncMute) muted = player.isMuted();
+          if (audible() && !was) fadeTo(target, 1500);
+          if (playing && mode === "joget" && jogetCb) {
+            const cb = jogetCb;
+            jogetCb = null;
+            cb();
+          }
+          if (mode === "tebak" && tebakCb) {
+            if (e.data === YT.PlayerState.PLAYING) tebakCb("play");
+            else if (e.data === YT.PlayerState.PAUSED) tebakCb("pause");
+            else if (e.data === YT.PlayerState.ENDED) tebakCb("end");
+          }
+          if (e.data === YT.PlayerState.ENDED) {
+            if (mode === "ny") player.seekTo(NY_AT, true);
+            else if (mode === "main") player.playVideo();
+          }
+          if (audible() !== was) emit();
+          render();
+        },
+        onError: () => {
+          // video tebak lagu nggak bisa diputar di sini: kabarin game-nya, pemutar tetep dipakai
+          if (mode === "tebak") {
+            playing = false;
+            tebakCb?.("error");
+            emit();
+            render();
+            return;
+          }
+          failed = true;
+          playing = false;
+          emit();
+          render();
+        },
+      },
+    });
+  };
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.async = true;
+  s.onerror = () => {
+    failed = true;
+    render();
+  };
+  document.head.append(s);
+  render();
+})();

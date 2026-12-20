@@ -196,8 +196,10 @@
     if (el.textContent === v) return;
     el.textContent = v;
     el.classList.remove("flip");
+    el.parentElement.classList.remove("tk");
     void el.offsetWidth;
     el.classList.add("flip");
+    el.parentElement.classList.add("tk");
   };
   const tick = () => {
     const now = Date.now();
@@ -262,7 +264,7 @@
 {
 const nav=$("#nav"),links=$("#navlinks"),pill=$("#pill"),prog=$("#navprog"),A=[...links.querySelectorAll("a")];
 const chip=()=>{const now=Date.now(),c=$("#hchip");
-if(now<START){const d=Math.ceil((START-now)/864e5);$("#hdays").textContent=d<=1?"Besok!":"H-"+d;c.className="hchip"}
+if(now<START){const day=(t)=>Math.floor((+t+7*36e5)/864e5),d=day(START)-day(now);$("#hdays").textContent=d<=0?"Hari ini!":d===1?"Besok!":"H-"+d;c.className="hchip"}
 else if(now<END){$("#hdays").textContent="LIVE";c.className="hchip live"}
 else{$("#hdays").textContent="Sampai jumpa";c.className="hchip done"}};
 chip();setInterval(chip,60000);
@@ -305,7 +307,8 @@ $("#logo").addEventListener("click",()=>scrollTo({top:0,behavior:matchMedia("(pr
         sp.className = "hw";
         sp.textContent = w;
         sp.style.animationDelay = 0.1 + i * 0.09 + "s";
-        f.append(sp, document.createTextNode(" "));
+        // "Year End" / "Party" selalu dua baris
+        f.append(sp, w === "End" ? document.createElement("br") : document.createTextNode(" "));
       });
       t.replaceWith(f);
     }
@@ -637,7 +640,11 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     }
     return a;
   };
-  // pengacak tim: default 4 vs 4 + 1 wasit + 1 dokumentasi
+  // wasit & dokumentasi per game (estafet punya jadwal sendiri per ronde, werewolf semua main)
+  const DUTY = [
+    ["Tebak lagu", 0],
+    ["FIFA", 2],
+  ];
   let groups = null,
     timer = null;
   const OUT = new Set(
@@ -650,47 +657,67 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
         `<button class="chip" data-p="${esc(p)}" aria-pressed="${!OUT.has(p)}">${esc(p)}</button>`,
     ).join("");
   };
-  // wasit & dokumentasi diambil dulu, sisanya dibagi rata ke Tim A dan Tim B
+  // urutan acak, tiap game ambil 2 orang berikutnya -> 4 orang beda (kalau orangnya cukup)
   const plan = (ppl) => {
-    if (ppl.length < 4) return null;
-    const sh = shuffle(ppl),
-      rest = sh.slice(2);
-    return [
-      { n: "Tim A", c: 0, list: rest.filter((_, i) => i % 2 === 0) },
-      { n: "Tim B", c: 1, list: rest.filter((_, i) => i % 2 === 1) },
-      { n: "Wasit", c: 3, role: 1, list: [sh[0]] },
-      { n: "Dokumentasi", c: 5, role: 1, list: [sh[1]] },
-    ];
+    if (ppl.length < 3) return null;
+    const sh = shuffle(ppl);
+    return DUTY.map(([n, c], i) => ({
+      n,
+      c,
+      list: [sh[(2 * i) % sh.length], sh[(2 * i + 1) % sh.length]],
+    }));
   };
   const busy = (on) => {
     $("#shuf").disabled = on;
-    $("#tcopy").disabled = on;
+    $("#treset").disabled = on;
     $("#shuf").textContent = on ? "Mengacak..." : "Acak lagi";
   };
-  const deal = (anim) => {
+  // kondisi default: belum diacak, semua nama masih ???
+  const empty = () => {
+    clearInterval(timer);
+    groups = null;
+    const box = $("#teams");
+    box.classList.remove("rolling", "done");
+    box.innerHTML = DUTY.map(
+      ([n, c], gi) =>
+        `<div class="team col-${c}" style="--i:${gi}"><h4>${esc(n)}</h4><ol><li><small>🧑‍⚖️ Wasit</small><span class="slot">???</span></li><li><small>📸 Dok</small><span class="slot">???</span></li></ol></div>`,
+    ).join("");
+    $("#tmsg").textContent = "";
+    $("#shuf").disabled = false;
+    $("#shuf").textContent = "Acak sekarang";
+    $("#treset").disabled = true;
+  };
+  const deal = (anim, keep) => {
     clearInterval(timer);
     const ppl = active();
-    groups = plan(ppl);
+    // pas buka halaman: pakai hasil acakan terakhir kalau orangnya masih sama
+    const old = keep && store.get("yep-duty", null);
+    const same =
+      old &&
+      old.length === DUTY.length &&
+      old.every((g) => g.list.every((p) => ppl.includes(p)));
+    if (keep && !same) return empty();
+    groups = same ? old : plan(ppl);
+    store.set("yep-duty", groups);
+    window.dispatchEvent(new Event("yep-duty"));
     const box = $("#teams");
     $("#tmsg").textContent = !groups
-      ? `Minimal 4 orang, sekarang baru ${ppl.length}.`
-      : ppl.length !== 10
-        ? `Format idealnya 10 orang. Sekarang ${ppl.length} orang, jadi ${groups[0].list.length} vs ${groups[1].list.length}.`
+      ? `Minimal 3 orang, sekarang baru ${ppl.length}.`
+      : ppl.length < 4
+        ? `Orangnya ${ppl.length}, jadi ada yang kebagian tugas lebih dari sekali.`
         : "";
     if (!groups) {
       box.innerHTML = "";
       busy(false);
-      $("#tcopy").disabled = true;
+      $("#treset").disabled = true;
       return;
     }
     box.innerHTML = groups
       .map(
         (g, gi) =>
-          `<div class="team col-${g.c}${g.role ? " role" : ""}${anim ? " enter" : ""}" style="--i:${gi}"><h4>${g.n}</h4><ol>${g.list.map(() => `<li class="slot"></li>`).join("")}</ol></div>`,
+          `<div class="team col-${g.c}${anim ? " enter" : ""}" style="--i:${gi}"><h4>${esc(g.n)}</h4><ol><li><small>🧑‍⚖️ Wasit</small><span class="slot"></span></li><li><small>📸 Dok</small><span class="slot"></span></li></ol></div>`,
       )
       .join("");
-    const ta = box.querySelector(".team");
-    box.style.setProperty("--vy", ta.offsetTop + ta.offsetHeight / 2 + "px");
     const slots = [...box.querySelectorAll(".slot")],
       finals = groups.flatMap((g) => g.list);
     if (!anim || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -724,8 +751,8 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
         busy(false);
         box.classList.remove("rolling");
         box.classList.add("done");
-        const r = ta.getBoundingClientRect();
-        burst(r.right + 6, r.top + r.height / 2, 22, 90);
+        const r = box.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 22, 90);
       }
     }, 70);
   };
@@ -736,28 +763,19 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     OUT.has(p) ? OUT.delete(p) : OUT.add(p);
     store.set("yep-out", [...OUT]);
     drawWho();
-    deal(false);
+    if (groups) deal(false);
     const nb = $(`#who [data-p="${CSS.escape(p)}"]`);
     if (nb) nb.classList.add(OUT.has(p) ? "kick" : "pop");
   });
   $("#shuf").addEventListener("click", () => deal(true));
-  $("#tcopy").addEventListener("click", async (e) => {
-    const b = e.currentTarget;
-    if (!groups) return;
-    const txt =
-      "Pembagian tim YEP Puncak\n" +
-      groups.map((g) => `${g.n}: ${g.list.join(", ")}`).join("\n");
-    try {
-      await navigator.clipboard.writeText(txt);
-      b.textContent = "Tersalin!";
-    } catch (err) {
-      b.textContent = "Gagal salin";
-    }
-    setTimeout(() => (b.textContent = "Salin hasil"), 2000);
+  $("#treset").addEventListener("click", () => {
+    store.set("yep-duty", null);
+    empty();
+    window.dispatchEvent(new Event("yep-duty"));
   });
   drawWho();
-  deal(false);
-  $("#shuf").textContent = "Acak sekarang";
+  deal(false, true);
+  if (groups) $("#shuf").textContent = "Acak lagi";
   // games
   const ICON = {
     music:
@@ -773,7 +791,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       "Smart TV villa",
       "music",
       "Indoor",
-      "Putar potongan lagu, tim paling cepat nebak judul dapat poin.",
+      "Putar potongan lagu, yang paling cepat nebak judul dapat poin.",
     ],
     [
       "Estafet sedotan",
@@ -903,44 +921,81 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
   };
   let roles = {},
     seen = new Set();
-  const redeal = (dealt) => {
+  const RICO = { Werewolf: "🐺", Peramal: "🔮", Pelindung: "🛡️", Warga: "🧑‍🌾" };
+  const wprog = () => {
+    const n = PEOPLE.length;
+    $("#wseen").textContent =
+      seen.size >= n ? "Semua udah lihat peran. Malam dimulai... 🌕" : `${seen.size}/${n} udah lihat peran`;
+    $("#wbar").style.width = (seen.size / n) * 100 + "%";
+    $(".wpanel").classList.toggle("ready", seen.size >= n);
+  };
+  // peran disimpan biar nggak keacak ulang kalau halaman ke-refresh di tengah game
+  const saveWolf = () => store.set("yep-wolf", { roles, seen: [...seen] });
+  const redeal = (dealt, keep) => {
     const n = PEOPLE.length,
       w = n >= 9 ? 2 : 1,
       list = [...Array(w).fill("Werewolf"), "Peramal", "Pelindung"];
     while (list.length < n) list.push("Warga");
-    const sh = shuffle(list);
-    roles = {};
-    PEOPLE.forEach((p, i) => (roles[p] = sh[i]));
-    seen = new Set();
-    $("#wcomp").textContent =
-      `Komposisi ${n} pemain: ${w} Werewolf, 1 Peramal, 1 Pelindung, ${n - w - 2} Warga.`;
+    const old = keep && store.get("yep-wolf", null);
+    if (old && old.roles && PEOPLE.every((p) => ROLES[old.roles[p]])) {
+      roles = old.roles;
+      seen = new Set((old.seen || []).filter((p) => PEOPLE.includes(p)));
+    } else {
+      const sh = shuffle(list);
+      roles = {};
+      PEOPLE.forEach((p, i) => (roles[p] = sh[i]));
+      seen = new Set();
+    }
+    saveWolf();
+    window.dispatchEvent(new Event("yep-wolf"));
+    $("#wcomp").textContent = `Komposisi ${n} pemain. Arahin kursor / tap badge buat lihat tugas tiap peran.`;
+    $("#wroles").innerHTML = [
+      ["Werewolf", w],
+      ["Peramal", 1],
+      ["Pelindung", 1],
+      ["Warga", n - w - 2],
+    ]
+      .map(
+        ([r, c], i) =>
+          `<span class="wr" style="--i:${i}" data-tip="${esc(ROLES[r])}" tabindex="0"><b>${RICO[r]}</b>${r} ×${c}</span>`,
+      )
+      .join("");
     drawWolf(dealt);
+    wprog();
   };
   const drawWolf = (dealt) => {
     $("#wolf").innerHTML = PEOPLE.map(
       (p, i) =>
-        `<button class="chip${seen.has(p) ? " seen" : ""}${dealt ? " dealt" : ""}" style="--i:${i}" data-p="${esc(p)}">${esc(p)}</button>`,
+        `<button class="chip wc${seen.has(p) ? " seen" : ""}${dealt ? " dealt" : ""}" style="--i:${i}" data-p="${esc(p)}"><span class="wcard" aria-hidden="true">${seen.has(p) ? "✓" : "🂠"}</span>${esc(p)}</button>`,
     ).join("");
   };
   $("#wolf").addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (!b) return;
+    if (!b || b.classList.contains("flip")) return;
     const p = b.dataset.p;
     $("#dn").textContent = "Peran " + p;
     $("#dr").textContent = roles[p];
     $("#dd2").textContent = ROLES[roles[p]];
     $("#dlg").dataset.role = roles[p];
-    seen.add(p);
-    drawWolf();
-    const d = $("#dlg");
-    d.showModal ? d.showModal() : d.setAttribute("open", "");
+    $("#dico").textContent = RICO[roles[p]];
+    const open = () => {
+      seen.add(p);
+      saveWolf();
+      drawWolf();
+      wprog();
+      const d = $("#dlg");
+      d.showModal ? d.showModal() : d.setAttribute("open", "");
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return open();
+    b.classList.add("flip");
+    setTimeout(open, 380);
   });
   $("#dc").addEventListener("click", () => {
     const d = $("#dlg");
     d.close ? d.close() : d.removeAttribute("open");
   });
   $("#redeal").addEventListener("click", () => redeal(true));
-  redeal(false);
+  redeal(false, true);
   // budget
   const rp = (v) => "Rp" + v.toLocaleString("id-ID");
   // iuran per orang, dicicil 3x: Okt, Nov, Des
@@ -1066,9 +1121,10 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       let s = 11;
       const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       $("#rstars").innerHTML = Array.from(
-        { length: 16 },
-        () =>
-          `<circle class="tw" cx="${(rnd() * 560).toFixed(0)}" cy="${(rnd() * 70 - 15).toFixed(0)}" r="${(rnd() * 1.2 + 0.5).toFixed(1)}"/>`,
+        { length: 40 },
+        // sebagian bintang di atas viewBox: kelihatan kalau kotaknya lebih tinggi (langitnya ikut memanjang)
+        (_, i) =>
+          `<circle class="tw" cx="${(rnd() * 560).toFixed(0)}" cy="${(i < 16 ? rnd() * 70 - 15 : -20 - rnd() * 240).toFixed(0)}" r="${(rnd() * 1.2 + 0.5).toFixed(1)}"/>`,
       ).join("");
     }
     $("#stops").innerHTML = STOPS.map((t, i) => {
@@ -1717,4 +1773,19 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       { passive: true },
     );
   }
+  // data dipakai js/live.js (mode TV, mode tahun baru) & js/estafet.js
+  window.YEP = {
+    $,
+    esc,
+    store,
+    PEOPLE,
+    DAYS,
+    START,
+    NY,
+    END,
+    GAMES: GAMES.map((g) => g[0]),
+    face,
+    NCOL,
+    burst: (x, y, n, s) => burst(x, y, n, s),
+  };
 }

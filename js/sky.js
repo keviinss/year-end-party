@@ -209,7 +209,7 @@
   else requestAnimationFrame(loop);
 
   // tap area kosong buat luncurin kembang api (header & footer punya kembang api sendiri)
-  const SKIP = "a,button,input,label,select,textarea,dialog,.hero,.foot,.panel,.route,.day,.g,.p,.team,.check,.ben li,.wheelbox,svg";
+  const SKIP = "a,button,input,label,select,textarea,dialog,.ovl,.hero,.foot,.panel,.route,.day,.g,.p,.team,.check,.ben li,.wheelbox,svg";
   document.addEventListener("click", (e) => {
     if (still || e.target.closest(SKIP)) return;
     rockets.push({ x: e.clientX, y: H + 10, tx: e.clientX, ty: e.clientY, vy: -12 });

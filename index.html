@@ -6,8 +6,27 @@
     <title>Year End Party Puncak</title>
     <meta
       name="claude:search"
-      content="Halaman acara Year End Party dan reunian di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pengacak tim beserta wasit dan dokumentasi, roda pemilih game, pembagi peran werewolf, iuran dan rencana cicilan, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
+      content="Halaman acara Year End Party di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pembagi wasit dan dokumentasi tiap game, estafet sedotan 5 ronde dengan hukuman joget, roda pemilih game, pembagi peran werewolf, iuran dan rencana cicilan, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
     />
+    <meta
+      name="description"
+      content="Year End Party di villa Puncak, Bogor. 31 Des 2026 – 2 Jan 2027. Rundown, games, budget, lokasi, dan checklist bawaan."
+    />
+    <meta name="theme-color" content="#0c231d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="YEP Puncak '26" />
+    <meta property="og:title" content="Year End Party · Puncak 2026 → 2027" />
+    <meta
+      property="og:description"
+      content="31 Des 2026 – 2 Jan 2027 di villa Megamendung. Cek rundown, games, budget, dan lokasi di sini. Gaskeun!"
+    />
+    <meta property="og:url" content="https://keviinss.github.io/year-end-party/" />
+    <meta property="og:image" content="https://keviinss.github.io/year-end-party/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Year End Party, Puncak 2026 ke 2027" />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -30,6 +49,9 @@
           ><a href="#lokasi">Lokasi</a
           ><span class="pill" id="pill" aria-hidden="true"></span
         ></span>
+        <button class="tvbtn" id="tvbtn" type="button" title="Tampilan layar besar buat Smart TV">
+          <span aria-hidden="true">📺</span><span class="tvl">Mode TV</span>
+        </button>
       </div>
       <div class="navprog" aria-hidden="true"><i id="navprog"></i></div>
     </nav>
@@ -62,21 +84,11 @@
             <stop offset="0" stop-color="#ffb46b" stop-opacity=".75" />
             <stop offset="1" stop-color="#ffb46b" stop-opacity="0" />
           </radialGradient>
-          <g id="burst">
-            <circle
-              r="60"
-              fill="none"
-              stroke-width="3"
-              stroke-dasharray="2 14"
-              stroke-linecap="round"
-            />
-            <circle
-              r="34"
-              fill="none"
-              stroke-width="4"
-              stroke-dasharray="1 10"
-              stroke-linecap="round"
-            />
+          <g id="burst" fill="none" stroke-linecap="round">
+            <circle r="118" stroke-width="4" stroke-dasharray="2 16" />
+            <circle r="76" stroke-width="5" stroke-dasharray="1 12" />
+            <circle r="30" stroke-width="4" stroke-dasharray="1 9" />
+            <g class="ray" stroke-width="4"><line x1="42.0" y1="0.0" x2="92.0" y2="0.0" /><line x1="38.8" y1="16.1" x2="85.0" y2="35.2" /><line x1="29.7" y1="29.7" x2="65.1" y2="65.1" /><line x1="16.1" y1="38.8" x2="35.2" y2="85.0" /><line x1="0.0" y1="42.0" x2="0.0" y2="92.0" /><line x1="-16.1" y1="38.8" x2="-35.2" y2="85.0" /><line x1="-29.7" y1="29.7" x2="-65.1" y2="65.1" /><line x1="-38.8" y1="16.1" x2="-85.0" y2="35.2" /><line x1="-42.0" y1="0.0" x2="-92.0" y2="0.0" /><line x1="-38.8" y1="-16.1" x2="-85.0" y2="-35.2" /><line x1="-29.7" y1="-29.7" x2="-65.1" y2="-65.1" /><line x1="-16.1" y1="-38.8" x2="-35.2" y2="-85.0" /><line x1="-0.0" y1="-42.0" x2="-0.0" y2="-92.0" /><line x1="16.1" y1="-38.8" x2="35.2" y2="-85.0" /><line x1="29.7" y1="-29.7" x2="65.1" y2="-65.1" /><line x1="38.8" y1="-16.1" x2="85.0" y2="-35.2" /></g>
           </g>
         </defs>
         <g class="px" data-d="4">
@@ -87,9 +99,10 @@
             <circle cx="1094" cy="100" r="30" fill="#0e2a33" />
           </g>
           <g class="fw">
-            <use href="#burst" x="760" y="150" stroke="#ffd166" />
-            <use href="#burst" x="930" y="230" stroke="#ff6f9c" class="d1" />
-            <use href="#burst" x="620" y="250" stroke="#7fe3e0" class="d2" />
+            <use href="#burst" x="600" y="240" stroke="#7fe3e0" />
+            <use href="#burst" x="860" y="350" stroke="#ffd166" class="d1" />
+            <use href="#burst" x="1080" y="320" stroke="#ff6f9c" class="d2" />
+            <use href="#burst" x="760" y="110" stroke="#c6a5ff" class="d3" />
           </g>
         </g>
         <path
@@ -201,6 +214,7 @@
           <g id="xtrees"></g>
         </g>
       </svg>
+      <canvas class="herofx" id="herofx" aria-hidden="true"></canvas>
       <div class="hfx" id="hfx" aria-hidden="true"></div>
       <p class="hero-hint" aria-hidden="true">
         Tap langit, villa, atau bulannya ✦
@@ -208,7 +222,7 @@
       <div class="wrap band hgrid">
         <div>
           <h1>
-            Year End Party &amp; Reunian<span class="hsub"
+            Year End Party<span class="hsub"
               ><span class="place">Puncak, Bogor</span>
               <span class="yrs"
                 ><span class="y26">2026</span><span class="arr">→</span
@@ -219,7 +233,7 @@
           </h1>
           <ul class="meta">
             <li><span aria-hidden="true">📅</span>31 Des – 2 Jan</li>
-            <li><span aria-hidden="true">🏡</span>Villa 2 malam 3 hari</li>
+            <li><span aria-hidden="true">🏡</span>Villa Puncak</li>
           </ul>
         </div>
         <div class="cd" aria-live="polite">
@@ -256,8 +270,8 @@
       <div class="wrap">
         <h2>Peserta</h2>
         <p class="lead">
-          <span id="pc"></span> orang udah masuk list. Pakai pengacak tim buat
-          bagi tim game, wasit, dan dokumentasi.
+          <span id="pc"></span> orang udah masuk list. Tiap game semua main sendiri-sendiri
+          cari poin, wasit dan dokumentasinya diacak di bawah.
         </p>
         <div class="two">
           <div class="pcol">
@@ -276,18 +290,19 @@
             </div>
           </div>
           <div class="panel inset">
-            <h3>Pengacak tim</h3>
-            <p class="fmt">4 vs 4 · 1 wasit · 1 dokumentasi</p>
+            <h3>Wasit &amp; dokumentasi</h3>
+            <p class="fmt">Tiap game 1 wasit · 1 dokumentasi · sisanya main sendiri-sendiri cari poin</p>
             <p class="who-lbl">
-              Yang ikut main <small>(tap nama buat keluarin)</small>
+              Yang ikut <small>(tap nama buat keluarin)</small>
             </p>
             <div class="who" id="who"></div>
             <div class="acts">
               <button class="btn" id="shuf">Acak sekarang</button
-              ><button class="btn ghost" id="tcopy">Salin hasil</button>
+              ><button class="btn ghost" id="treset">↺ Reset</button>
             </div>
             <p class="note" id="tmsg" aria-live="polite"></p>
-            <div class="teams vs" id="teams" aria-live="polite"></div>
+            <div class="teams duty" id="teams" aria-live="polite"></div>
+            <p class="note">🥤 Estafet sedotan: wasit &amp; dokumentasinya giliran per ronde, ada di bagian Games.<br />🐺 Werewolf: semua ikut main.</p>
           </div>
         </div>
       </div>
@@ -314,16 +329,96 @@
               </div>
             </div>
           </div>
-          <div class="panel">
+          <div class="panel wpanel">
+            <svg class="wnight" viewBox="0 0 160 110" aria-hidden="true">
+              <circle class="wmoon-glow" cx="112" cy="36" r="30" />
+              <circle class="wmoon" cx="112" cy="36" r="20" />
+              <g class="wcloud c1"><rect x="70" y="40" width="44" height="10" rx="5" /></g>
+              <g class="wcloud c2"><rect x="110" y="54" width="36" height="8" rx="4" /></g>
+              <path class="whill" d="M0 110 L0 92 Q40 76 80 88 T160 84 V110Z" />
+              <g class="wolfsil">
+                <path d="M104 92 l4 -14 l3 -10 l-5 -6 l4 -2 l3 3 l3 -6 l2 7 l4 4 l-2 4 l-4 0 l1 8 l6 12z" />
+              </g>
+              <g class="weyes">
+                <circle cx="30" cy="96" r="1.8" /><circle cx="37" cy="96" r="1.8" />
+              </g>
+            </svg>
             <h3>Pembagi peran Werewolf</h3>
             <p class="note how">
               Oper HP gantian. Tiap orang tap namanya sendiri, lihat peran, lalu
               tutup. Peran ini nggantiin kartu kalau kartunya kurang.
             </p>
             <div class="wolf" id="wolf"></div>
-            <button class="btn ghost" id="redeal">Bagikan ulang peran</button>
+            <div class="wprog">
+              <span id="wseen">0/10 udah lihat peran</span>
+              <div class="bar"><i id="wbar"></i></div>
+            </div>
+            <button class="btn ghost" id="redeal">
+              <span class="rd" aria-hidden="true">🔄</span> Bagikan ulang peran
+            </button>
+            <div class="wroles" id="wroles"></div>
             <p class="note" id="wcomp"></p>
           </div>
+        </div>
+        <div class="panel est" id="est">
+          <div class="est-head">
+            <div>
+              <h3>🥤 Estafet sedotan · 5 ronde</h3>
+              <p class="note how">
+                Tim diacak tiap ronde. Semua kebagian jadi wasit / dokumentasi
+                tepat 1x dan main 4 ronde. Tim menang = <b>+1 poin per orang</b>.
+                Habis ronde 5, <b>5 poin terendah kena hukuman joget! 🕺</b>
+              </p>
+            </div>
+            <span class="est-prog" id="estprog" aria-live="polite"></span>
+          </div>
+          <div class="est-grid">
+            <ol class="est-rounds" id="estrounds" aria-live="polite"></ol>
+            <div class="est-side">
+              <h4>Klasemen</h4>
+              <ol class="est-rank" id="estrank"></ol>
+              <p class="est-zone"><span>🔥</span> = zona joget (5 terbawah)</p>
+            </div>
+          </div>
+          <div class="acts">
+            <button class="btn" id="estgo" disabled>🕺 Umumkan yang joget</button
+            ><button class="btn ghost" id="estnew">🎲 Acak jadwal baru</button
+            ><button class="btn ghost" id="estreset">↺ Reset ke awal</button>
+          </div>
+          <p class="note" id="estmsg" aria-live="polite"></p>
+        </div>
+        <div class="panel est tl" id="tl">
+          <div class="est-head">
+            <div>
+              <h3>🎵 Tebak lagu · 50 lagu</h3>
+              <p class="note how">
+                Wasit puter lagunya, yang mau jawab tap ✋ dan dapet
+                <b>10 detik</b>. Judul &amp; penyanyi bener <b>+2</b>, salah
+                satu aja <b>+1</b>, salah dua-duanya <b>−1</b>. Main
+                sendiri-sendiri, dan <b>poin paling kecil joget sendirian! 🕺</b>
+              </p>
+            </div>
+            <span class="est-prog" id="tlprog" aria-live="polite"></span>
+          </div>
+          <div class="est-grid">
+            <div class="tl-main">
+              <div class="tl-song" id="tlsong" aria-live="polite"></div>
+              <p class="note tl-who" id="tlwho"></p>
+              <div class="tl-buzz" id="tlbuzz"></div>
+              <div class="tl-players" id="tlplayers"></div>
+            </div>
+            <div class="est-side">
+              <h4>Klasemen</h4>
+              <ol class="est-rank" id="tlrank"></ol>
+              <p class="est-zone"><span>🔥</span> = zona joget (paling bawah)</p>
+            </div>
+          </div>
+          <div class="acts">
+            <button class="btn" id="tlgo" disabled>🕺 Umumkan yang joget</button
+            ><button class="btn ghost" id="tlundo" disabled>↩ Batalin poin terakhir</button
+            ><button class="btn ghost" id="tlreset">↺ Reset ke awal</button>
+          </div>
+          <p class="note" id="tlmsg" aria-live="polite"></p>
         </div>
       </div>
     </section>
@@ -331,10 +426,6 @@
     <section class="band alt" id="budget">
       <div class="wrap">
         <h2>Budget &amp; benefit</h2>
-        <p class="lead">
-          Iuran Rp900rb per orang, 10 orang udah fix. Dicicil 3x: Oktober,
-          November, dan Desember.
-        </p>
         <div class="money">
           <div class="panel inset">
             <p class="tot-lbl">Iuran per orang</p>
@@ -378,10 +469,46 @@
           <div class="route" id="route">
             <svg
               viewBox="0 -20 560 230"
+              preserveAspectRatio="xMidYMax meet"
               role="img"
               aria-label="Rute: titik kumpul, Tol Jagorawi, Gadog, Megamendung, villa"
             >
               <g id="rstars"></g>
+              <g class="r-deco" aria-hidden="true">
+                <g class="r-cloud c1">
+                  <ellipse cx="90" cy="-95" rx="38" ry="9" />
+                  <ellipse cx="112" cy="-102" rx="22" ry="9" />
+                  <ellipse cx="74" cy="-100" rx="16" ry="7" />
+                </g>
+                <g class="r-cloud c2">
+                  <ellipse cx="300" cy="-40" rx="46" ry="10" />
+                  <ellipse cx="326" cy="-48" rx="24" ry="10" />
+                  <ellipse cx="280" cy="-46" rx="18" ry="8" />
+                </g>
+                <line class="r-shoot" x1="0" y1="0" x2="46" y2="18" />
+                <path
+                  class="r-mtn far"
+                  d="M0 125 L55 80 L95 100 L160 28 L215 85 L265 55 L320 95 L395 5 L445 55 L500 30 L560 70 V210 H0 Z"
+                />
+                <path
+                  class="r-mtn near"
+                  d="M0 150 L70 110 L120 135 L190 75 L250 125 L330 90 L380 120 L455 70 L520 110 L560 95 V210 H0 Z"
+                />
+                <g class="r-lights">
+                  <circle cx="118" cy="140" r="1.4" />
+                  <circle cx="126" cy="143" r="1.2" />
+                  <circle cx="246" cy="132" r="1.4" />
+                  <circle cx="254" cy="128" r="1.1" />
+                  <circle cx="372" cy="128" r="1.3" />
+                  <circle cx="380" cy="131" r="1.2" />
+                  <circle cx="470" cy="100" r="1.3" />
+                </g>
+              </g>
+              <g class="r-moon" aria-hidden="true">
+                <circle cx="470" cy="-72" r="30" class="r-moon-glow" />
+                <circle cx="470" cy="-72" r="16" class="r-moon-lit" />
+                <circle cx="477" cy="-77" r="14" class="r-moon-cut" />
+              </g>
               <path
                 class="r-hill"
                 d="M0 210 C90 170 160 190 250 175 S420 140 560 165 V210 Z"
@@ -578,7 +705,7 @@
       <div class="wrap">
         <h2 class="gas" id="gasT">Gaskeun! Sampai ketemu di Puncak</h2>
         <p class="m0 foot-sub">
-          <span class="shim">Year End Party &amp; Reunian</span
+          <span class="shim">Year End Party</span
           ><span class="dot"> · </span
           ><span class="fds"
             ><span class="fd">31 Des 2026</span> –
@@ -595,14 +722,93 @@
       </div>
     </footer>
 
+    <div class="ovl tvo" id="tvo" role="dialog" aria-modal="true" aria-label="Mode TV" hidden>
+      <canvas class="ovl-fx"></canvas>
+      <button class="ovl-x" id="tvx" type="button" aria-label="Tutup mode TV">✕</button>
+      <div class="tv-grid">
+        <div class="tv-top">
+          <b class="tv-logo">✦ YEP Puncak '26</b>
+          <span class="tv-date" id="tvdate"></span>
+          <button class="tv-test" id="tvtest" type="button">🎆 Tes hitung mundur</button>
+        </div>
+        <div class="tv-clock" id="tvclock">00.00<small>00</small></div>
+        <div class="tv-now">
+          <small id="tvnowl">Sekarang</small>
+          <b id="tvnow">–</b>
+          <span id="tvnowt"></span>
+          <div class="tv-bar"><i id="tvbar"></i></div>
+        </div>
+        <div class="tv-row">
+          <div class="tv-next" id="tvnext">
+            <small id="tvnxl">Next up</small>
+            <div class="tvn-main"><time id="tvnxt">–</time><b id="tvnxn">–</b></div>
+            <span class="tvn-cd" id="tvnxc"></span>
+            <span class="tvn-later" id="tvnxa"></span>
+          </div>
+          <div class="tv-wx" id="tvwx">
+            <small>Cuaca Megamendung</small>
+            <div class="tvw-main"><span class="tvw-ic" id="tvwi">⛅</span><b id="tvwt">–°</b></div>
+            <span class="tvw-d" id="tvwd">Memuat cuaca…</span>
+            <span class="tvw-x" id="tvwx2"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ovl nyo" id="nyo" role="dialog" aria-modal="true" aria-label="Hitung mundur tahun baru" hidden>
+      <canvas class="ovl-fx"></canvas>
+      <button class="ovl-x" id="nyx" type="button" aria-label="Tutup">✕</button>
+      <div class="ny-in">
+        <div class="ny-num" id="nynum" aria-live="assertive">10</div>
+        <div class="ny-hny" id="nyhny">
+          <span class="ny-s">Happy New Year</span>
+          <span class="ny-y">2027</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ovl jogo" id="jogo" role="dialog" aria-modal="true" aria-label="Hukuman joget" hidden>
+      <canvas class="ovl-fx"></canvas>
+      <button class="ovl-x" id="jogx" type="button" aria-label="Tutup">✕</button>
+      <div class="jg-in">
+        <p class="jg-lbl" id="jglbl">Yang kena hukuman joget...</p>
+        <div class="jg-drum" id="jgdrum" aria-hidden="true">🥁</div>
+        <div class="jg-draw" id="jgdraw" hidden>
+          <p class="jg-sub" id="jgdrawt"></p>
+          <div class="jg-pool" id="jgpool"></div>
+        </div>
+        <div class="jg-who" id="jgwho"></div>
+        <div class="jg-timer" id="jgtimer" hidden>
+          <div class="jg-clock" id="jgclock">1:35</div>
+          <div class="jg-bar"><i id="jgbar"></i></div>
+          <div class="acts">
+            <button class="btn" id="jgstart">▶️ Mulai joget!</button
+            ><button class="btn ghost" id="jgreset">Ulang</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <dialog id="dlg">
       <p id="dn"></p>
+      <div class="dico" id="dico" aria-hidden="true"></div>
       <div class="num" id="dr"></div>
       <p id="dd2"></p>
       <button class="btn" id="dc">Tutup &amp; oper HP</button>
     </dialog>
 
+    <button class="music" id="music" type="button" aria-pressed="false" aria-label="Putar musik">
+      <span class="mu-disc" aria-hidden="true"><i class="mu-ico"></i></span>
+      <span class="mu-txt"><b class="mu-t">All Night</b><small><span class="mu-st">Putar musik</span> · <span class="mu-a">Icona Pop</span></small></span>
+      <span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="yt-hide" aria-hidden="true"><div id="ytp"></div></div>
+
     <script src="js/sky.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/live.js"></script>
+    <script src="js/estafet.js"></script>
+    <script src="js/tebak.js"></script>
   </body>
 </html>
