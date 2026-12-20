@@ -287,6 +287,10 @@
     get tebakOn() {
       return mode === "tebak";
     },
+    // status asli pemutar (1 = main, 2 = jeda), buat ngecek sinyal yang telat
+    get tebakState() {
+      return ready && mode === "tebak" ? player.getPlayerState() : -9;
+    },
     // selesai main tebak lagu: balik ke All Night
     tebakEnd() {
       if (!ready || mode !== "tebak") return;

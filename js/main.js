@@ -640,11 +640,8 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     }
     return a;
   };
-  // wasit & dokumentasi per game (estafet punya jadwal sendiri per ronde, werewolf semua main)
-  const DUTY = [
-    ["Tebak lagu", 0],
-    ["FIFA", 2],
-  ];
+  // wasit & dokumentasi per game (estafet punya jadwal sendiri per ronde, werewolf & tebak lagu semua main)
+  const DUTY = [["FIFA", 2]];
   let groups = null,
     timer = null;
   const OUT = new Set(
@@ -657,9 +654,9 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
         `<button class="chip" data-p="${esc(p)}" aria-pressed="${!OUT.has(p)}">${esc(p)}</button>`,
     ).join("");
   };
-  // urutan acak, tiap game ambil 2 orang berikutnya -> 4 orang beda (kalau orangnya cukup)
+  // urutan acak, tiap game ambil 2 orang berikutnya
   const plan = (ppl) => {
-    if (ppl.length < 3) return null;
+    if (ppl.length < 2) return null;
     const sh = shuffle(ppl);
     return DUTY.map(([n, c], i) => ({
       n,
@@ -702,10 +699,8 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     window.dispatchEvent(new Event("yep-duty"));
     const box = $("#teams");
     $("#tmsg").textContent = !groups
-      ? `Minimal 3 orang, sekarang baru ${ppl.length}.`
-      : ppl.length < 4
-        ? `Orangnya ${ppl.length}, jadi ada yang kebagian tugas lebih dari sekali.`
-        : "";
+      ? `Minimal 2 orang, sekarang baru ${ppl.length}.`
+      : "";
     if (!groups) {
       box.innerHTML = "";
       busy(false);

@@ -7790,3 +7790,147 @@ h2.ttl {
 .tl-conn.ok {
   color: #9ad1a8;
 }
+.tl-diff {
+  font-size: 12px;
+}
+.tl-crown {
+  font-size: 14px;
+}
+.est-rank li.top {
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+/* tebak lagu: tombol nilai di kotak hitung mundur */
+.tl-scs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+}
+.tl-sc {
+  padding: 9px 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tl-sc b {
+  margin-left: 4px;
+  font-weight: 800;
+}
+.tl-b.zero {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+}
+.tl-timer.over .tl-sc.minus {
+  box-shadow: 0 0 0 2px rgba(255, 111, 111, 0.6);
+}
+.tl-float.zero {
+  color: var(--mute);
+}
+.tl-pl.done {
+  opacity: 0.6;
+}
+.tl-done {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.tl-go:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* tebak lagu: hitung mundur 3 detik sebelum lagu muter */
+.tl-cd:not([hidden]) {
+  font: 400 clamp(70px, 10vw, 120px) / 1 "Dela Gothic One", sans-serif;
+  color: var(--c);
+  text-shadow: 0 0 40px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.tl-cd.pop {
+  animation: tl-cd 0.9s ease-out;
+}
+@keyframes tl-cd {
+  from {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.tl-cd:not([hidden]) ~ .tl-ans {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-cd.pop {
+    animation: none;
+  }
+}
+/* tebak lagu: tombol & popup aturan main */
+.tl-rbtn {
+  margin-left: 6px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font: 800 13px "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.tl-rbtn:hover {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--c) 24%, transparent);
+}
+dialog.tl-rules {
+  --c: #ffd166;
+  max-width: 520px;
+  text-align: left;
+  padding: 24px 26px;
+  border-color: color-mix(in srgb, var(--c) 40%, var(--line));
+}
+.tl-rules h3 {
+  margin: 0 0 12px;
+  color: var(--c);
+}
+.tl-rules ol {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: r;
+  display: grid;
+  gap: 10px;
+}
+.tl-rules li {
+  counter-increment: r;
+  position: relative;
+  padding-left: 38px;
+  min-height: 26px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.tl-rules li::before {
+  content: counter(r);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 400 13px "Dela Gothic One", sans-serif;
+  color: #2a1800;
+  background: var(--c);
+}
+.tl-rules li b {
+  color: var(--ink);
+}
+.tl-rules .btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}

@@ -314,6 +314,17 @@
         const qs = new URLSearchParams(location.search);
         let room = (qs.get("r") || localStorage.getItem("yep-buzz-room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
         let me = localStorage.getItem("yep-buzz-me") || "";
+        // id HP ini (1 nama cuma boleh dipegang 1 HP)
+        let myId = localStorage.getItem("yep-buzz-id");
+        if (!myId) {
+          myId = Math.random().toString(36).slice(2, 12);
+          localStorage.setItem("yep-buzz-id", myId);
+        }
+        // selisih jam HP ini ke jam monitor (biar waktu tap semua HP bisa dibandingin adil)
+        let offset = 0,
+          synced = false,
+          samples = [],
+          pingN = 0;
         let state = null,
           stateAt = 0,
           client = null,
@@ -343,8 +354,9 @@
           const all = state ? state.people || state.players : [];
           $("#names").innerHTML = all
             .map((p, i) => {
-              const off = state && !state.players.includes(p);
-              return `<button type="button" data-p="${esc(p)}"${off ? " disabled" : ""}><i style="background:${COLS[i % COLS.length]}">${esc(p[0])}</i><span>${esc(p)}${off ? "<small>wasit / dok</small>" : ""}</span></button>`;
+              const off = state && !state.players.includes(p),
+                taken = state && state.taken && state.taken[p] && state.taken[p] !== myId;
+              return `<button type="button" data-p="${esc(p)}"${off || taken ? " disabled" : ""}><i style="background:${COLS[i % COLS.length]}">${esc(p[0])}</i><span>${esc(p)}${off ? "<small>wasit / dok</small>" : taken ? "<small>udah dipakai HP lain</small>" : ""}</span></button>`;
             })
             .join("");
           $("#picksub").textContent = all.length ? "Pilih nama kamu sendiri ya 😉" : "Nunggu data dari monitor…";
@@ -354,10 +366,12 @@
           if (!b) return;
           me = b.dataset.p;
           localStorage.setItem("yep-buzz-me", me);
+          awake();
           hello();
           draw();
         });
         $("#ganti").addEventListener("click", () => {
+          if (client && me) client.publish(T("bye"), JSON.stringify({ who: me, id: myId }), { qos: 1 });
           me = "";
           localStorage.removeItem("yep-buzz-me");
           draw();
@@ -365,9 +379,10 @@
 
         // ---------- tombol buzz ----------
         // sisa waktu: pakai jam monitor (at) kalau masuk akal, kalau nggak pakai waktu terima pesan
+        const now = () => Date.now() + offset; // jam versi monitor
         const lockLeft = () => {
           if (!state || !state.lock) return 0;
-          const since = state.at && Math.abs(Date.now() - state.at) < 15000 ? Date.now() - state.at : Date.now() - stateAt;
+          const since = synced && state.at ? now() - state.at : Date.now() - stateAt;
           return Math.max(0, Math.min(state.lock.left, state.lock.left - since));
         };
         const draw = () => {
@@ -391,17 +406,45 @@
           if (!state) msg = "Nyambung ke monitor…";
           else if (!state.live) msg = "Monitor lagi nggak aktif. Tunggu bentar ya…";
           else if (!state.players.includes(me)) msg = "Kamu jadi wasit / dok, nggak ikut nebak 🙂";
-          else if (!state.song) msg = "Nunggu wasit mulai game…";
-          else if (lock && lock.who === me) {
+          else if (state.taken && state.taken[me] && state.taken[me] !== myId) msg = "Nama ini lagi dipakai HP lain. Tap <b>ganti</b> kalau salah pilih.";
+          else if (!state.song) msg = "Nunggu game dimulai di monitor…";
+          else if (state.cd && state.cd - (synced && state.at ? now() - state.at : Date.now() - stateAt) > 0) {
+            // hitung mundur sebelum lagu muter
+            b.classList.add("other");
+            big = String(Math.max(1, Math.ceil((state.cd - (synced && state.at ? now() - state.at : Date.now() - stateAt)) / 1000)));
+            txt = "SIAP-SIAP";
+            msg = "Lagu bentar lagi muter, pegang HP-nya! 🎵";
+          } else if (!lock && state.solved) {
+            // lagu udah ketebak: ditutup, tunggu lagu berikutnya
+            big = "🎉";
+            txt = "KETEBAK";
+            msg = state.solved === me ? "Mantap, kamu bener! 🎉 Tunggu lagu berikutnya ya" : `<b>${esc(state.solved)}</b> udah nebak lagu ini. Tunggu lagu berikutnya 🎵`;
+          } else if (!lock && (state.done || []).includes(me)) {
+            big = "✓";
+            txt = "UDAH JAWAB";
+            msg = "Kamu udah jawab lagu ini. Tunggu lagu berikutnya ya 🎵";
+          } else if (lock && lock.pending) {
+            b.classList.add("other");
+            big = "⏳";
+            txt = "TUNGGU";
+            msg = (lock.tapped || []).includes(me) || Date.now() - sent < 3000 ? "Tap kamu masuk! Nentuin siapa yang paling duluan…" : "Ada yang tap! Nentuin siapa yang paling duluan…";
+          } else if (lock && lock.who === me) {
             b.classList.add("mine");
             big = lock.over ? "⏰" : String(sec);
             txt = lock.over ? "WAKTU HABIS" : "JAWAB!";
-            msg = lock.over ? "Nunggu wasit kasih poin…" : "Kamu duluan! Sebutin <b>judul &amp; penyanyinya</b> 🎤";
+            msg = lock.over ? "Nunggu poinnya dikasih di monitor…" : "Kamu duluan! Sebutin <b>judulnya</b> (+ penyanyi buat bonus) 🎤";
           } else if (lock) {
             b.classList.add("other");
             big = lock.over ? "⏰" : String(sec);
             txt = lock.over ? "HABIS" : "TUNGGU";
-            msg = `<b>${esc(lock.who)}</b> ${lock.over ? "udah habis waktunya" : "lagi jawab…"}`;
+            const mine = (lock.order || []).find((o) => o.who === me);
+            msg = `<b>${esc(lock.who)}</b> ${lock.over ? "udah habis waktunya" : "lagi jawab…"}${mine ? `<br>Kamu telat <b>${(mine.d / 1000).toFixed(2)} detik</b> 😅` : ""}`;
+          } else if (!lock && state.ready === false) {
+            // lagunya belum kedengeran (lagi dimuat): belum boleh tap
+            b.classList.add("other");
+            big = "🎧";
+            txt = "TUNGGU";
+            msg = "Tunggu lagunya muter dulu ya…";
           } else if (Date.now() - sent < 3000) {
             txt = "…";
             msg = "Ngirim…";
@@ -418,14 +461,44 @@
         $("#buzz").addEventListener("click", () => {
           if ($("#buzz").disabled || !client) return;
           sent = Date.now();
-          client.publish(T("buzz"), JSON.stringify({ who: me, at: Date.now() }));
+          client.publish(T("buzz"), JSON.stringify({ who: me, id: myId, t: now(), sync: synced }), { qos: 1 });
           navigator.vibrate?.(40);
-          navigator.wakeLock?.request?.("screen").catch(() => {});
+          awake();
           draw();
         });
+        // layar HP jangan mati / redup selama main (dilepas otomatis kalau pindah aplikasi)
+        let lockS = null;
+        const awake = () => {
+          if (lockS || document.hidden || !navigator.wakeLock) return;
+          navigator.wakeLock
+            .request("screen")
+            .then((l) => {
+              lockS = l;
+              l.addEventListener("release", () => (lockS = null));
+            })
+            .catch(() => {});
+        };
 
         // ---------- koneksi ----------
-        const hello = () => client && me && client.publish(T("hello"), JSON.stringify({ who: me }));
+        const hello = () => client && me && client.publish(T("hello"), JSON.stringify({ who: me, id: myId }), { qos: 1 });
+        // samain jam: kirim beberapa ping, ambil yang bolak-baliknya paling cepet (paling akurat)
+        const sync = () => {
+          if (!client) return;
+          for (let k = 0; k < 6; k++)
+            setTimeout(() => client.connected && client.publish(T("ping"), JSON.stringify({ id: myId, n: ++pingN, t0: Date.now() })), k * 250);
+        };
+        const onPong = (m) => {
+          const t1 = Date.now(),
+            rtt = t1 - m.t0;
+          if (!(rtt >= 0 && rtt < 5000)) return;
+          samples.push({ rtt, off: m.h - (m.t0 + rtt / 2), at: t1 });
+          samples = samples.filter((x) => t1 - x.at < 120000).slice(-12);
+          const best = samples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
+          offset = best.off;
+          synced = true;
+        };
+        let helloT = 0,
+          syncT = 0;
         const start = () => {
           localStorage.setItem("yep-buzz-room", room);
           history.replaceState(null, "", "?r=" + room);
@@ -436,20 +509,24 @@
           client = mqtt.connect(BROKER, { clientId: "yepbz_" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 2000, connectTimeout: 8000 });
           client.on("connect", () => {
             conn("Online", "ok");
-            client.subscribe(T("state"));
+            client.subscribe([T("state"), T("pong/" + myId)], { qos: 1 });
             hello();
+            sync();
           });
           client.on("reconnect", () => conn("Nyambung ulang…"));
           client.on("offline", () => conn("Offline", "bad"));
           client.on("error", () => conn("Error", "bad"));
           client.on("message", (topic, buf) => {
+            let m;
             try {
-              state = JSON.parse(buf.toString());
+              m = JSON.parse(buf.toString());
             } catch (e) {
               return;
             }
+            if (topic === T("pong/" + myId)) return onPong(m);
+            state = m;
             stateAt = Date.now();
-            const key = state.lock ? state.lock.who + (state.lock.over ? "!" : "") : "";
+            const key = state.lock ? (state.lock.pending ? "?" : state.lock.who + (state.lock.over ? "!" : "")) : "";
             if (key !== lastLock) {
               if (state.lock && state.lock.who === me && !state.lock.over) navigator.vibrate?.([120, 60, 120]);
               lastLock = key;
@@ -459,9 +536,17 @@
           });
           clearInterval(tick);
           tick = setInterval(draw, 250);
-          setInterval(hello, 15000);
+          clearInterval(helloT);
+          helloT = setInterval(hello, 15000);
+          clearInterval(syncT);
+          syncT = setInterval(sync, 30000);
         };
-        document.addEventListener("visibilitychange", () => !document.hidden && hello());
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) return;
+          awake();
+          hello();
+          sync();
+        });
         if (room) start();
         else draw();
       })();

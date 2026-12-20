@@ -10,7 +10,7 @@ Website acara Year End Party di villa Rumah Pun Pun, Megamendung, Bogor (31 Des 
 - Rundown 3 hari, acara yang sedang berlangsung ditandai otomatis saat hari H
 - Daftar peserta + pembagi wasit & dokumentasi tiap game (semua main sendiri-sendiri cari poin)
 - Daftar games, roda pemilih game, dan pembagi peran Werewolf
-- Tebak lagu: 50 lagu (25 Indonesia + 25 barat), bener +1 / salah -1, poin paling kecil joget sendirian
+- Tebak lagu: bank 75 lagu (Indonesia + barat), tiap game diacak 50 lagu selang-seling Indo/barat, judul+penyanyi +2 / judul +1 / salah -1, poin paling kecil joget sendirian
 - Buzzer HP (buzz.html): scan QR di monitor, tap ✋ dari HP, yang duluan dapet 10 detik jawab (lewat broker MQTT publik HiveMQ)
 - Estafet sedotan 5 ronde: tim diacak tiap ronde, poin per orang, 5 terbawah kena hukuman joget
 - Mode TV (tombol 📺 di navbar): jam, acara sekarang & berikutnya, hitung mundur ke 2027, skor — buat Smart TV villa

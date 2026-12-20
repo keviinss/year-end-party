@@ -11,57 +11,84 @@
     LOSERS = 1;
 
   // [judul, penyanyi, 1 = Indonesia / 0 = barat, id video YouTube]
+  // 75 lagu di bank, tiap game diambil acak 25 Indo + 25 barat = 50 lagu.
+  // 1 penyanyi cuma 1 lagu (biar bonus penyanyi nggak ketebak dari lagu sebelumnya), campur lagu pelan & lagu joget
   const SONGS = [
-    ["Dan", "Sheila on 7", 1, "dGcGbF4ex5o"],
-    ["Sephia", "Sheila on 7", 1, "4tAg2H7tqD0"],
-    ["Mungkin Nanti", "Peterpan", 1, "SWcMwUySDvI"],
-    ["Separuh Aku", "NOAH", 1, "nVAICVucUs8"],
+    ["Kita", "Sheila on 7", 1, "oOXba6xE41Q"],
     ["Kangen", "Dewa 19", 1, "tQkEG30xYxA"],
-    ["Pupus", "Dewa 19", 1, "VQ-qjEV1m6M"],
+    ["Mungkin Nanti", "Peterpan", 1, "SWcMwUySDvI"],
     ["Semua Tak Sama", "Padi", 1, "MjnfbHsIz0c"],
+    ["Laskar Pelangi", "Nidji", 1, "fO1iJqBdXrc"],
+    ["Sempurna", "Andra and The Backbone", 1, "jStNaVCW838"],
     ["Andai Ku Tahu", "Ungu", 1, "2HVIwbz39os"],
     ["Cinta Ini Membunuhku", "D'Masiv", 1, "iz7hDDlW8yQ"],
     ["Baik-Baik Sayang", "Wali", 1, "r6Z7Cpxl32k"],
     ["Pergi Pagi Pulang Pagi", "Armada", 1, "ur8K6XPwscY"],
     ["Doy", "Kangen Band", 1, "Sq-Uuu8CuuY"],
-    ["Pelan-Pelan Saja", "Kotak", 1, "CiSvS5S0Fxo"],
     ["Bukan Cinta Biasa", "Afgan", 1, "nshdkoeu_fY"],
     ["Kali Kedua", "Raisa", 1, "SHj2kJzVi_g"],
-    ["Monokrom", "Tulus", 1, "QqJ-Vp8mvbk"],
-    ["Hati-Hati di Jalan", "Tulus", 1, "_N6vSc_mT6I"],
     ["Putus atau Terus", "Judika", 1, "47SpkXg_sYY"],
+    ["Akad", "Payung Teduh", 1, "viW0M5R2BLo"],
+    ["Hati-Hati di Jalan", "Tulus", 1, "_N6vSc_mT6I"],
     ["Kesempurnaan Cinta", "Rizky Febian", 1, "XyHhr2XbaGc"],
     ["Hanya Rindu", "Andmesh", 1, "CJC5PY5erzI"],
-    ["Waktu yang Salah", "Fiersa Besari", 1, "1-U3I5jRf6A"],
-    ["Evaluasi", "Hindia", 1, "cWrSjCZ5AeE"],
-    ["Bertaut", "Nadin Amizah", 1, "HyhLsy6b0XI"],
     ["Sisa Rasa", "Mahalini", 1, "Wh66ThpxvI4"],
     ["Untungnya, Hidup Harus Tetap Berjalan", "Bernadya", 1, "HB8vftGxsIc"],
+    ["Kopi Dangdut", "Fahmi Shahab", 1, "awKj7K4pOXs"],
+    ["Cinta Satu Malam", "Melinda", 1, "8wwlhtoIZec"],
+    ["Lagi Syantik", "Siti Badriah", 1, "Tet6_BlStEM"],
+    ["Bendera", "Cokelat", 1, "kLqToCKVnzI"],
+    ["Kepompong", "Sindentosca", 1, "cFdZVi2m27Q"],
+    ["Hampa", "Ari Lasso", 1, "fQ3H3U6MzSE"],
+    ["Cinta Terlarang", "The Virgin", 1, "MyVb-8mYV7Q"],
+    ["Akhirnya Ku Menemukanmu", "Naff", 1, "2d2TW4fKFG4"],
+    ["Surat Cinta untuk Starla", "Virgoun", 1, "t0Bt3a-MLGs"],
+    ["Dia", "Anji", 1, "jjYpd6X41VA"],
+    ["Komang", "Raim Laode", 1, "vl_3mZx88zw"],
+    ["Garam & Madu (Sakit Dadaku)", "Tenxi, Naykilla & Jemsii", 1, "k0ubS6BhHu4"],
+    ["Mangu", "Fourtwnty ft. Charita Utami", 1, "JENpTmMQBQY"],
+    ["Tak Segampang Itu", "Anggi Marito", 1, "6NsiA6GFAbU"],
+    ["Kau Adalah", "Isyana Sarasvati", 1, "-Cu0ihE490s"],
+    ["Terlalu Lama Sendiri", "Kunto Aji", 1, "DANYP9wXGi0"],
+    ["Matahariku", "Agnes Monica", 1, "4woKNwJWUgc"],
+    ["Kasih Putih", "Glenn Fredly", 1, "VYcmZ4_GFbg"],
     ["Bohemian Rhapsody", "Queen", 0, "fJ9rUzIMcZQ"],
     ["Billie Jean", "Michael Jackson", 0, "Zi_XLOBDo_Y"],
     ["It's My Life", "Bon Jovi", 0, "vx2u5uUu3DE"],
     ["I Want It That Way", "Backstreet Boys", 0, "4fndeDfaWCg"],
     ["My Love", "Westlife", 0, "ulOb9gIGGd0"],
+    ["Hips Don't Lie", "Shakira", 0, "DUT5rEU6pqM"],
     ["In the End", "Linkin Park", 0, "eVTXPUF4Oz4"],
     ["Complicated", "Avril Lavigne", 0, "5NPBIwQyPWE"],
+    ["Bad Romance", "Lady Gaga", 0, "qrO4YZeyl0I"],
     ["Viva La Vida", "Coldplay", 0, "dvgZkm1xWPE"],
-    ["Someone Like You", "Adele", 0, "hLQl3WQQoQ0"],
-    ["Just the Way You Are", "Bruno Mars", 0, "LjhCEhWiKXk"],
-    ["Uptown Funk", "Mark Ronson ft. Bruno Mars", 0, "OPf0YbXqDm0"],
-    ["Die With a Smile", "Lady Gaga & Bruno Mars", 0, "kPa7bsKwL-c"],
-    ["Love Story", "Taylor Swift", 0, "KrsqPE9SMxo"],
-    ["Shake It Off", "Taylor Swift", 0, "nfWlot6h_JM"],
     ["Baby", "Justin Bieber", 0, "kffacxfA7G4"],
+    ["Rolling in the Deep", "Adele", 0, "rYEDA3JcQqw"],
     ["Sugar", "Maroon 5", 0, "09R8_2nJtjg"],
     ["Roar", "Katy Perry", 0, "CevxZvSJLk8"],
     ["Counting Stars", "OneRepublic", 0, "mgT0N3tMP74"],
+    ["Wake Me Up", "Avicii", 0, "IcrbM1l_BoI"],
+    ["Happy", "Pharrell Williams", 0, "ZbZSe6N_BXs"],
+    ["Shake It Off", "Taylor Swift", 0, "nfWlot6h_JM"],
+    ["Uptown Funk", "Mark Ronson ft. Bruno Mars", 0, "OPf0YbXqDm0"],
     ["Shape of You", "Ed Sheeran", 0, "liTfD88dbCo"],
-    ["Perfect", "Ed Sheeran", 0, "2Vv-BfVoq4g"],
     ["Believer", "Imagine Dragons", 0, "7wtfhZwyrcc"],
-    ["Shallow", "Lady Gaga & Bradley Cooper", 0, "bo_efYhYU2A"],
     ["Blinding Lights", "The Weeknd", 0, "4NRXx6U8ABQ"],
+    ["Dynamite", "BTS", 0, "gdZLi9oWNZg"],
     ["Levitating", "Dua Lipa", 0, "ovG2QwiObhk"],
     ["drivers license", "Olivia Rodrigo", 0, "ZmDBbnmKpqQ"],
+    ["Despacito", "Luis Fonsi ft. Daddy Yankee", 0, "kJQP7kiw5Fk"],
+    ["See You Again", "Wiz Khalifa ft. Charlie Puth", 0, "RgKAFK5djSk"],
+    ["Somebody That I Used to Know", "Gotye", 0, "8UVNT4wvIGY"],
+    ["Closer", "The Chainsmokers", 0, "0zGcUoRlhmw"],
+    ["Umbrella", "Rihanna", 0, "CvBfHwUxHIk"],
+    ["Dancing Queen", "ABBA", 0, "xFrGuyw1V8s"],
+    ["Wonderwall", "Oasis", 0, "6hzrDeceEKc"],
+    ["Flowers", "Miley Cyrus", 0, "G7KNmW9a75Y"],
+    ["As It Was", "Harry Styles", 0, "H5v3kku4y6Q"],
+    ["Toxic", "Britney Spears", 0, "LOZuxwVk7TU"],
+    ["Faded", "Alan Walker", 0, "60ItHLz5WEA"],
+    ["Let Her Go", "Passenger", 0, "RBumgq5yVrA"],
   ];
 
   const shuffle = (a) => {
@@ -72,29 +99,37 @@
     }
     return a;
   };
+  // urutan acak tapi selang-seling Indo / barat (yang mulai duluan diacak juga), biar nggak ada yang nganggur lama
+  const HALF = 25,
+    PLAY = HALF * 2; // jumlah lagu per game
+  const deal = () => {
+    const ind = shuffle(SONGS.map((_, i) => i).filter((i) => SONGS[i][2])).slice(0, HALF),
+      bar = shuffle(SONGS.map((_, i) => i).filter((i) => !SONGS[i][2])).slice(0, HALF),
+      [a, b] = Math.random() < 0.5 ? [ind, bar] : [bar, ind],
+      out = [];
+    while (a.length || b.length) {
+      if (a.length) out.push(a.shift());
+      if (b.length) out.push(b.shift());
+    }
+    return out;
+  };
 
   // st.order: urutan lagu (acak), st.hist: [nama, +1/-1, no lagu], st.final: yang kena joget
-  const blank = () => ({ order: null, cur: 0, open: false, hist: [], final: null });
+  const VER = 3; // naikin kalau daftar lagu diganti, biar urutan lama nggak nyasar
+  const blank = () => ({ v: VER, order: null, cur: 0, open: false, hist: [], final: null });
   let st = store.get(KEY, null);
   if (
     !st ||
+    st.v !== VER ||
     !Array.isArray(st.hist) ||
-    (st.order && (st.order.length !== SONGS.length || !(st.cur >= 0 && st.cur < SONGS.length)))
+    (st.order && (st.order.length !== PLAY || st.order.some((i) => !SONGS[i]) || !(st.cur >= 0 && st.cur < PLAY)))
   )
     st = blank();
   st.hist = st.hist.filter((h) => PEOPLE.includes(h[0]));
   const save = () => store.set(KEY, st);
 
-  // yang nebak = semua kecuali wasit & dok Tebak lagu
-  const duty = () => {
-    const g = (store.get("yep-duty", null) || []).find((x) => x && x.n === "Tebak lagu");
-    return g && Array.isArray(g.list) ? g.list : [];
-  };
-  const players = () => {
-    const off = duty(),
-      scored = new Set(st.hist.map((h) => h[0]));
-    return PEOPLE.filter((p) => !off.includes(p) || scored.has(p));
-  };
+  // semua 10 orang ikut nebak (juara 1 dapet hadiah), nggak ada wasit / dok
+  const players = () => PEOPLE.slice();
   const points = () => {
     const pt = Object.fromEntries(players().map((p) => [p, 0]));
     st.hist.forEach(([p, d]) => (pt[p] = (pt[p] || 0) + d));
@@ -112,23 +147,93 @@
 
   // ---------- pemutar (lewat js/music.js, musik latar otomatis berhenti) ----------
   const M = () => window.YEPMusic;
-  let pl = "idle"; // idle | loading | play | pause | error
+  const START_AT = 30, // lagu mulai dari detik ke-30: udah lewat intro video klip, biasanya masuk bait pertama
+    CD_MS = 3000; // hitung mundur sebelum lagu muter, biar semua siap pegang HP
+  let pl = "idle", // idle | count | loading | play | pause | error
+    loaded = -1, // lagu yang lagi dimuat di pemutar
+    cdEnd = 0,
+    cdT = 0,
+    heardCur = -1, // lagu ke berapa yang udah beneran muter (sebelum muter, tap HP ditolak: nggak boleh nebak asal)
+    readyAt = 0; // kapan lagunya mulai kedengeran (jam monitor)
+  const ready = () => !!st.order && (heardCur === st.cur || pl === "error");
+  // lagu ini udah ketebak (ada yang dapet +1 / +2): ditutup, nggak bisa direbut lagi
+  const solved = () => (st.order ? (st.hist.find((h) => h[2] === st.cur && h[1] > 0) || [""])[0] : "");
   const onState = (e) => {
+    if (pl === "count") return;
+    // sinyal "dijeda" telat dari lagu sebelumnya (habis ganti lagu / stop) diabaikan
+    if (pl === "idle" && e !== "play") return;
+    if (e === "pause" && (pl === "loading" || M()?.tebakState !== 2)) return;
     pl = e === "play" ? "play" : e === "pause" ? "pause" : e === "end" ? "idle" : "error";
+    if (pl === "play" && st.order && loaded === st.order[st.cur] && heardCur !== st.cur) {
+      heardCur = st.cur;
+      readyAt = Date.now();
+    }
     drawPlayer();
+    pub();
   };
-  const playCur = (at = 0) => {
+  const playCur = (at = START_AT) => {
     const s = SONGS[st.order[st.cur]];
+    loaded = st.order[st.cur];
     if (!M()?.tebakPlay(s[3], onState, at)) {
       pl = "error";
-      return drawPlayer();
+      drawPlayer();
+      return pub();
     }
     pl = "loading";
     drawPlayer();
   };
+  const stopCd = () => {
+    clearInterval(cdT);
+    cdEnd = 0;
+    drawCd();
+  };
   const stopPlayer = () => {
+    stopCd();
     if (pl === "play" || pl === "loading") M()?.tebakPause();
     pl = "idle";
+  };
+  const drawCd = () => {
+    const el = $("#tlcd");
+    if (!el) return;
+    el.hidden = !cdEnd;
+    if (cdEnd) el.textContent = Math.max(1, Math.ceil((cdEnd - performance.now()) / 1000));
+  };
+  // 3.. 2.. 1.. baru lagunya muter (selama hitung mundur nggak bisa tap)
+  const countIn = () => {
+    stopCd();
+    if (pl === "play" || pl === "loading") M()?.tebakPause();
+    pl = "count";
+    cdEnd = performance.now() + CD_MS;
+    let last = 0;
+    const tick = () => {
+      const left = cdEnd - performance.now(),
+        sec = Math.ceil(left / 1000);
+      if (left <= 0) {
+        clearInterval(cdT);
+        cdEnd = 0;
+        drawCd();
+        beep(1320, 0.3, 0.3);
+        pl = "idle";
+        playCur();
+        pub();
+        return;
+      }
+      if (sec !== last) {
+        last = sec;
+        beep(660, 0.12);
+        drawCd();
+        drawPlayer();
+        const el = $("#tlcd");
+        if (el) {
+          el.classList.remove("pop");
+          void el.offsetWidth;
+          el.classList.add("pop");
+        }
+      }
+    };
+    tick();
+    cdT = setInterval(tick, 50);
+    pub();
   };
   const drawPlayer = () => {
     const box = $("#tlplay");
@@ -141,14 +246,17 @@
             ? ["tlresume", "▶️ Lanjut"]
             : pl === "loading"
               ? ["tlwait", "⏳ Memuat…"]
-              : ["tlplaybtn", "▶️ Putar lagu"];
+              : pl === "count"
+                ? ["tlwait", `⏳ Siap-siap… ${Math.max(1, Math.ceil((cdEnd - performance.now()) / 1000))}`]
+                : ["tlplaybtn", "▶️ Putar lagu"];
     $("#tlsong").classList.toggle("playing", pl === "play");
     box.innerHTML =
       pl === "error"
         ? `<p class="tl-err">Lagunya nggak bisa diputar di sini 😕 (pemutar belum siap / videonya dikunci)</p><button type="button" class="btn ghost" id="tlplaybtn">🔄 Coba lagi</button
-          ><a class="btn" href="${yt(s)}" target="_blank" rel="noopener">▶️ Buka di YouTube</a>`
-        : `<button type="button" class="btn" id="${main[0]}"${pl === "loading" ? " disabled" : ""}>${main[1]}</button
-          ><button type="button" class="btn ghost" id="tlrew"${pl === "idle" ? " disabled" : ""}>⏪ Ulang</button
+          ><a class="btn ghost" href="${yt(s)}" target="_blank" rel="noopener">▶️ Buka di YouTube</a
+          ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya</button>`
+        : `<button type="button" class="btn" id="${main[0]}"${pl === "loading" || pl === "count" ? " disabled" : ""}>${main[1]}</button
+          ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya</button
           ><button type="button" class="btn ghost" id="tlfwd"${pl === "play" || pl === "pause" ? "" : " disabled"}>⏩ +10 dtk</button>`;
   };
 
@@ -182,25 +290,51 @@
     });
     if (!box) return;
     box.hidden = !ans;
-    if (!ans) return;
+    if (!ans) {
+      box.dataset.key = "";
+      return;
+    }
     const left = Math.max(0, ans.end - performance.now()),
       sec = Math.ceil(left / 1000);
     box.classList.toggle("over", ans.over);
     box.classList.toggle("low", !ans.over && sec <= 3);
-    box.innerHTML = ans.over
-      ? `<span class="tl-tw">⏰ Waktu habis, <b>${esc(ans.who)}</b>!</span><small>Kasih poinnya di bawah (−1 kalau nggak bisa jawab)</small><button type="button" class="tl-tx" id="tlansx" aria-label="Tutup">✕</button>`
-      : `<span class="tl-tw">✋ <b>${esc(ans.who)}</b> jawab!</span><span class="tl-ts">${sec}</span><span class="tl-tb"><i style="width:${(left / ANS_MS) * 100}%"></i></span><button type="button" class="tl-tx" id="tlansx" aria-label="Batal">✕</button>`;
+    const key = ans.who + (ans.over ? "!" : "") + (ans.order ? ans.order.length : 0);
+    if (box.dataset.key === key) {
+      // tiap 0,1 detik cuma angka & bar yang diganti (tombol nilainya jangan dibikin ulang, biar gampang diklik)
+      const ts = box.querySelector(".tl-ts"),
+        bar = box.querySelector(".tl-tb i");
+      if (ts) ts.textContent = sec;
+      if (bar) bar.style.width = (left / ANS_MS) * 100 + "%";
+      return;
+    }
+    box.dataset.key = key;
+    const w = esc(ans.who),
+      sc = (d, lbl, cls) => `<button type="button" class="tl-b tl-sc ${cls}" data-n="${w}" data-d="${d}">${lbl}</button>`;
+    box.innerHTML =
+      (ans.over
+        ? `<span class="tl-tw">⏰ Waktu habis, <b>${w}</b>!</span><small>Nggak jawab = −1</small>`
+        : `<span class="tl-tw">✋ <b>${w}</b> jawab!</span><span class="tl-ts">${sec}</span><span class="tl-tb"><i style="width:${(left / ANS_MS) * 100}%"></i></span>`) +
+      `<div class="tl-scs">${sc(2, "🎯 Judul + penyanyi <b>+2</b>", "plus2")}${sc(1, "Judul aja <b>+1</b>", "plus")}${sc(0, "Penyanyi aja <b>0</b>", "zero")}${sc(-1, "Salah / diem <b>−1</b>", "minus")}</div>` +
+      `<button type="button" class="tl-tx" id="tlansx" aria-label="Batal">✕</button>` +
+      (ans.order && ans.order.length > 1
+        ? `<small class="tl-diff">Kalah cepet: ${ans.order
+            .slice(1, 5)
+            .map((o) => `${esc(o.who)} +${(o.d / 1000).toFixed(2)} dtk`)
+            .join(" · ")}</small>`
+        : "");
   };
   const stopAns = () => {
     clearInterval(ansT);
+    clearPend();
     ans = null;
     drawAns();
     pub();
   };
-  const startAns = (p) => {
+  const startAns = (p, order) => {
     clearInterval(ansT);
-    if (pl === "play" || pl === "loading") M()?.tebakPause(); // lagunya dijeda biar jawabannya kedengeran
-    ans = { who: p, end: performance.now() + ANS_MS, over: false };
+    const wasOn = pl === "play" || pl === "loading";
+    if (wasOn) M()?.tebakPause(); // lagunya dijeda biar jawabannya kedengeran
+    ans = { who: p, end: performance.now() + ANS_MS, over: false, order: order || null, resume: wasOn || !!ans?.resume };
     lastSec = 11;
     beep(880, 0.12);
     drawAns();
@@ -224,51 +358,50 @@
   const av = (n) => `<span class="av col-${idx(n) % NCOL}">${face(idx(n))}</span>`;
   const yt = (s) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(`${s[0]} ${s[1]}`);
   const sgn = (v) => (v > 0 ? "+" + v : String(v));
+  // yang udah jawab lagu ini (1 orang cuma boleh jawab sekali per lagu)
+  const doneNow = () => new Set(st.order ? st.hist.filter((h) => h[2] === st.cur).map((h) => h[0]) : []);
 
   const render = () => {
     const pt = points(),
-      ppl = players(),
-      off = duty().filter((p) => !ppl.includes(p));
+      ppl = players();
 
     // kartu lagu
     if (!st.order) {
       $("#tlprog").textContent = "Belum mulai";
-      $("#tlsong").innerHTML = `<div class="tl-no">🎵 ${SONGS.length} lagu siap</div>
-        <div class="tl-ans"><b>???</b><small>25 lagu Indonesia + 25 lagu barat, urutannya diacak</small></div>
+      $("#tlsong").innerHTML = `<div class="tl-no">🎵 ${PLAY} lagu siap</div>
+        <div class="tl-ans"><b>???</b><small>25 Indo + 25 barat, diambil acak dari ${SONGS.length} lagu, selang-seling</small></div>
         <div class="acts"><button type="button" class="btn" id="tlstart">🎲 Mulai &amp; acak lagu</button></div>`;
     } else {
       const s = SONGS[st.order[st.cur]];
-      $("#tlprog").textContent = `Lagu ${st.cur + 1}/${SONGS.length}`;
+      $("#tlprog").textContent = `Lagu ${st.cur + 1}/${PLAY}`;
       $("#tlsong").innerHTML = `<div class="tl-no">Lagu #${st.cur + 1} <span class="tl-tag">${s[2] ? "🇮🇩 Indonesia" : "🌍 Barat"}</span></div>
+        <div class="tl-cd" id="tlcd" aria-live="assertive" hidden></div>
         <div class="tl-ans${st.open ? " open" : ""}"><b>${st.open ? esc(s[0]) : "???"}</b><small>${st.open ? esc(s[1]) : "Tebak judulnya!"}</small></div>
         <div class="tl-timer" id="tlans" aria-live="assertive" hidden></div>
         <div class="tl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="acts" id="tlplay"></div>
         <div class="acts">
-          <button type="button" class="btn ghost" id="tlshow">${st.open ? "🙈 Tutup jawaban" : "👀 Lihat jawaban"}</button>
-        </div>
-        <div class="acts tl-nav">
-          <button type="button" class="btn ghost" id="tlprev"${st.cur ? "" : " disabled"}>⏮ Sebelumnya</button
-          ><button type="button" class="btn" id="tlnext"${st.cur < SONGS.length - 1 ? "" : " disabled"}>Lagu berikutnya ⏭</button>
+          <button type="button" class="btn ghost" id="tlshow">${st.open ? "🙈 Tutup jawaban" : "👀 Lihat jawaban"}</button
+          ><button type="button" class="btn ghost" id="tlprev"${st.cur ? "" : " disabled"}>⏮ Sebelumnya</button>
         </div>`;
     }
 
     drawPlayer();
+    drawCd();
 
     // tombol poin tiap pemain
+    const done = doneNow(),
+      sv = solved();
     $("#tlplayers").innerHTML = ppl
       .map(
-        (p) => `<div class="tl-pl" data-n="${esc(p)}">
-          ${av(p)}<span class="tl-nm">${esc(p)}</span><b class="tl-pt${pt[p] < 0 ? " neg" : ""}">${pt[p]}</b>
-          <span class="tl-btns"><button type="button" class="tl-go" data-n="${esc(p)}" aria-label="${esc(p)} mau jawab, mulai 10 detik">✋</button><button type="button" class="tl-b minus" data-n="${esc(p)}" data-d="-1" aria-label="${esc(p)} salah judul dan penyanyi, kurangi 1">−1</button><button type="button" class="tl-b plus" data-n="${esc(p)}" data-d="1" aria-label="${esc(p)} bener judul atau penyanyi aja, tambah 1">+1</button><button type="button" class="tl-b plus2" data-n="${esc(p)}" data-d="2" aria-label="${esc(p)} bener judul dan penyanyi, tambah 2">+2</button></span>
+        (p) => `<div class="tl-pl${done.has(p) ? " done" : ""}" data-n="${esc(p)}">
+          ${av(p)}<span class="tl-nm">${esc(p)}${done.has(p) ? '<small class="tl-done">udah jawab</small>' : ""}</span><b class="tl-pt${pt[p] < 0 ? " neg" : ""}">${pt[p]}</b>
+          <span class="tl-btns"><button type="button" class="tl-go" data-n="${esc(p)}"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} mau jawab, mulai 10 detik">✋</button><button type="button" class="tl-b minus" data-n="${esc(p)}" data-d="-1" aria-label="${esc(p)} salah, kurangi 1">−1</button><button type="button" class="tl-b plus" data-n="${esc(p)}" data-d="1" aria-label="${esc(p)} bener judul aja, tambah 1">+1</button><button type="button" class="tl-b plus2" data-n="${esc(p)}" data-d="2" aria-label="${esc(p)} bener judul dan penyanyi, tambah 2">+2</button></span>
         </div>`,
       )
       .join("");
     drawAns();
     pub();
-    $("#tlwho").innerHTML = off.length
-      ? `Wasit &amp; dok (nggak ikut nebak): <b>${off.map(esc).join(", ")}</b>`
-      : `Semua ${ppl.length} orang ikut nebak. Mau ada wasit &amp; dok? Acak dulu di bagian <a href="#people">Peserta</a>.`;
 
     // klasemen: poin tertinggi di atas, paling bawah = zona joget
     const any = st.hist.length > 0,
@@ -279,7 +412,8 @@
       .map((p) => {
         const hot = any && zone.has(p),
           fin = st.final && st.final.includes(p);
-        return `<li class="${hot ? "hot" : ""}${fin ? " out" : ""}">${av(p)}<span class="est-nm">${esc(p)}</span><span></span><b class="est-pt">${pt[p]}</b>${hot ? '<span class="est-fire" aria-hidden="true">🔥</span>' : ""}</li>`;
+        const top = any && pt[p] > 0 && pt[p] === pt[desc[0]];
+        return `<li class="${hot ? "hot" : ""}${fin ? " out" : ""}${top ? " top" : ""}">${av(p)}<span class="est-nm">${esc(p)}</span><span class="tl-crown" aria-label="${top ? "juara 1" : ""}">${top ? "🏆" : ""}</span><b class="est-pt">${pt[p]}</b>${hot ? '<span class="est-fire" aria-hidden="true">🔥</span>' : ""}</li>`;
       })
       .join("");
 
@@ -287,7 +421,7 @@
     $("#tlundo").disabled = !any;
     const last = st.hist[st.hist.length - 1];
     $("#tlmsg").textContent = !any
-      ? "Yang mau jawab tap ✋ (10 detik). +2 judul & penyanyi bener, +1 salah satu aja, −1 salah dua-duanya."
+      ? ""
       : st.final
         ? "Hukuman udah diumumkan. Tap lagi buat buka layar jogetnya."
         : `Terakhir: ${last[0]} ${sgn(last[1])} (lagu #${last[2] + 1}).`;
@@ -298,42 +432,59 @@
     const t = e.target.closest("button");
     if (!t) return;
     if (t.id === "tlstart") {
-      st = { ...blank(), order: shuffle(SONGS.map((_, i) => i)), hist: st.hist };
+      st = { ...blank(), order: deal(), hist: st.hist };
     } else if (t.id === "tlshow") {
       st.open = !st.open;
     } else if (t.id === "tlplaybtn") {
-      return playCur();
+      return countIn();
     } else if (t.id === "tlpause") {
       return M()?.tebakPause();
     } else if (t.id === "tlresume") {
-      if (!M()?.tebakOn) return playCur();
+      // cuma lanjutin kalau yang di pemutar memang lagu ini; kalau beda, putar lagu ini dari awal
+      if (!M()?.tebakOn || loaded !== st.order[st.cur]) return playCur();
       return M()?.tebakResume();
-    } else if (t.id === "tlrew") {
-      return playCur();
     } else if (t.id === "tlfwd") {
       return M()?.tebakSeek(10);
     } else if (t.classList.contains("tl-go")) {
+      if (doneNow().has(t.dataset.n) || solved()) return;
+      clearPend();
       return startAns(t.dataset.n);
     } else if (t.id === "tlansx") {
       return stopAns();
-    } else if (t.id === "tlnext" || t.id === "tlprev") {
+    } else if (t.id === "tlnext") {
+      // lagu berikutnya: hitung mundur 3 detik, lalu lagu baru muter
+      if (st.cur >= PLAY - 1) return;
       stopAns();
       stopPlayer();
-      st.cur = Math.max(0, Math.min(SONGS.length - 1, st.cur + (t.id === "tlnext" ? 1 : -1)));
+      heardCur = -1;
+      st.cur++;
+      st.open = false;
+      save();
+      render();
+      return countIn();
+    } else if (t.id === "tlprev") {
+      stopAns();
+      stopPlayer();
+      heardCur = -1;
+      st.cur = Math.max(0, st.cur - 1);
       st.open = false;
     } else if (t.classList.contains("tl-b")) {
-      const d = +t.dataset.d;
+      const d = +t.dataset.d,
+        back = ans && ans.resume && ans.who === t.dataset.n; // lagunya tadi lagi muter pas dia tap
       stopAns();
       st.hist.push([t.dataset.n, d, st.cur]);
       st.final = null; // poin berubah -> pengumuman diulang
+      if (d > 0) st.open = true; // bener -> jawaban langsung dibuka, lagu ditutup
       save();
       render();
+      // salah / cuma penyanyi -> lagunya lanjut muter sendiri, yang lain langsung bisa rebutan
+      if (d <= 0 && back && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
       const el = $(`#tlplayers .tl-pl[data-n="${CSS.escape(t.dataset.n)}"]`);
       if (el) {
-        el.classList.add(d > 0 ? "up" : "down");
+        if (d) el.classList.add(d > 0 ? "up" : "down");
         const r = el.getBoundingClientRect(),
           f = document.createElement("span");
-        f.className = "tl-float " + (d > 0 ? "up" : "down");
+        f.className = "tl-float " + (d > 0 ? "up" : d < 0 ? "down" : "zero");
         f.textContent = sgn(d);
         f.style.left = r.right - 40 + "px";
         f.style.top = r.top + "px";
@@ -346,9 +497,15 @@
     save();
     render();
   });
+  // aturan main (popup)
+  const rules = $("#tlrules");
+  $("#tlrulesbtn").addEventListener("click", () => (rules.showModal ? rules.showModal() : rules.setAttribute("open", "")));
+  $("#tlrulesx").addEventListener("click", () => (rules.close ? rules.close() : rules.removeAttribute("open")));
+  rules.addEventListener("click", (e) => e.target === rules && rules.close?.()); // klik di luar = tutup
   $("#tlundo").addEventListener("click", () => {
     if (!st.hist.length) return;
-    st.hist.pop();
+    const h = st.hist.pop();
+    if (h[1] > 0 && h[2] === st.cur && !solved()) st.open = false; // jawaban benernya dibatalin -> judul ditutup lagi
     st.final = null;
     save();
     render();
@@ -403,10 +560,36 @@
     store.set("yep-room", room);
   }
   const TP = (k) => `yep-party/${room}/${k}`;
+  const WINDOW = 900; // tunggu segini setelah tap pertama masuk (HP yang sinyalnya lemot tetep kebagian), lalu pilih yang tap-nya paling awal
   let mq = null,
     buzzOn = store.get("yep-buzz-on", false),
-    hp = {},
+    owner = {}, // nama -> { id HP, t terakhir keliatan }; 1 nama cuma buat 1 HP
+    pend = [],
+    pendT = 0,
     pubT = 0;
+  function clearPend() {
+    clearTimeout(pendT);
+    pendT = 0;
+    pend = [];
+  }
+  // tentuin pemenang: waktu tap (udah disamain ke jam monitor) paling kecil
+  const decide = () => {
+    pendT = 0;
+    const list = pend;
+    pend = [];
+    if (ans || !list.length || !ready() || solved() || cdEnd) return pub();
+    list.sort((a, b) => a.t - b.t || a.arr - b.arr);
+    const w = list[0];
+    startAns(
+      w.who,
+      list.map((x) => ({ who: x.who, d: Math.max(0, Math.round(x.t - w.t)) })),
+    );
+    const el = $(`#tlplayers .tl-pl[data-n="${CSS.escape(w.who)}"]`);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      Y.burst(r.left + r.width / 2, r.top + r.height / 2, 14, 50);
+    }
+  };
   const link = () => new URL("buzz.html?r=" + room, location.href).href;
   const load = (src) =>
     new Promise((ok, no) => {
@@ -426,9 +609,18 @@
         people: PEOPLE,
         players: players(),
         pts: points(),
+        done: [...doneNow()],
+        ready: ready(),
+        solved: solved(),
         song: st.order ? st.cur + 1 : 0,
-        total: SONGS.length,
-        lock: ans ? { who: ans.who, left: Math.max(0, ans.end - performance.now()), over: ans.over } : null,
+        total: PLAY,
+        cd: cdEnd ? Math.max(0, cdEnd - performance.now()) : 0,
+        lock: ans
+          ? { who: ans.who, left: Math.max(0, ans.end - performance.now()), over: ans.over, order: (ans.order || []).slice(0, 10) }
+          : pend.length
+            ? { pending: true, who: "", left: 0, over: false, order: [], tapped: pend.map((x) => x.who) } // langsung kunci semua HP
+            : null,
+        taken: Object.fromEntries(Object.entries(owner).filter(([, o]) => Date.now() - o.t < 40000).map(([p, o]) => [p, o.id])),
         at: Date.now(),
       };
       mq.publish(TP("state"), JSON.stringify(msg), { retain: true, qos: 1 });
@@ -440,8 +632,8 @@
       box.innerHTML = `<button type="button" class="btn ghost" id="tlbuzzon">📱 Pakai buzzer HP</button><small>Tiap orang tap ✋ dari HP sendiri, yang duluan muncul di sini.</small>`;
       return;
     }
-    const on = Object.entries(hp)
-      .filter(([, t]) => Date.now() - t < 40000)
+    const on = Object.entries(owner)
+      .filter(([, o]) => Date.now() - o.t < 40000)
       .map(([p]) => p);
     let qr = "";
     try {
@@ -467,31 +659,62 @@
       return;
     }
     if (mq) return drawBuzz();
-    mq = window.mqtt.connect(BROKER, { clientId: "yephost_" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 2000, connectTimeout: 8000 });
+    mq = window.mqtt.connect(BROKER, {
+      clientId: "yephost_" + Math.random().toString(16).slice(2, 10),
+      reconnectPeriod: 2000,
+      connectTimeout: 8000,
+      // monitor ketutup / putus: HP otomatis dikabarin "nggak aktif"
+      will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, players: [] }), retain: true, qos: 1 },
+    });
     mq.on("connect", () => {
-      mq.subscribe([TP("buzz"), TP("hello")]);
+      mq.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye")], { qos: 1 });
       pub();
       drawBuzz();
     });
     mq.on("offline", drawBuzz);
     mq.on("message", (topic, buf) => {
+      const arr = Date.now();
       let m;
       try {
         m = JSON.parse(buf.toString());
       } catch (e) {
         return;
       }
-      if (!m || !PEOPLE.includes(m.who)) return;
-      hp[m.who] = Date.now();
-      if (topic === TP("buzz") && buzzOn && st.order && !ans && players().includes(m.who)) {
-        startAns(m.who);
-        const el = $(`#tlplayers .tl-pl[data-n="${CSS.escape(m.who)}"]`);
-        if (el) {
-          const r = el.getBoundingClientRect();
-          Y.burst(r.left + r.width / 2, r.top + r.height / 2, 14, 50);
-        }
-      } else if (topic === TP("buzz")) pub(); // telat / lagi kekunci: kirim ulang status biar HP-nya update
-      drawBuzz();
+      if (!m || typeof m !== "object") return;
+      // samain jam: HP kirim ping, monitor bales jam-nya sendiri
+      if (topic === TP("ping")) {
+        if (typeof m.id === "string" && m.id.length < 40) mq.publish(TP("pong/" + m.id), JSON.stringify({ n: m.n, t0: m.t0, h: Date.now() }));
+        return;
+      }
+      if (!PEOPLE.includes(m.who) || typeof m.id !== "string") return;
+      const o = owner[m.who],
+        fresh = o && arr - o.t < 40000;
+      if (topic === TP("bye")) {
+        if (o && o.id === m.id) delete owner[m.who];
+        pub();
+        return drawBuzz();
+      }
+      // nama udah dipegang HP lain yang masih aktif: diabaikan
+      if (fresh && o.id !== m.id) return pub();
+      const isNew = !fresh;
+      owner[m.who] = { id: m.id, t: arr };
+      if (topic === TP("hello")) {
+        if (isNew) pub();
+        return drawBuzz();
+      }
+      if (topic !== TP("buzz")) return;
+      // telat / kekunci / udah jawab / lagi hitung mundur / lagu belum muter / udah ketebak
+      if (!buzzOn || !st.order || ans || cdEnd || !ready() || solved() || !players().includes(m.who) || doneNow().has(m.who)) return pub();
+      // waktu tap versi jam monitor; dibatesin biar nggak bisa "curang" ngirim waktu ngasal
+      const t = m.sync && typeof m.t === "number" ? Math.min(arr, Math.max(arr - 3000, m.t)) : arr - 150;
+      if (pl !== "error" && t < readyAt - 50) return pub(); // tap-nya sebelum lagu kedengeran
+      const prev = pend.find((x) => x.who === m.who);
+      if (prev) prev.t = Math.min(prev.t, t);
+      else pend.push({ who: m.who, t, arr });
+      if (!pendT) {
+        pendT = setTimeout(decide, WINDOW);
+        pub();
+      }
     });
     drawBuzz();
   };
@@ -512,7 +735,6 @@
   });
   setInterval(() => buzzOn && drawBuzz(), 15000);
 
-  addEventListener("yep-duty", render);
   drawBuzz();
   render();
   if (buzzOn) connect();

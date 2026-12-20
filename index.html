@@ -291,7 +291,7 @@
           </div>
           <div class="panel inset">
             <h3>Wasit &amp; dokumentasi</h3>
-            <p class="fmt">Tiap game 1 wasit · 1 dokumentasi · sisanya main sendiri-sendiri cari poin</p>
+            <p class="fmt">FIFA: 1 wasit · 1 dokumentasi · sisanya main</p>
             <p class="who-lbl">
               Yang ikut <small>(tap nama buat keluarin)</small>
             </p>
@@ -302,7 +302,7 @@
             </div>
             <p class="note" id="tmsg" aria-live="polite"></p>
             <div class="teams duty" id="teams" aria-live="polite"></div>
-            <p class="note">🥤 Estafet sedotan: wasit &amp; dokumentasinya giliran per ronde, ada di bagian Games.<br />🐺 Werewolf: semua ikut main.</p>
+            <p class="note">🥤 Estafet sedotan: wasit &amp; dokumentasinya giliran per ronde, ada di bagian Games.<br />🎵 Tebak lagu &amp; 🐺 Werewolf: semua ikut main.</p>
           </div>
         </div>
       </div>
@@ -390,12 +390,10 @@
         <div class="panel est tl" id="tl">
           <div class="est-head">
             <div>
-              <h3>🎵 Tebak lagu · 50 lagu</h3>
+              <h3>🎵 Tebak lagu · 50 lagu per game</h3>
               <p class="note how">
-                Wasit puter lagunya, yang mau jawab tap ✋ dan dapet
-                <b>10 detik</b>. Judul &amp; penyanyi bener <b>+2</b>, salah
-                satu aja <b>+1</b>, salah dua-duanya <b>−1</b>. Main
-                sendiri-sendiri, dan <b>poin paling kecil joget sendirian! 🕺</b>
+                Tebak judul lagunya, juara 1 dapet hadiah 🏆
+                <button type="button" class="tl-rbtn" id="tlrulesbtn">📜 Aturan main</button>
               </p>
             </div>
             <span class="est-prog" id="tlprog" aria-live="polite"></span>
@@ -403,7 +401,6 @@
           <div class="est-grid">
             <div class="tl-main">
               <div class="tl-song" id="tlsong" aria-live="polite"></div>
-              <p class="note tl-who" id="tlwho"></p>
               <div class="tl-buzz" id="tlbuzz"></div>
               <div class="tl-players" id="tlplayers"></div>
             </div>
@@ -788,6 +785,19 @@
         </div>
       </div>
     </div>
+
+    <dialog class="tl-rules" id="tlrules" aria-labelledby="tlrulest">
+      <h3 id="tlrulest">📜 Aturan main Tebak lagu</h3>
+      <ol>
+        <li>Semua 10 orang ikut, main sendiri-sendiri. <b>Juara 1 dapet hadiah 🏆</b></li>
+        <li>Klik <b>Lagu berikutnya</b> → hitung mundur <b>3 detik</b> → lagu muter mulai dari menit <b>0:30</b>. Lagunya gantian Indo – barat – Indo – barat.</li>
+        <li>Tau judulnya? Tap <b>✋</b> di HP (baru bisa setelah lagunya kedengeran). Yang paling duluan dapet <b>10 detik</b> buat jawab, lagu dijeda, HP yang lain kekunci.</li>
+        <li>Poin: judul + penyanyi <b>+2</b>, judul aja <b>+1</b>, penyanyi aja <b>0</b>, salah / diem <b>−1</b>.</li>
+        <li>Tiap orang cuma boleh jawab <b>sekali per lagu</b>. Kalau salah, lagu lanjut muter dan yang lain boleh rebutan. Kalau udah ada yang <b>bener</b>, lagu ditutup &amp; jawabannya dibuka.</li>
+        <li>Poin paling kecil di akhir game <b>joget sendirian 🕺</b> (kalau seri, diundi).</li>
+      </ol>
+      <button class="btn" id="tlrulesx" type="button">Siap, paham! 👍</button>
+    </dialog>
 
     <dialog id="dlg">
       <p id="dn"></p>
