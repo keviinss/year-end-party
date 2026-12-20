@@ -169,14 +169,6 @@
         font: 400 26px "Dela Gothic One", sans-serif;
         color: var(--gold);
       }
-      .me button {
-        border: 1px solid var(--line);
-        background: none;
-        color: var(--mute);
-        border-radius: 99px;
-        padding: 4px 10px;
-        font: 600 12px "Plus Jakarta Sans", sans-serif;
-      }
       .info {
         margin: 0;
         font-weight: 800;
@@ -296,7 +288,7 @@
       </section>
 
       <section id="vgame" hidden>
-        <div class="me"><span id="mename"></span><b id="mepts">0</b><span>poin</span><button id="ganti" type="button">ganti</button></div>
+        <div class="me"><span id="mename"></span><b id="mepts">0</b><span>poin</span></div>
         <p class="info" id="info"></p>
         <button id="buzz" type="button" disabled><em>✋</em><span id="buzzt">TAP!</span></button>
         <p class="msg" id="msg" aria-live="assertive"></p>
@@ -320,6 +312,16 @@
           myId = Math.random().toString(36).slice(2, 12);
           localStorage.setItem("yep-buzz-id", myId);
         }
+        // sidik jari id (monitor cuma ngirim ini, bukan id aslinya)
+        const fp = (id) => {
+          let h = 0x811c9dc5;
+          for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+          return h.toString(36);
+        };
+        const myFp = fp(myId);
+        const banned = (p) => !!(state && ((state.banned || {})[p] || []).includes(myFp));
+        let kicked = "";
+        const takenByOther = (p) => !!(state && state.taken && state.taken[p] && state.taken[p] !== myFp);
         // selisih jam HP ini ke jam monitor (biar waktu tap semua HP bisa dibandingin adil)
         let offset = 0,
           synced = false,
@@ -355,25 +357,26 @@
           $("#names").innerHTML = all
             .map((p, i) => {
               const off = state && !state.players.includes(p),
-                taken = state && state.taken && state.taken[p] && state.taken[p] !== myId;
+                taken = takenByOther(p) || banned(p);
               return `<button type="button" data-p="${esc(p)}"${off || taken ? " disabled" : ""}><i style="background:${COLS[i % COLS.length]}">${esc(p[0])}</i><span>${esc(p)}${off ? "<small>wasit / dok</small>" : taken ? "<small>udah dipakai HP lain</small>" : ""}</span></button>`;
             })
             .join("");
-          $("#picksub").textContent = all.length ? "Pilih nama kamu sendiri ya 😉" : "Nunggu data dari monitor…";
+          $("#picksub").textContent = !all.length
+            ? "Nunggu data dari monitor…"
+            : kicked
+              ? `Nama ${kicked} nggak bisa dipakai di HP ini 🔒 (udah dipegang HP lain / dilepas host). Pilih nama kamu sendiri ya.`
+              : "Pilih nama kamu sendiri ya 😉 (nggak bisa diganti lagi)";
         };
         $("#names").addEventListener("click", (e) => {
           const b = e.target.closest("button");
           if (!b) return;
+          // nama nggak bisa diganti sendiri (biar nggak bisa pindah-pindah ke nama orang), jadi dikonfirmasi dulu
+          if (!confirm(`Kamu ${b.dataset.p}?\n\nNama nggak bisa diganti lagi dari HP ini. Kalau salah pilih, minta host lepasin di monitor.`)) return;
           me = b.dataset.p;
+          kicked = "";
           localStorage.setItem("yep-buzz-me", me);
           awake();
           hello();
-          draw();
-        });
-        $("#ganti").addEventListener("click", () => {
-          if (client && me) client.publish(T("bye"), JSON.stringify({ who: me, id: myId }), { qos: 1 });
-          me = "";
-          localStorage.removeItem("yep-buzz-me");
           draw();
         });
 
@@ -387,6 +390,12 @@
         };
         const draw = () => {
           if (!room) return show("#vcode");
+          // nama ini dipegang HP lain / udah dilepas host dari HP ini -> balik ke pilih nama
+          if (me && state && state.live && (takenByOther(me) || banned(me))) {
+            kicked = me;
+            me = "";
+            localStorage.removeItem("yep-buzz-me");
+          }
           if (!me || (state && !(state.people || state.players).includes(me))) {
             drawNames();
             return show("#vpick");
@@ -406,7 +415,6 @@
           if (!state) msg = "Nyambung ke monitor…";
           else if (!state.live) msg = "Monitor lagi nggak aktif. Tunggu bentar ya…";
           else if (!state.players.includes(me)) msg = "Kamu jadi wasit / dok, nggak ikut nebak 🙂";
-          else if (state.taken && state.taken[me] && state.taken[me] !== myId) msg = "Nama ini lagi dipakai HP lain. Tap <b>ganti</b> kalau salah pilih.";
           else if (!state.song) msg = "Nunggu game dimulai di monitor…";
           else if (state.cd && state.cd - (synced && state.at ? now() - state.at : Date.now() - stateAt) > 0) {
             // hitung mundur sebelum lagu muter

@@ -563,10 +563,24 @@
   const WINDOW = 900; // tunggu segini setelah tap pertama masuk (HP yang sinyalnya lemot tetep kebagian), lalu pilih yang tap-nya paling awal
   let mq = null,
     buzzOn = store.get("yep-buzz-on", false),
-    owner = {}, // nama -> { id HP, t terakhir keliatan }; 1 nama cuma buat 1 HP
+    // nama -> { id HP, t terakhir keliatan }. Nama dikunci PERMANEN ke HP pertama yang milih
+    // (disimpen, tahan refresh), cuma bisa dilepas sama HP itu sendiri (tombol "ganti") atau host di monitor.
+    owner = store.get("yep-buzz-own", {}) || {},
+    ban = store.get("yep-buzz-ban", {}) || {}, // nama -> id HP yang udah dilepas paksa host (nggak bisa ngambil nama itu lagi)
     pend = [],
     pendT = 0,
     pubT = 0;
+  const saveOwn = () => {
+    store.set("yep-buzz-own", owner);
+    store.set("yep-buzz-ban", ban);
+  };
+  // id HP nggak pernah dikirim ke HP lain (biar nggak bisa ditiru), cuma sidik jarinya
+  const fp = (id) => {
+    let h = 0x811c9dc5;
+    for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+    return h.toString(36);
+  };
+  const online = (p) => owner[p] && Date.now() - owner[p].t < 40000;
   function clearPend() {
     clearTimeout(pendT);
     pendT = 0;
@@ -620,7 +634,8 @@
           : pend.length
             ? { pending: true, who: "", left: 0, over: false, order: [], tapped: pend.map((x) => x.who) } // langsung kunci semua HP
             : null,
-        taken: Object.fromEntries(Object.entries(owner).filter(([, o]) => Date.now() - o.t < 40000).map(([p, o]) => [p, o.id])),
+        taken: Object.fromEntries(Object.entries(owner).map(([p, o]) => [p, fp(o.id)])),
+        banned: Object.fromEntries(Object.entries(ban).map(([p, ids]) => [p, ids.map(fp)])),
         at: Date.now(),
       };
       mq.publish(TP("state"), JSON.stringify(msg), { retain: true, qos: 1 });
@@ -632,9 +647,8 @@
       box.innerHTML = `<button type="button" class="btn ghost" id="tlbuzzon">📱 Pakai buzzer HP</button><small>Tiap orang tap ✋ dari HP sendiri, yang duluan muncul di sini.</small>`;
       return;
     }
-    const on = Object.entries(owner)
-      .filter(([, o]) => Date.now() - o.t < 40000)
-      .map(([p]) => p);
+    const own = PEOPLE.filter((p) => owner[p]),
+      on = own.filter(online);
     let qr = "";
     try {
       const q = window.qrcode(0, "M");
@@ -647,7 +661,8 @@
         <b>📱 Scan buat buzzer</b>
         <span>Kode room: <code>${room}</code> · <span class="tl-conn${mq && mq.connected ? " ok" : ""}">${mq && mq.connected ? "online" : "nyambung…"}</span></span>
         <a href="${esc(link())}" target="_blank" rel="noopener">${esc(link())}</a>
-        <span>${on.length ? `HP nyambung (${on.length}): <b>${on.map(esc).join(", ")}</b>` : "Belum ada HP yang nyambung"}</span>
+        <span>${own.length ? `HP nyambung (${on.length}/${own.length}) · tap nama buat lepas dari HP-nya:` : "Belum ada HP yang nyambung"}</span>
+        ${own.length ? `<span class="tl-owns">${own.map((p) => `<button type="button" class="tl-own${online(p) ? " on" : ""}" data-n="${esc(p)}" title="Lepas ${esc(p)} dari HP-nya">${esc(p)} ✕</button>`).join("")}</span>` : ""}
         <button type="button" class="btn ghost" id="tlbuzzoff">Matikan buzzer</button>
       </div>`;
   };
@@ -687,17 +702,24 @@
         return;
       }
       if (!PEOPLE.includes(m.who) || typeof m.id !== "string") return;
-      const o = owner[m.who],
-        fresh = o && arr - o.t < 40000;
+      const o = owner[m.who];
       if (topic === TP("bye")) {
-        if (o && o.id === m.id) delete owner[m.who];
+        if (o && o.id === m.id) {
+          delete owner[m.who];
+          saveOwn();
+        }
         pub();
         return drawBuzz();
       }
-      // nama udah dipegang HP lain yang masih aktif: diabaikan
-      if (fresh && o.id !== m.id) return pub();
-      const isNew = !fresh;
-      owner[m.who] = { id: m.id, t: arr };
+      // nama udah dipegang HP lain (walau HP-nya lagi tidur) / HP ini udah dilepas paksa dari nama itu: diabaikan
+      if ((o && o.id !== m.id) || (ban[m.who] || []).includes(m.id)) return pub();
+      const isNew = !o || !online(m.who);
+      if (!o) {
+        // 1 HP cuma boleh pegang 1 nama: nama lama yang dipegang HP ini dilepas
+        for (const [p, x] of Object.entries(owner)) if (x.id === m.id) delete owner[p];
+        owner[m.who] = { id: m.id, t: arr };
+        saveOwn();
+      } else o.t = arr;
       if (topic === TP("hello")) {
         if (isNew) pub();
         return drawBuzz();
@@ -726,6 +748,14 @@
       store.set("yep-buzz-on", true);
       drawBuzz();
       connect();
+    } else if (b.classList.contains("tl-own")) {
+      const n = b.dataset.n;
+      if (!owner[n] || !confirm(`Lepas nama ${n} dari HP yang sekarang megang?\nHP itu nggak bisa pakai nama ${n} lagi, jadi ${n} bisa pilih namanya di HP sendiri.`)) return;
+      ban[n] = [...(ban[n] || []), owner[n].id].slice(-5);
+      delete owner[n];
+      saveOwn();
+      pub();
+      drawBuzz();
     } else if (b.id === "tlbuzzoff") {
       buzzOn = false;
       store.set("yep-buzz-on", false);

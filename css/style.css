@@ -7934,3 +7934,30 @@ dialog.tl-rules {
   justify-content: center;
   text-align: center;
 }
+
+/* buzzer: daftar nama yang dipegang HP (tap = lepas) */
+.tl-owns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-own {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--mute);
+  cursor: pointer;
+}
+.tl-own.on {
+  color: #fff;
+  border-color: rgba(95, 184, 120, 0.7);
+  background: rgba(95, 184, 120, 0.18);
+}
+.tl-own:hover {
+  border-color: #ff6f9c;
+  color: #ff6f9c;
+}
