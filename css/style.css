@@ -7997,3 +7997,38 @@ dialog.tl-rules {
     animation: none;
   }
 }
+
+/* buzzer: indikator sinyal tiap HP */
+.tl-own small {
+  font-weight: 600;
+  opacity: 0.8;
+}
+.tl-sig {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: #5fb878;
+}
+.tl-own.s-warn {
+  border-color: rgba(255, 209, 102, 0.7);
+  background: rgba(255, 209, 102, 0.14);
+}
+.tl-own.s-warn .tl-sig {
+  background: #ffd166;
+}
+.tl-own.s-bad {
+  border-color: rgba(255, 111, 111, 0.8);
+  background: rgba(255, 111, 111, 0.16);
+}
+.tl-own.s-bad .tl-sig {
+  background: #ff6f6f;
+}
+.tl-warn {
+  flex-basis: 100%;
+  color: #ff9a9a;
+  font-weight: 700;
+  font-size: 0.85rem;
+}

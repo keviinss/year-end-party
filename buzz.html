@@ -76,6 +76,10 @@
         color: #ff9a9a;
         border-color: rgba(255, 111, 111, 0.5);
       }
+      .conn.warn {
+        color: #ffd166;
+        border-color: rgba(255, 209, 102, 0.5);
+      }
       section {
         display: grid;
         align-content: center;
@@ -305,7 +309,12 @@
       // nerima tap pertama, ngunci yang lain 10 detik, lalu ngirim status ke semua HP.
       (() => {
         const $ = (s) => document.querySelector(s);
-        const BROKER = "wss://broker.hivemq.com:8884/mqtt";
+        // sama kayak monitor: coba 3 broker barengan, pakai yang paling cepet nyambung
+        const BROKERS = [
+          { url: "wss://broker.emqx.io:8084/mqtt" },
+          { url: "wss://broker.hivemq.com:8884/mqtt" },
+          { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" },
+        ];
         const COLS = ["#ffd166", "#ff7a45", "#5fb878", "#7fe3e0", "#ff6f9c", "#c6a5ff", "#f3f1e8", "#ffb46b", "#9ad1a8", "#ffa3b8"];
         const qs = new URLSearchParams(location.search);
         let room = (qs.get("r") || localStorage.getItem("yep-buzz-room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -488,7 +497,7 @@
             big = lock.over ? "⏰" : String(sec);
             txt = lock.over ? "HABIS" : "TUNGGU";
             const mine = (lock.order || []).find((o) => o.who === me);
-            msg = `<b>${esc(lock.who)}</b> ${lock.over ? "udah habis waktunya" : "lagi jawab…"}${mine ? `<br>Kamu telat <b>${(mine.d / 1000).toFixed(2)} detik</b> 😅` : ""}`;
+            msg = `<b>${esc(lock.who)}</b> ${lock.over ? "udah habis waktunya" : "lagi jawab…"}${mine ? (mine.d <= 25 ? "<br>Barengan banget! Diundi, kali ini dia yang dapet 🎲" : `<br>Kamu telat <b>${(mine.d / 1000).toFixed(2)} detik</b> 😅`) : ""}`;
           } else if (!lock && state.ready === false) {
             // lagunya belum kedengeran (lagi dimuat): belum boleh tap
             b.classList.add("other");
@@ -538,7 +547,9 @@
         };
 
         // ---------- koneksi ----------
-        const hello = () => client && me && client.publish(T("hello"), JSON.stringify({ who: me, id: myId }), { qos: 1 });
+        let ping = null,
+          pingT = 0;
+        const hello = () => client && me && client.publish(T("hello"), JSON.stringify({ who: me, id: myId, ...(ping || {}) }), { qos: 1 });
         // samain jam: kirim beberapa ping, ambil yang bolak-baliknya paling cepet (paling akurat)
         const sync = () => {
           if (!client) return;
@@ -548,56 +559,95 @@
         const onPong = (m) => {
           const t1 = Date.now(),
             rtt = t1 - m.t0;
-          if (!(rtt >= 0 && rtt < 5000)) return;
+          if (!(rtt >= 0 && rtt < 10000)) return;
           samples.push({ rtt, off: m.h - (m.t0 + rtt / 2), at: t1 });
           samples = samples.filter((x) => t1 - x.at < 120000).slice(-12);
           const best = samples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
           offset = best.off;
           synced = true;
+          // ping sekarang (6 sampel terakhir): tengahnya buat ditampilin, paling lemotnya buat monitor ngatur jeda
+          const last = samples.slice(-6).map((x) => x.rtt).sort((a, b) => a - b);
+          ping = { rtt: last[(last.length - 1) >> 1], hi: last[last.length - 1] };
+          if (client && client === racers[0] && client.connected) conn(`Online · ${ping.rtt} ms`, lvl(ping.rtt));
+          clearTimeout(pingT);
+          pingT = setTimeout(hello, 1700); // kabarin monitor setelah 1 putaran ping selesai
         };
+        // sinyal: hijau < 250 ms, kuning < 700 ms, merah lebih dari itu
+        // ping = bolak-balik HP -> server -> monitor -> server -> HP (normalnya ~300-600 ms)
+        const lvl = (ms) => (ms < 800 ? "ok" : ms < 1500 ? "warn" : "bad");
         let helloT = 0,
           syncT = 0;
+        let racers = [],
+          downAt = 0,
+          watchT = 0,
+          pokeT = 0;
+        const onMsg = (topic, buf) => {
+          let m;
+          try {
+            m = JSON.parse(buf.toString());
+          } catch (e) {
+            return;
+          }
+          if (topic === T("pong/" + myId)) return onPong(m);
+          state = m;
+          stateAt = Date.now();
+          const key = state.lock ? (state.lock.pending ? "?" : state.lock.who + (state.lock.over ? "!" : "")) : "";
+          if (key !== lastLock) {
+            if (state.lock && state.lock.who === me && !state.lock.over) navigator.vibrate?.([120, 60, 120]);
+            lastLock = key;
+            sent = 0;
+          }
+          draw();
+        };
         const start = () => {
           localStorage.setItem("yep-buzz-room", room);
           history.replaceState(null, "", "?r=" + room);
           draw();
           if (!window.mqtt) return conn("Gagal muat", "bad");
           if (client) client.end(true);
+          racers.forEach((c) => c.end(true));
+          client = null;
+          downAt = 0;
           conn("Nyambung…");
-          client = mqtt.connect(BROKER, { clientId: "yepbz_" + Math.random().toString(16).slice(2, 10), reconnectPeriod: 2000, connectTimeout: 8000 });
-          client.on("connect", () => {
-            conn("Online", "ok");
-            client.subscribe([T("state"), T("pong/" + myId)], { qos: 1 });
-            hello();
-            sync();
+          const cid = "yepbz_" + Math.random().toString(16).slice(2, 10);
+          racers = BROKERS.map((br) => {
+            const c = mqtt.connect(br.url, { clientId: cid, username: br.username, password: br.password, reconnectPeriod: 3000, connectTimeout: 20000 });
+            c.on("connect", () => {
+              if (!client) {
+                // yang pertama nyambung menang, sisanya ditutup
+                client = c;
+                racers.filter((x) => x !== c).forEach((x) => x.end(true));
+                racers = [c];
+              }
+              if (c !== client) return;
+              downAt = 0;
+              conn(ping ? `Online · ${ping.rtt} ms` : "Online", ping ? lvl(ping.rtt) : "ok");
+              c.subscribe([T("state"), T("pong/" + myId)], { qos: 1 });
+              hello();
+              sync();
+            });
+            c.on("reconnect", () => c === client && conn("Nyambung ulang…"));
+            c.on("offline", () => c === client && conn("Offline", "bad"));
+            c.on("error", () => {});
+            c.on("message", (topic, buf) => c === client && onMsg(topic, buf));
+            return c;
           });
-          client.on("reconnect", () => conn("Nyambung ulang…"));
-          client.on("offline", () => conn("Offline", "bad"));
-          client.on("error", () => conn("Error", "bad"));
-          client.on("message", (topic, buf) => {
-            let m;
-            try {
-              m = JSON.parse(buf.toString());
-            } catch (e) {
-              return;
-            }
-            if (topic === T("pong/" + myId)) return onPong(m);
-            state = m;
-            stateAt = Date.now();
-            const key = state.lock ? (state.lock.pending ? "?" : state.lock.who + (state.lock.over ? "!" : "")) : "";
-            if (key !== lastLock) {
-              if (state.lock && state.lock.who === me && !state.lock.over) navigator.vibrate?.([120, 60, 120]);
-              lastLock = key;
-              sent = 0;
-            }
-            draw();
-          });
+          // belum dapet status dari monitor? colek tiap 3 detik
+          clearInterval(pokeT);
+          pokeT = setInterval(() => !state && client && client.connected && client.publish(T("hello"), JSON.stringify({ who: "", id: myId }), { qos: 1 }), 3000);
+          clearInterval(watchT);
+          // server yang dipakai putus lebih dari 10 detik -> balapan lagi ke semua server
+          watchT = setInterval(() => {
+            if (!client || client.connected) return (downAt = 0);
+            downAt = downAt || Date.now();
+            if (Date.now() - downAt > 10000) start();
+          }, 2000);
           clearInterval(tick);
           tick = setInterval(draw, 100);
           clearInterval(helloT);
           helloT = setInterval(hello, 15000);
           clearInterval(syncT);
-          syncT = setInterval(sync, 30000);
+          syncT = setInterval(sync, 20000);
         };
         document.addEventListener("visibilitychange", () => {
           if (document.hidden) return;

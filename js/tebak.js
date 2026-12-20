@@ -156,8 +156,8 @@
     heardCur = -1, // lagu ke berapa yang udah beneran muter (sebelum muter, tap HP ditolak: nggak boleh nebak asal)
     openAt = 0; // jam (monitor) kapan semua HP serentak boleh tap. Dikirim duluan, HP nunggu jam itu
   // (bukan nunggu pesannya nyampe), jadi semua HP ijo bareng walau sinyalnya beda-beda
-  const GO_MS = 1000;
-  const gate = () => (openAt = Math.max(openAt, Date.now() + GO_MS));
+  // jeda buka serentak ngikutin HP yang paling lemot (biar pesannya udah nyampe semua sebelum ijo)
+  const gate = () => (openAt = Math.max(openAt, Date.now() + goMs()));
   const ready = () => !!st.order && (heardCur === st.cur || pl === "error");
   // lagu ini udah ketebak (ada yang dapet +1 / +2): ditutup, nggak bisa direbut lagi
   const solved = () => (st.order ? (st.hist.find((h) => h[2] === st.cur && h[1] > 0) || [""])[0] : "");
@@ -325,7 +325,7 @@
       (ans.order && ans.order.length > 1
         ? `<small class="tl-diff">Kalah cepet: ${ans.order
             .slice(1, 5)
-            .map((o) => `${esc(o.who)} +${(o.d / 1000).toFixed(2)} dtk`)
+            .map((o) => `${esc(o.who)} ${o.d <= TIE ? "seri 🎲" : `+${(o.d / 1000).toFixed(2)} dtk`}`)
             .join(" · ")}</small>`
         : "");
   };
@@ -559,7 +559,13 @@
   // ---------- buzzer HP ----------
   // HP buka buzz.html, tap ✋ -> dikirim lewat broker MQTT publik (cuma nama & tap, tanpa data lain).
   // Monitor ini yang mutusin: tap pertama menang, yang lain kekunci sampai wasit kasih poin / batal.
-  const BROKER = "wss://broker.hivemq.com:8884/mqtt",
+  // 3 broker publik sekaligus: kalau satu lemot / diblok wifi, HP tetep bisa lewat yang lain
+  // (HP pakai yang paling cepet nyambung, monitor dengerin & ngirim ke semuanya)
+  const BROKERS = [
+      { url: "wss://broker.emqx.io:8084/mqtt" },
+      { url: "wss://broker.hivemq.com:8884/mqtt" },
+      { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" }, // port 443, lolos wifi yang ketat
+    ],
     LIBS = ["https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js", "https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"];
   let room = store.get("yep-room", null);
   if (!room) {
@@ -567,8 +573,22 @@
     store.set("yep-room", room);
   }
   const TP = (k) => `yep-party/${room}/${k}`;
-  const WINDOW = 900; // tunggu segini setelah tap pertama masuk (HP yang sinyalnya lemot tetep kebagian), lalu pilih yang tap-nya paling awal
-  let mq = null,
+  const TIE = 25; // tap yang selisihnya segini dianggap barengan (di bawah kemampuan manusia)
+  // ---------- jeda otomatis ngikutin sinyal ----------
+  // HP ngirim ping-nya (bolak-balik, ms). Sekali jalan ~ setengahnya. Yang dipakai: HP paling lemot yang lagi online.
+  const lagMax = () =>
+    Math.max(
+      0,
+      ...PEOPLE.filter((p) => online(p) && owner[p].hi >= 0 && Date.now() - (owner[p].pt || 0) < 90000).map((p) => owner[p].hi / 2),
+    );
+  const clamp = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
+  // kapan HP ijo: minimal 1 detik setelah lagu bunyi, + sinyal paling lemot (maks 3 detik)
+  const goMs = () => clamp(lagMax() + 400, 1000, 3000);
+  // nunggu tap lain setelah tap pertama masuk: minimal 0,9 detik, + sinyal paling lemot (maks 3 detik)
+  const winMs = () => clamp(lagMax() + 400, 900, 3000);
+  // ping di sini = bolak-balik HP -> server -> monitor -> server -> HP, normalnya ~300-600 ms
+  const sig = (ms) => (ms < 800 ? "ok" : ms < 1500 ? "warn" : "bad");
+  let mqs = [],
     buzzOn = store.get("yep-buzz-on", false),
     // nama -> { id HP, t terakhir keliatan }. Nama dikunci PERMANEN ke HP pertama yang milih
     // (disimpen, tahan refresh), cuma bisa dilepas sama HP itu sendiri (tombol "ganti") atau host di monitor.
@@ -601,7 +621,12 @@
     pend = [];
     if (ans || !list.length || !ready() || solved() || cdEnd) return pub();
     list.sort((a, b) => a.t - b.t || a.arr - b.arr);
-    const w = list[0];
+    // selisih di bawah TIE ms = seri (jam HP yang udah disamain masih bisa meleset beberapa ms,
+    // jangan sampai HP yang sama menang terus cuma gara-gara itu) -> diundi
+    const tied = list.filter((x) => x.t - list[0].t <= TIE),
+      w = tied[(Math.random() * tied.length) | 0];
+    list.splice(list.indexOf(w), 1);
+    list.unshift(w);
     startAns(
       w.who,
       list.map((x) => ({ who: x.who, d: Math.max(0, Math.round(x.t - w.t)) })),
@@ -623,7 +648,7 @@
     });
   // status dikirim "retained", jadi HP yang baru gabung langsung dapet kondisi terakhir
   function pub() {
-    if (!mq || !mq.connected) return;
+    if (!mqs.some((c) => c.connected)) return;
     clearTimeout(pubT);
     pubT = setTimeout(() => {
       const msg = {
@@ -648,7 +673,8 @@
         banned: Object.fromEntries(Object.entries(ban).map(([p, ids]) => [p, ids.map(fp)])),
         at: Date.now(),
       };
-      mq.publish(TP("state"), JSON.stringify(msg), { retain: true, qos: 1 });
+      const body = JSON.stringify(msg);
+      mqs.forEach((c) => c.connected && c.publish(TP("state"), body, { retain: true, qos: 1 }));
     }, 30);
   }
   const drawBuzz = () => {
@@ -657,7 +683,8 @@
       box.innerHTML = `<button type="button" class="btn ghost" id="tlbuzzon">📱 Pakai buzzer HP</button><small>Tiap orang tap ✋ dari HP sendiri, yang duluan muncul di sini.</small>`;
       return;
     }
-    const own = PEOPLE.filter((p) => owner[p]),
+    const nOn = mqs.filter((c) => c.connected).length,
+      own = PEOPLE.filter((p) => owner[p]),
       on = own.filter(online);
     let qr = "";
     try {
@@ -676,10 +703,16 @@
     box.innerHTML = rq + `<div class="tl-qr">${qr || "⏳"}</div>
       <div class="tl-bi">
         <b>📱 Scan buat buzzer</b>
-        <span>Kode room: <code>${room}</code> · <span class="tl-conn${mq && mq.connected ? " ok" : ""}">${mq && mq.connected ? "online" : "nyambung…"}</span></span>
+        <span>Kode room: <code>${room}</code> · <span class="tl-conn${nOn ? " ok" : ""}">${nOn ? `online · ${nOn}/${mqs.length} server` : "nyambung…"}</span></span>
         <a href="${esc(link())}" target="_blank" rel="noopener">${esc(link())}</a>
-        <span>${own.length ? `HP nyambung (${on.length}/${own.length}) · tap nama buat lepas dari HP-nya:` : "Belum ada HP yang nyambung"}</span>
-        ${own.length ? `<span class="tl-owns">${own.map((p) => `<button type="button" class="tl-own${online(p) ? " on" : ""}" data-n="${esc(p)}" title="Lepas ${esc(p)} dari HP-nya">${esc(p)} ✕</button>`).join("")}</span>` : ""}
+        <span>${own.length ? `HP nyambung (${on.length}/${own.length}) · jeda ijo ${(goMs() / 1000).toFixed(1)} dtk · tap nama buat lepas dari HP-nya:` : "Belum ada HP yang nyambung"}</span>
+        ${own.some((p) => online(p) && owner[p].rtt >= 1500) ? `<span class="tl-warn">🔴 Sinyal merah: minta pindah ke WiFi / data yang lebih kenceng biar nggak ketinggalan</span>` : ""}
+        ${own.length ? `<span class="tl-owns">${own.map((p) => {
+              const o = owner[p],
+                on = online(p),
+                hasP = on && o.rtt != null && Date.now() - (o.pt || 0) < 90000;
+              return `<button type="button" class="tl-own${on ? " on" : ""}${hasP ? " s-" + sig(o.rtt) : ""}" data-n="${esc(p)}" title="Lepas ${esc(p)} dari HP-nya">${hasP ? '<i class="tl-sig"></i>' : ""}${esc(p)}${hasP ? ` <small>${o.rtt < 1000 ? o.rtt + " ms" : (o.rtt / 1000).toFixed(1) + " dtk"}</small>` : on ? "" : " <small>offline</small>"} ✕</button>`;
+            }).join("")}</span>` : ""}
         <button type="button" class="btn ghost" id="tlbuzzoff">Matikan buzzer</button>
       </div>`;
   };
@@ -690,21 +723,32 @@
       $("#tlbuzz").innerHTML = `<span class="tl-err">Gagal muat buzzer, cek internetnya ya.</span> <button type="button" class="btn ghost" id="tlbuzzon">Coba lagi</button>`;
       return;
     }
-    if (mq) return drawBuzz();
-    mq = window.mqtt.connect(BROKER, {
-      clientId: "yephost_" + Math.random().toString(16).slice(2, 10),
-      reconnectPeriod: 2000,
-      connectTimeout: 8000,
-      // monitor ketutup / putus: HP otomatis dikabarin "nggak aktif"
-      will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, players: [] }), retain: true, qos: 1 },
+    if (mqs.length) return drawBuzz();
+    const cid = "yephost_" + Math.random().toString(16).slice(2, 10);
+    mqs = BROKERS.map((b) => {
+      const c = window.mqtt.connect(b.url, {
+        clientId: cid,
+        username: b.username,
+        password: b.password,
+        reconnectPeriod: 3000,
+        connectTimeout: 20000,
+        // monitor ketutup / putus: HP otomatis dikabarin "nggak aktif"
+        will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, players: [] }), retain: true, qos: 1 },
+      });
+      c.on("connect", () => {
+        c.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye"), TP("claim")], { qos: 1 });
+        pub();
+        drawBuzz();
+      });
+      c.on("offline", drawBuzz);
+      c.on("error", () => {});
+      c.on("message", (topic, buf) => onMsg(c, topic, buf));
+      return c;
     });
-    mq.on("connect", () => {
-      mq.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye"), TP("claim")], { qos: 1 });
-      pub();
-      drawBuzz();
-    });
-    mq.on("offline", drawBuzz);
-    mq.on("message", (topic, buf) => {
+    drawBuzz();
+  };
+  const onMsg = (mq, topic, buf) => {
+    {
       const arr = Date.now();
       let m;
       try {
@@ -718,6 +762,8 @@
         if (typeof m.id === "string" && m.id.length < 40) mq.publish(TP("pong/" + m.id), JSON.stringify({ n: m.n, t0: m.t0, h: Date.now() }));
         return;
       }
+      // HP yang belum kebagian status (sinyal jelek) minta dikirim ulang
+      if (topic === TP("hello") && !m.who) return pub();
       if (!PEOPLE.includes(m.who) || typeof m.id !== "string") return;
       const o = owner[m.who];
       if (topic === TP("bye")) {
@@ -753,6 +799,15 @@
         owner[m.who] = { id: m.id, t: arr };
         saveOwn();
       } else o.t = arr;
+      // ping HP-nya (buat indikator sinyal & jeda otomatis)
+      if (typeof m.rtt === "number" && typeof m.hi === "number" && m.rtt >= 0 && m.hi < 20000) {
+        const x = owner[m.who],
+          chg = sig(x.rtt ?? 0) !== sig(m.rtt) || x.rtt == null;
+        x.rtt = Math.round(m.rtt);
+        x.hi = Math.round(m.hi);
+        x.pt = arr;
+        if (chg && topic === TP("buzz")) drawBuzz();
+      }
       if (topic === TP("hello")) {
         if (isNew) pub();
         return drawBuzz();
@@ -767,11 +822,10 @@
       if (prev) prev.t = Math.min(prev.t, t);
       else pend.push({ who: m.who, t, arr });
       if (!pendT) {
-        pendT = setTimeout(decide, WINDOW);
+        pendT = setTimeout(decide, winMs());
         pub();
       }
-    });
-    drawBuzz();
+    }
   };
   $("#tlbuzz").addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -811,6 +865,7 @@
     }
   });
   setInterval(() => buzzOn && drawBuzz(), 15000);
+  setInterval(() => buzzOn && pub(), 10000); // kirim ulang status berkala, jaga-jaga ada HP yang kelewatan
 
   drawBuzz();
   render();
