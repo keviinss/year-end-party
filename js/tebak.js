@@ -574,6 +574,7 @@
     // (disimpen, tahan refresh), cuma bisa dilepas sama HP itu sendiri (tombol "ganti") atau host di monitor.
     owner = store.get("yep-buzz-own", {}) || {},
     ban = store.get("yep-buzz-ban", {}) || {}, // nama -> id HP yang udah dilepas paksa host (nggak bisa ngambil nama itu lagi)
+    reqs = [], // HP yang minta izin pakai nama yang udah dipegang HP lain: { who, id, t } (host yang mutusin, keliatan di monitor)
     pend = [],
     pendT = 0,
     pubT = 0;
@@ -643,6 +644,7 @@
             ? { pending: true, who: "", left: 0, over: false, order: [], tapped: pend.map((x) => x.who) } // langsung kunci semua HP
             : null,
         taken: Object.fromEntries(Object.entries(owner).map(([p, o]) => [p, fp(o.id)])),
+        reqs: reqs.map((r) => ({ who: r.who, fp: fp(r.id) })),
         banned: Object.fromEntries(Object.entries(ban).map(([p, ids]) => [p, ids.map(fp)])),
         at: Date.now(),
       };
@@ -664,7 +666,14 @@
       q.make();
       qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
     } catch (e) {}
-    box.innerHTML = `<div class="tl-qr">${qr || "⏳"}</div>
+    reqs = reqs.filter((r) => Date.now() - r.t < 120000 && !(owner[r.who] && owner[r.who].id === r.id));
+    const rq = reqs
+      .map(
+        (r, i) => `<div class="tl-req">📱 HP baru minta pakai nama <b>${esc(r.who)}</b>${online(r.who) ? ` <small>(HP lamanya masih online)</small>` : ""}
+          <button type="button" class="btn tl-rq" data-i="${i}" data-a="ok">✓ Izinkan</button><button type="button" class="btn ghost tl-rq" data-i="${i}" data-a="no">✕ Tolak</button></div>`,
+      )
+      .join("");
+    box.innerHTML = rq + `<div class="tl-qr">${qr || "⏳"}</div>
       <div class="tl-bi">
         <b>📱 Scan buat buzzer</b>
         <span>Kode room: <code>${room}</code> · <span class="tl-conn${mq && mq.connected ? " ok" : ""}">${mq && mq.connected ? "online" : "nyambung…"}</span></span>
@@ -690,7 +699,7 @@
       will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, players: [] }), retain: true, qos: 1 },
     });
     mq.on("connect", () => {
-      mq.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye")], { qos: 1 });
+      mq.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye"), TP("claim")], { qos: 1 });
       pub();
       drawBuzz();
     });
@@ -715,6 +724,22 @@
         if (o && o.id === m.id) {
           delete owner[m.who];
           saveOwn();
+        }
+        pub();
+        return drawBuzz();
+      }
+      // minta izin pakai nama yang dipegang HP lain -> muncul di monitor, host yang mutusin
+      if (topic === TP("claim")) {
+        if (o && o.id === m.id) return pub();
+        if (!o && !(ban[m.who] || []).includes(m.id)) {
+          // namanya ternyata kosong: langsung dikasih
+          for (const [p, x] of Object.entries(owner)) if (x.id === m.id) delete owner[p];
+          owner[m.who] = { id: m.id, t: arr };
+          saveOwn();
+        } else if (!reqs.some((r) => r.who === m.who && r.id === m.id)) {
+          reqs.push({ who: m.who, id: m.id, t: arr });
+          reqs = reqs.slice(-6);
+          beep(990, 0.12);
         }
         pub();
         return drawBuzz();
@@ -756,6 +781,20 @@
       store.set("yep-buzz-on", true);
       drawBuzz();
       connect();
+    } else if (b.classList.contains("tl-rq")) {
+      const r = reqs[+b.dataset.i];
+      if (!r) return;
+      reqs = reqs.filter((x) => x !== r);
+      if (b.dataset.a === "ok") {
+        // nama pindah ke HP baru; HP lama otomatis balik ke pilih nama
+        for (const [p, x] of Object.entries(owner)) if (x.id === r.id) delete owner[p];
+        owner[r.who] = { id: r.id, t: Date.now() };
+        ban[r.who] = (ban[r.who] || []).filter((id) => id !== r.id);
+        reqs = reqs.filter((x) => x.who !== r.who); // permintaan lain buat nama yang sama otomatis batal
+        saveOwn();
+      }
+      pub();
+      drawBuzz();
     } else if (b.classList.contains("tl-own")) {
       const n = b.dataset.n;
       if (!owner[n] || !confirm(`Lepas nama ${n} dari HP yang sekarang megang?\nHP itu nggak bisa pakai nama ${n} lagi, jadi ${n} bisa pilih namanya di HP sendiri.`)) return;

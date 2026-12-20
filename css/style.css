@@ -7961,3 +7961,39 @@ dialog.tl-rules {
   border-color: #ff6f9c;
   color: #ff6f9c;
 }
+
+/* buzzer: HP minta izin pakai nama */
+.tl-req {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 209, 102, 0.6);
+  background: rgba(255, 209, 102, 0.12);
+  font-weight: 600;
+  animation: tlReq 1s ease-in-out infinite alternate;
+}
+.tl-req b {
+  color: #ffd166;
+}
+.tl-req small {
+  color: var(--mute);
+}
+.tl-req .btn {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+@keyframes tlReq {
+  to {
+    border-color: rgba(255, 209, 102, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-req {
+    animation: none;
+  }
+}
