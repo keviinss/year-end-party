@@ -154,7 +154,10 @@
     cdEnd = 0,
     cdT = 0,
     heardCur = -1, // lagu ke berapa yang udah beneran muter (sebelum muter, tap HP ditolak: nggak boleh nebak asal)
-    readyAt = 0; // kapan lagunya mulai kedengeran (jam monitor)
+    openAt = 0; // jam (monitor) kapan semua HP serentak boleh tap. Dikirim duluan, HP nunggu jam itu
+  // (bukan nunggu pesannya nyampe), jadi semua HP ijo bareng walau sinyalnya beda-beda
+  const GO_MS = 1000;
+  const gate = () => (openAt = Math.max(openAt, Date.now() + GO_MS));
   const ready = () => !!st.order && (heardCur === st.cur || pl === "error");
   // lagu ini udah ketebak (ada yang dapet +1 / +2): ditutup, nggak bisa direbut lagi
   const solved = () => (st.order ? (st.hist.find((h) => h[2] === st.cur && h[1] > 0) || [""])[0] : "");
@@ -164,9 +167,10 @@
     if (pl === "idle" && e !== "play") return;
     if (e === "pause" && (pl === "loading" || M()?.tebakState !== 2)) return;
     pl = e === "play" ? "play" : e === "pause" ? "pause" : e === "end" ? "idle" : "error";
-    if (pl === "play" && st.order && loaded === st.order[st.cur] && heardCur !== st.cur) {
-      heardCur = st.cur;
-      readyAt = Date.now();
+    if ((pl === "play" || pl === "error") && st.order && loaded === st.order[st.cur] && heardCur !== st.cur) {
+      if (pl === "play") heardCur = st.cur;
+      openAt = 0;
+      gate();
     }
     drawPlayer();
     pub();
@@ -176,6 +180,8 @@
     loaded = st.order[st.cur];
     if (!M()?.tebakPlay(s[3], onState, at)) {
       pl = "error";
+      openAt = 0;
+      gate();
       drawPlayer();
       return pub();
     }
@@ -326,6 +332,7 @@
   const stopAns = () => {
     clearInterval(ansT);
     clearPend();
+    if (ans) gate(); // HP yang lain kebuka lagi bareng-bareng
     ans = null;
     drawAns();
     pub();
@@ -625,6 +632,7 @@
         pts: points(),
         done: [...doneNow()],
         ready: ready(),
+        go: openAt, // HP baru boleh tap mulai jam ini (jam monitor)
         solved: solved(),
         song: st.order ? st.cur + 1 : 0,
         total: PLAY,
@@ -729,7 +737,7 @@
       if (!buzzOn || !st.order || ans || cdEnd || !ready() || solved() || !players().includes(m.who) || doneNow().has(m.who)) return pub();
       // waktu tap versi jam monitor; dibatesin biar nggak bisa "curang" ngirim waktu ngasal
       const t = m.sync && typeof m.t === "number" ? Math.min(arr, Math.max(arr - 3000, m.t)) : arr - 150;
-      if (pl !== "error" && t < readyAt - 50) return pub(); // tap-nya sebelum lagu kedengeran
+      if (t < openAt - 30) return pub(); // tap-nya sebelum HP dibuka serentak
       const prev = pend.find((x) => x.who === m.who);
       if (prev) prev.t = Math.min(prev.t, t);
       else pend.push({ who: m.who, t, arr });

@@ -383,6 +383,9 @@
         // ---------- tombol buzz ----------
         // sisa waktu: pakai jam monitor (at) kalau masuk akal, kalau nggak pakai waktu terima pesan
         const now = () => Date.now() + offset; // jam versi monitor
+        // jam monitor saat ini (pakai jam yang udah disamain; kalau belum, kira-kira dari waktu terima pesan)
+        const mon = () => (synced || !state || !state.at ? now() : state.at + (Date.now() - stateAt));
+        let goT = 0;
         const lockLeft = () => {
           if (!state || !state.lock) return 0;
           const since = synced && state.at ? now() - state.at : Date.now() - stateAt;
@@ -453,6 +456,14 @@
             big = "🎧";
             txt = "TUNGGU";
             msg = "Tunggu lagunya muter dulu ya…";
+          } else if (!lock && state.go && mon() < state.go) {
+            // nunggu jam buka serentak (semua HP ijo di detik yang sama)
+            b.classList.add("other");
+            big = "✋";
+            txt = "SIAP…";
+            msg = "Siap-siap…";
+            clearTimeout(goT);
+            goT = setTimeout(draw, Math.max(0, state.go - mon()) + 5);
           } else if (Date.now() - sent < 3000) {
             txt = "…";
             msg = "Ngirim…";
@@ -543,7 +554,7 @@
             draw();
           });
           clearInterval(tick);
-          tick = setInterval(draw, 250);
+          tick = setInterval(draw, 100);
           clearInterval(helloT);
           helloT = setInterval(hello, 15000);
           clearInterval(syncT);
