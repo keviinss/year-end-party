@@ -534,18 +534,19 @@
           } else if (!lock && state.go && mon() < state.go) {
             // nunggu jam buka serentak (semua HP ijo di detik yang sama)
             b.classList.add("other");
-            big = "✋";
+            const left = state.go - mon();
+            big = left > 1000 ? String(Math.ceil(left / 1000)) : "✋";
             txt = "SIAP…";
-            msg = note() + "Siap-siap…";
+            msg = note() + (left > 1000 ? "Rebutan lagi, pegang HP-nya, siap-siap! 🎵" : "Siap-siap…");
             clearTimeout(goT);
-            goT = setTimeout(draw, Math.max(0, state.go - mon()) + 5);
+            goT = setTimeout(draw, Math.min(250, Math.max(0, left)) + 5);
           } else if (Date.now() - sent < 3000) {
             txt = "…";
             msg = "Ngirim…";
           } else {
             dis = false;
             b.classList.add("ready");
-            msg = note() + "Tau lagunya? Tap secepetnya!";
+            msg = (note() ? note() + "Rebutan lagi! " : "") + "Tau lagunya? Tap secepetnya!";
           }
           $("#buzzt").textContent = txt;
           $("#buzz em").textContent = big;
@@ -553,7 +554,7 @@
           b.disabled = dis;
         };
         // nilai terakhir di lagu ini: yang salah / cuma penyanyi dikabarin ke HP lain selama 4 detik
-        const NOTE_MS = 4000;
+        const NOTE_MS = 6000;
         let resKey = "",
           resAt = 0,
           resN = 0, // jumlah nilai pas kabarnya muncul (habis undo, kabar lama nggak dimunculin lagi)
@@ -565,7 +566,7 @@
         const note = () => {
           const r = ((state && state.res) || []).slice(-1)[0];
           if (!r || r[0] === me || r[1] > 0 || state.res.length !== resN || Date.now() - resAt > NOTE_MS) return "";
-          return (r[1] < 0 ? `❌ <b>${esc(r[0])}</b> salah (−1), rebutan lagi!` : `🎤 <b>${esc(r[0])}</b> cuma bener penyanyinya (0), rebutan lagi!`) + "<br>";
+          return (r[1] < 0 ? `❌ <b>${esc(r[0])}</b> salah (−1)` : `🎤 <b>${esc(r[0])}</b> cuma bener penyanyinya (0)`) + "<br>";
         };
         $("#buzz").addEventListener("click", () => {
           if ($("#buzz").disabled || !client) return;

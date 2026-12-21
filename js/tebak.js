@@ -161,6 +161,10 @@
   // (bukan nunggu pesannya nyampe), jadi semua HP ijo bareng walau sinyalnya beda-beda
   // jeda buka serentak ngikutin HP yang paling lemot (biar pesannya udah nyampe semua sebelum ijo)
   const gate = () => (openAt = Math.max(openAt, Date.now() + goMs()));
+  // habis ada yang salah / cuma penyanyi: jeda 5 detik dulu (lagu tetep dijeda) biar semua siap pegang HP,
+  // lalu lagu lanjut & semua HP kebuka serentak di jam monitor yang sama (bukan pas pesannya nyampe)
+  const RETRY_MS = 5000;
+  let retryT = 0;
   const ready = () => !!st.order && (heardCur === st.cur || pl === "error");
   // lagu ini udah ketebak (ada yang dapet +1 / +2): ditutup, nggak bisa direbut lagi
   const solved = () => (st.order ? (st.hist.find((h) => h[2] === st.cur && h[1] > 0) || [""])[0] : "");
@@ -197,6 +201,7 @@
     drawCd();
   };
   const stopPlayer = () => {
+    clearTimeout(retryT);
     stopCd();
     if (pl === "play" || pl === "loading") M()?.tebakPause();
     pl = "idle";
@@ -348,6 +353,7 @@
   };
   const startAns = (p, order) => {
     clearInterval(ansT);
+    clearTimeout(retryT);
     const wasOn = pl === "play" || pl === "loading";
     if (wasOn) M()?.tebakPause(); // lagunya dijeda biar jawabannya kedengeran
     ans = { who: p, end: performance.now() + ANS_MS, over: false, order: order || null, resume: wasOn || !!ans?.resume };
@@ -501,7 +507,16 @@
       save();
       render();
       // salah / cuma penyanyi -> lagunya lanjut muter sendiri, yang lain langsung bisa rebutan
-      if (d <= 0 && back && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
+      if (d <= 0) {
+        openAt = Math.max(openAt, Date.now() + RETRY_MS);
+        pub();
+        clearTimeout(retryT);
+        const song = st.cur;
+        if (back)
+          retryT = setTimeout(() => {
+            if (!ans && st.cur === song && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
+          }, openAt - Date.now());
+      }
       const el = $(`#tlplayers .tl-pl[data-n="${CSS.escape(t.dataset.n)}"]`);
       if (el) {
         if (d) el.classList.add(d > 0 ? "up" : "down");
