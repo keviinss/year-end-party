@@ -18,7 +18,7 @@
     LV = { 1: { n: "Gampang", p: 1, c: "e" }, 2: { n: "Sedang", p: 2, c: "m" }, 3: { n: "Susah", p: 4, c: "h" } },
     WRONG = -1,
     REVEAL_MS = 5000, // lama jawaban + poin ditampilin sebelum soal berikutnya jalan sendiri
-    SECS = [5, 10, 15];
+    SECS = 10; // waktu jawab tiap soal (detik), sama buat semua
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // angka acak adil (crypto, tanpa bias)
@@ -58,9 +58,9 @@
   const KK = "yep-kz-key";
 
   // ---------- state ----------
-  const blank = () => ({ gid: "", ids: [], perm: [], cur: -1, ph: "lobby", players: [], ans: [], secs: store.get("yep-kz-secs", 10), champ: null, final: null, hold: false, rem: 0, seen: false, go: 0, end: 0 });
+  const blank = () => ({ gid: "", ids: [], perm: [], cur: -1, ph: "lobby", players: [], ans: [], secs: SECS, champ: null, final: null, hold: false, rem: 0, seen: false, go: 0, end: 0 });
   let st = Object.assign(blank(), store.get(KEY, {}) || {});
-  if (!SECS.includes(st.secs)) st.secs = 10;
+  st.secs = SECS;
   const save = () => store.set(KEY, st);
 
   // pilih 50 soal: 17 gampang, 17 sedang, 16 susah, diacak; kategori yang sama nggak nempel berurutan (kalau bisa)
@@ -148,7 +148,6 @@
       ids,
       perm: ids.map(() => shuffle([0, 1, 2, 3])),
       players: pl,
-      secs: st.secs,
       hold: st.hold,
     };
     st.cur = 0;
@@ -313,8 +312,7 @@
       const pl = PEOPLE.filter((p) => owner[p] && online(p));
       s.innerHTML = `<div class="kz-lobby">
           <b class="kz-big">🧠 Siapa Pintar?</b>
-          <p>${PLAY} soal campur kategori · gampang <b>+1</b> · sedang <b>+2</b> · susah <b>+4</b> · salah <b>−1</b></p>
-          <div class="kz-secs" role="group" aria-label="Waktu per soal">⏱ Waktu per soal: ${SECS.map((v) => `<button type="button" class="kz-sec" data-s="${v}" aria-pressed="${st.secs === v}">${v} detik</button>`).join("")}</div>
+          <p>${PLAY} soal campur kategori · ⏱ ${SECS} detik per soal · gampang <b>+1</b> · sedang <b>+2</b> · susah <b>+4</b> · salah <b>−1</b></p>
           <p class="kz-in">${pl.length ? `${pl.length} pemain udah masuk: ${pl.map((p) => `<span class="kz-chip">${av(p)}${esc(p)}</span>`).join("")}` : "Belum ada HP yang masuk. Nyalain room di bawah, terus semua scan QR-nya."}</p>
           <button type="button" class="btn" id="kzstart"${pl.length && mqs.length ? "" : " disabled"}>▶ Mulai kuis (${pl.length} pemain)</button>
         </div>`;
@@ -394,12 +392,7 @@
     const b = e.target.closest("button");
     if (!b || !open) return;
     if (b.id === "kzstart") startGame();
-    else if (b.classList.contains("kz-sec")) {
-      st.secs = +b.dataset.s;
-      store.set("yep-kz-secs", st.secs);
-      save();
-      render();
-    } else if (b.id === "kzforce") {
+    else if (b.id === "kzforce") {
       // HP yang nggak siap-siap (sinyal jelek): mulai aja
       openQ(st.rem);
     } else if (b.id === "kzunfreeze") {
@@ -433,7 +426,7 @@
     clearTimeout(resetT);
     b.classList.remove("sure");
     b.textContent = "↺ Reset ke awal";
-    st = { ...blank(), secs: st.secs, hold: false };
+    st = { ...blank(), hold: false };
     away.clear();
     save();
     pub();

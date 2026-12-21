@@ -8247,27 +8247,6 @@ dialog.tl-pw {
 .kz-lobby b {
   color: var(--ink);
 }
-.kz-secs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-}
-.kz-sec {
-  padding: 6px 12px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.kz-sec[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--c) 25%, transparent);
-  border-color: var(--c);
-}
 .kz-in {
   line-height: 2.1;
 }
@@ -8478,4 +8457,14 @@ dialog.tl-pw {
   .kz-freeze {
     animation: none;
   }
+}
+/* hitung mundur 3-2-1 di monitor: soal beneran disembunyiin dulu (display:grid di .kz-body nimpa atribut hidden) */
+.kz-stage [hidden] {
+  display: none !important;
+}
+.kz-pre {
+  font: 400 clamp(72px, 10vw, 140px) / 1 "Dela Gothic One", sans-serif;
+  color: var(--gold);
+  padding: 24px 0 8px;
+  text-shadow: 0 6px 30px color-mix(in srgb, var(--gold) 35%, transparent);
 }
