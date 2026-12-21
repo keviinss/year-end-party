@@ -497,13 +497,18 @@
             msg = "Lagu bentar lagi muter, pegang HP-nya! 🎵";
           } else if (!lock && state.solved) {
             // lagu udah ketebak: ditutup, tunggu lagu berikutnya
+            const d = resOf(state.solved);
             big = "🎉";
             txt = "KETEBAK";
-            msg = state.solved === me ? "Mantap, kamu bener! 🎉 Tunggu lagu berikutnya ya" : `<b>${esc(state.solved)}</b> udah nebak lagu ini. Tunggu lagu berikutnya 🎵`;
+            msg =
+              state.solved === me
+                ? `Mantap, kamu bener! <b>+${d > 0 ? d : 1}</b> ${d === 2 ? "(judul + penyanyi)" : "(judulnya)"} 🎉<br>Tunggu lagu berikutnya ya`
+                : `🎉 <b>${esc(state.solved)}</b> bener ${d === 2 ? "judul + penyanyi, <b>+2</b>" : "judulnya, <b>+1</b>"}!<br>Tunggu lagu berikutnya 🎵`;
           } else if (!lock && (state.done || []).includes(me)) {
-            big = "✓";
-            txt = "UDAH JAWAB";
-            msg = "Kamu udah jawab lagu ini. Tunggu lagu berikutnya ya 🎵";
+            const d = resOf(me);
+            big = d < 0 ? "❌" : d === 0 ? "🎤" : "✓";
+            txt = d < 0 ? "SALAH −1" : d === 0 ? "0 POIN" : "UDAH JAWAB";
+            msg = (d < 0 ? "Yah, salah 😅 Poin kamu −1.<br>" : d === 0 ? "Cuma penyanyinya yang bener, 0 poin.<br>" : "Kamu udah jawab lagu ini.<br>") + "Tunggu lagu berikutnya ya 🎵";
           } else if (lock && lock.pending) {
             b.classList.add("other");
             big = "⏳";
@@ -525,13 +530,13 @@
             b.classList.add("other");
             big = "🎧";
             txt = "TUNGGU";
-            msg = "Tunggu lagunya muter dulu ya…";
+            msg = note() + "Tunggu lagunya muter dulu ya…";
           } else if (!lock && state.go && mon() < state.go) {
             // nunggu jam buka serentak (semua HP ijo di detik yang sama)
             b.classList.add("other");
             big = "✋";
             txt = "SIAP…";
-            msg = "Siap-siap…";
+            msg = note() + "Siap-siap…";
             clearTimeout(goT);
             goT = setTimeout(draw, Math.max(0, state.go - mon()) + 5);
           } else if (Date.now() - sent < 3000) {
@@ -540,12 +545,27 @@
           } else {
             dis = false;
             b.classList.add("ready");
-            msg = "Tau lagunya? Tap secepetnya!";
+            msg = note() + "Tau lagunya? Tap secepetnya!";
           }
           $("#buzzt").textContent = txt;
           $("#buzz em").textContent = big;
           $("#msg").innerHTML = msg;
           b.disabled = dis;
+        };
+        // nilai terakhir di lagu ini: yang salah / cuma penyanyi dikabarin ke HP lain selama 4 detik
+        const NOTE_MS = 4000;
+        let resKey = "",
+          resAt = 0,
+          resN = 0, // jumlah nilai pas kabarnya muncul (habis undo, kabar lama nggak dimunculin lagi)
+          resT = 0;
+        const resOf = (who) => {
+          const r = ((state && state.res) || []).filter((x) => x[0] === who).pop();
+          return r ? r[1] : null;
+        };
+        const note = () => {
+          const r = ((state && state.res) || []).slice(-1)[0];
+          if (!r || r[0] === me || r[1] > 0 || state.res.length !== resN || Date.now() - resAt > NOTE_MS) return "";
+          return (r[1] < 0 ? `❌ <b>${esc(r[0])}</b> salah (−1), rebutan lagi!` : `🎤 <b>${esc(r[0])}</b> cuma bener penyanyinya (0), rebutan lagi!`) + "<br>";
         };
         $("#buzz").addEventListener("click", () => {
           if ($("#buzz").disabled || !client) return;
@@ -623,6 +643,16 @@
             setTimeout(hello, 50);
             sync();
           }
+          // ada nilai baru di lagu ini (bukan undo): kabarin bentar di semua HP
+          const res = m.res || [],
+            rk = m.song + ":" + res.length;
+          if (state && rk !== resKey && m.song === state.song && res.length > (state.res || []).length) {
+            resAt = Date.now();
+            resN = res.length;
+            clearTimeout(resT);
+            resT = setTimeout(draw, NOTE_MS + 50);
+          }
+          resKey = rk;
           state = m;
           stateAt = Date.now();
           const key = state.lock ? (state.lock.pending ? "?" : state.lock.who + (state.lock.over ? "!" : "")) : "";

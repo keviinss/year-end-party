@@ -677,6 +677,7 @@
         go: openAt, // HP baru boleh tap mulai jam ini (jam monitor)
         boot: TAB, // ganti tiap monitor dibuka ulang -> HP langsung lapor ping (absen)
         solved: solved(),
+        res: st.order ? st.hist.filter((h) => h[2] === st.cur).map((h) => [h[0], h[1]]) : [], // nilai lagu ini, urut (buat kabar di HP)
         song: st.order ? st.cur + 1 : 0,
         total: PLAY,
         cd: cdEnd ? Math.max(0, cdEnd - performance.now()) : 0,
