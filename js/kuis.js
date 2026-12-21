@@ -58,12 +58,10 @@
   const KK = "yep-kz-key";
 
   // ---------- state ----------
-  const blank = () => ({ gid: "", ids: [], perm: [], cur: -1, ph: "lobby", players: [], ans: [], secs: store.get("yep-kz-secs", 10), champ: null, final: null, hold: false });
+  const blank = () => ({ gid: "", ids: [], perm: [], cur: -1, ph: "lobby", players: [], ans: [], secs: store.get("yep-kz-secs", 10), champ: null, final: null, hold: false, rem: 0, seen: false, go: 0, end: 0 });
   let st = Object.assign(blank(), store.get(KEY, {}) || {});
   if (!SECS.includes(st.secs)) st.secs = 10;
   const save = () => store.set(KEY, st);
-  // monitor di-refresh pas soal lagi jalan: soalnya diulang dari "nunggu semua siap" (jawaban yang udah masuk tetap)
-  if (st.ph === "go") st.ph = "wait";
 
   // pilih 50 soal: 17 gampang, 17 sedang, 16 susah, diacak; kategori yang sama nggak nempel berurutan (kalau bisa)
   const deal = () => {
@@ -116,16 +114,27 @@
     away = new Map(), // nama -> sejak kapan keluar dari kuis (pindah tab / aplikasi)
     goAt = 0,
     endAt = 0,
-    remain = 0, // sisa waktu pas dibekukan
+    forgiven = new Set(), // yang dimaafin host ("lanjut aja tanpa nunggu") buat soal ini
     waitAt = 0,
     revAt = 0,
     lastMove = null;
+  // monitor di-refresh pas soal lagi jalan: lanjut dengan jam yang sama (jawaban yang udah masuk tetap)
+  if (st.ph === "go") {
+    goAt = st.go || 0;
+    endAt = st.end || 0;
+    if (!endAt) st.ph = "wait";
+  }
+  // di-refresh pas jawaban lagi ditampilin: tampilin lagi penuh (jangan langsung lompat ke soal berikutnya)
+  if (st.ph === "reveal") revAt = Date.now();
   const lagMax = () =>
     Math.max(0, ...st.players.filter((p) => online(p) && owner[p].hi >= 0 && Date.now() - (owner[p].pt || 0) < 90000).map((p) => owner[p].hi / 2));
   const goMs = () => clamp(lagMax() + 900, 1500, 3500); // jeda sebelum soal kebuka serentak
   const graceMs = () => clamp(lagMax() + 500, 700, 2500); // jawaban yang lagi di jalan masih diterima
   const awayNow = () => [...away.keys()].filter((p) => st.players.includes(p) && online(p));
   const frozen = () => (st.ph === "wait" || st.ph === "go") && awayNow().length > 0;
+  // monitor baru nyala / di-refresh: kasih waktu semua HP lapor dulu sebelum mutusin "semua siap / semua udah jawab"
+  let connAt = 0;
+  const settled = () => connAt && Date.now() - connAt > 4000;
   const need = () => st.players.filter((p) => online(p));
   const answered = () => Object.keys(st.ans[st.cur] || {}).filter((p) => st.ans[st.cur][p] !== "v");
 
@@ -149,7 +158,9 @@
     st.ph = "wait";
     st.ans[st.cur] = st.ans[st.cur] || {};
     ready = new Set();
-    goAt = endAt = remain = 0;
+    forgiven = new Set();
+    goAt = endAt = st.rem = 0;
+    st.seen = false;
     waitAt = Date.now();
     save();
     pub();
@@ -159,7 +170,9 @@
     st.ph = "go";
     goAt = Date.now() + goMs();
     endAt = goAt + (rem || st.secs * 1000);
-    remain = 0;
+    st.rem = 0;
+    st.go = goAt;
+    st.end = endAt;
     save();
     pub();
     render();
@@ -191,11 +204,16 @@
     const now = Date.now();
     if (st.ph === "wait" && !frozen()) {
       const n = need();
-      if (now - waitAt > 1200 && n.length && n.every((p) => ready.has(p))) openQ(remain);
+      if (now - waitAt > 1200 && settled() && n.length && n.every((p) => ready.has(p))) openQ(st.rem);
     } else if (st.ph === "go" && !frozen()) {
+      if (!st.seen && now >= goAt) {
+        st.seen = true;
+        save();
+      }
       const left = st.players.filter((p) => online(p) && (st.ans[st.cur] || {})[p] == null);
       // waktu habis (+ toleransi sinyal) / semua udah jawab
-      if (now >= endAt + graceMs() || (now >= goAt && !left.length)) reveal();
+      // (habis monitor di-refresh, HP belum lapor online: jangan dianggap "semua udah jawab")
+      if (now >= endAt + graceMs() || (now >= goAt && !left.length && need().length && settled())) reveal();
     } else if (st.ph === "reveal" && !st.hold && now - revAt >= REVEAL_MS) next();
     tickUI();
   }, 100);
@@ -205,15 +223,15 @@
     if (away.has(p)) return;
     away.set(p, Date.now());
     if (st.ph === "go" || st.ph === "wait") {
-      // jawaban hangus kalau soalnya udah sempet kebuka (bukan pas masih "siap-siap" di awal)
-      const seen = st.ph === "go" ? Date.now() >= goAt - 300 : remain > 0;
-      if (seen && (st.ans[st.cur] || {})[p] == null) {
+      // jawaban hangus kalau soalnya udah sempet kebuka (bukan pas masih "siap-siap" / hitung mundur)
+      if (st.ph === "go" && Date.now() >= goAt - 300) st.seen = true;
+      if (st.seen && (st.ans[st.cur] || {})[p] == null) {
         st.ans[st.cur] = st.ans[st.cur] || {};
         st.ans[st.cur][p] = "v";
       }
-      if (st.ph === "go" && !remain) {
+      if (st.ph === "go") {
         // waktu yang tersisa disimpen, nanti dilanjut dari situ
-        remain = Math.max(1500, Math.min(st.secs * 1000, endAt - Math.max(Date.now(), goAt)));
+        st.rem = Math.max(1500, Math.min(st.secs * 1000, endAt - Math.max(Date.now(), goAt)));
         st.ph = "wait";
       }
       save();
@@ -332,10 +350,14 @@
       const who = awayNow();
       s.insertAdjacentHTML(
         "beforeend",
-        `<div class="kz-freeze"><b>🚨 ${who.map(esc).join(" & ")} keluar dari kuis!</b><span>Lagi buka tab / aplikasi lain… nyontek ya? 👀<br>Semua HP dibekukan sampai ${who.length > 1 ? "mereka" : esc(who[0])} balik. Jawaban ${who.length > 1 ? "mereka" : "dia"} di soal ini hangus.</span><button type="button" class="btn ghost" id="kzunfreeze">Lanjut aja tanpa nunggu</button></div>`,
+        `<div class="kz-freeze"><b>🚨 ${who.map(esc).join(" & ")} keluar dari kuis!</b><span>Lagi buka tab / aplikasi lain… nyontek ya? 👀<br>Semua HP dibekukan sampai ${who.length > 1 ? "mereka" : esc(who[0])} balik.${voidTxt(who)}</span><button type="button" class="btn ghost" id="kzunfreeze">Lanjut aja tanpa nunggu</button></div>`,
       );
     }
     tickUI();
+  };
+  const voidTxt = (who) => {
+    const v = who.filter((p) => (st.ans[st.cur] || {})[p] === "v");
+    return v.length ? ` Jawaban ${v.map(esc).join(" & ")} di soal ini hangus.` : "";
   };
   // bagian yang gerak tiap 100 ms (timer, hitung mundur)
   let lastWaitDraw = 0;
@@ -379,8 +401,9 @@
       render();
     } else if (b.id === "kzforce") {
       // HP yang nggak siap-siap (sinyal jelek): mulai aja
-      openQ(remain);
+      openQ(st.rem);
     } else if (b.id === "kzunfreeze") {
+      awayNow().forEach((p) => forgiven.add(p));
       away.clear();
       waitAt = Date.now() - 1200;
       need().forEach((p) => ready.add(p));
@@ -678,6 +701,7 @@
         will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, players: [] }), retain: true, qos: 1 },
       });
       c.on("connect", () => {
+        connAt = connAt || Date.now();
         c.subscribe([TP("hello"), TP("ping"), TP("bye"), TP("claim"), TP("rdy"), TP("ans"), TP("away"), TP("back")], { qos: 1 });
         pub();
         drawRoom();
@@ -760,7 +784,7 @@
     }
     if (topic === TP("back")) {
       // pesan "keluar"-nya sempet ketelen sinyal tapi HP-nya lapor tadi keluar > 1 detik pas soal jalan
-      if (!away.has(m.who) && mine && m.ms > 1000 && m.during && st.players.includes(m.who) && (st.ph === "go" || st.ph === "wait")) {
+      if (!away.has(m.who) && !forgiven.has(m.who) && mine && m.ms > 1000 && m.during && st.players.includes(m.who) && (st.ph === "go" || st.ph === "wait")) {
         goAway(m.who);
       }
       return comeBack(m.who);
@@ -884,7 +908,10 @@
   $("#kzrelock").addEventListener("click", () => {
     if (!roomOff("Game mau dikunci.")) return;
     if (st.ph === "go") {
-      // soal yang lagi jalan diulang pas dibuka lagi
+      // soal yang lagi jalan dilanjut dari sisa waktunya pas dibuka lagi
+      const now = Date.now();
+      if (now >= goAt - 300) st.seen = true;
+      st.rem = Math.max(1500, Math.min(st.secs * 1000, endAt - Math.max(now, goAt)));
       st.ph = "wait";
       save();
     }

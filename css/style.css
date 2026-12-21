@@ -8190,6 +8190,7 @@ dialog.tl-pw {
   display: grid;
   gap: 12px;
   justify-items: center;
+  align-content: center;
   text-align: center;
   min-height: 300px;
   padding: 18px;
@@ -8202,6 +8203,7 @@ dialog.tl-pw {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 6px;
   font-size: 13px;
   font-weight: 800;

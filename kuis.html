@@ -638,6 +638,7 @@
             html = "",
             meta = "",
             bar = -1;
+          const wasFr = !fr.hidden;
           fr.hidden = true;
           if (q) meta = `<span>Soal ${state.n}/${state.total}</span><span>${esc(q.cat)}</span><span class="lv-${q.lv}">${LVN[q.lv]} +${q.p}</span>`;
           if (!state) {
@@ -706,7 +707,7 @@
               }
             } else if (state.ph === "reveal" && state.rev) {
               const d = state.rev.d[me] ?? 0;
-              html = `${q.img ? `<div class="qimg">${esc(q.img)}</div>` : ""}<h2 class="q">${esc(q.t)}</h2><div class="res ${voided ? "n" : a == null ? "n" : d > 0 ? "y" : "x"}">${voided ? "🚪 Hangus · 0" : a == null ? "Nggak jawab · 0" : d > 0 ? `Bener! +${d} 🎉` : "Salah · −1 😅"}</div>`;
+              html = `${q.img ? `<div class="qimg">${esc(q.img)}</div>` : ""}<h2 class="q">${esc(q.t)}</h2><div class="res ${d > 0 ? "y" : d < 0 ? "x" : "n"}">${voided ? "🚪 Hangus · 0" : d > 0 ? `Bener! +${d} 🎉` : d < 0 ? "Salah · −1 😅" : a == null ? "Nggak jawab · 0" : "📶 Jawaban telat nyampe monitor · 0"}</div>`;
               drawOpts(perm, "rev");
               msg = "Soal berikutnya bentar lagi…";
               if (lastPh !== "reveal" + qkey()) navigator.vibrate?.(d > 0 ? [60, 40, 60] : 120);
@@ -716,8 +717,13 @@
             if (gone.length && (state.ph === "wait" || state.ph === "go")) {
               fr.hidden = false;
               const meGone = gone.includes(me);
+              // monitor masih ngira HP ini keluar (pesan "balik" ketelen sinyal / habis refresh): lapor lagi
+              if (meGone && !document.hidden && Date.now() - backAt > 2000) {
+                backAt = Date.now();
+                tell("back", { ms: 0, during: false });
+              }
               const fh = meGone
-                ? `<div class="ic">🚪</div><b>Kamu tadi keluar dari kuis!</b><p>Jawaban kamu di soal ini hangus. Tunggu bentar, kuis lanjut…</p>`
+                ? `<div class="ic">🚪</div><b>Kamu tadi keluar dari kuis!</b><p>${voided ? "Jawaban kamu di soal ini hangus. " : ""}Tunggu bentar, kuis lanjut…</p>`
                 : `<div class="ic">🚨</div><b>${gone.map(esc).join(" & ")} keluar dari kuis!</b><p>Lagi buka tab / aplikasi lain… nyontek ya? 👀<br>Semua HP dibekukan sampai ${gone.length > 1 ? "mereka" : esc(gone[0])} balik.</p>`;
               if (fr.dataset.h !== fh) {
                 fr.innerHTML = fh;
@@ -725,6 +731,7 @@
               }
             }
           }
+          if (!fr.hidden && !wasFr) navigator.vibrate?.(150);
           if ($("#meta").dataset.h !== meta) {
             $("#meta").innerHTML = meta;
             $("#meta").dataset.h = meta;
@@ -740,7 +747,8 @@
           }
           if ($("#msg").innerHTML !== msg) $("#msg").innerHTML = msg;
         };
-        let rdyAt = 0;
+        let rdyAt = 0,
+          backAt = 0;
         // layar jangan mati / redup selama main
         let lockS = null;
         const awake = () => {
