@@ -94,6 +94,19 @@
         margin: 0;
         font: 400 30px/1.15 "Dela Gothic One", sans-serif;
       }
+      .kick {
+        font-size: 64px;
+        text-align: center;
+        margin: 8px 0 4px;
+      }
+      #vkick h1,
+      #vkick .sub {
+        text-align: center;
+      }
+      #vkick .btn {
+        width: 100%;
+        margin-top: 18px;
+      }
       .sub {
         margin: 0;
         color: var(--mute);
@@ -295,6 +308,13 @@
         <div class="names" id="names"></div>
       </section>
 
+      <section id="vkick" hidden>
+        <div class="kick">👋</div>
+        <h1>Kamu diputus host</h1>
+        <p class="sub">Host udah nutup buzzer-nya, jadi HP ini diputus dulu. Kalau game mulai lagi, tap <b>Sambung lagi</b> atau scan ulang QR di monitor ya.</p>
+        <button type="button" class="btn" id="rejoin">🔄 Sambung lagi</button>
+      </section>
+
       <section id="vgame" hidden>
         <div class="me"><span id="mename"></span><b id="mepts">0</b><span>poin</span></div>
         <p class="info" id="info"></p>
@@ -351,7 +371,7 @@
           tick = 0,
           lastLock = "";
 
-        const show = (id) => ["#vcode", "#vpick", "#vgame"].forEach((v) => ($(v).hidden = v !== id));
+        const show = (id) => ["#vcode", "#vpick", "#vgame", "#vkick"].forEach((v) => ($(v).hidden = v !== id));
         const conn = (txt, cls) => {
           $("#conn").textContent = txt;
           $("#conn").className = "conn " + (cls || "");
@@ -428,7 +448,9 @@
           const since = synced && state.at ? now() - state.at : Date.now() - stateAt;
           return Math.max(0, Math.min(state.lock.left, state.lock.left - since));
         };
+        let out = false; // diputus host: berhenti total, nggak nyambung ulang sendiri
         const draw = () => {
+          if (out) return show("#vkick");
           if (!room) return show("#vcode");
           // izin dikasih host: nama pindah ke HP ini
           if (want && state && state.taken && state.taken[want] === myFp) {
@@ -591,6 +613,11 @@
             return;
           }
           if (topic === T("pong/" + myId)) return onPong(m);
+          // host nutup buzzer & mutusin semua HP (tiap tendangan punya kode sendiri, cukup sekali per kode)
+          if (m.kick && m.kick !== localStorage.getItem("yep-buzz-kick")) {
+            localStorage.setItem("yep-buzz-kick", m.kick);
+            return kickOut();
+          }
           // monitor baru dibuka ulang: langsung absen (kirim nama + ping) & samain jam lagi
           if (m.boot && state && state.boot && m.boot !== state.boot) {
             setTimeout(hello, 50);
@@ -664,8 +691,24 @@
           clearInterval(syncT);
           syncT = setInterval(sync, 20000);
         };
+        const kickOut = () => {
+          out = true;
+          [pokeT, watchT, tick, helloT, syncT].forEach(clearInterval);
+          clearTimeout(pingT);
+          clearTimeout(goT);
+          const c = client;
+          client = null;
+          racers.forEach((x) => x !== c && x.end(true));
+          racers = [];
+          if (c) setTimeout(() => c.end(true), 300);
+          if (lockS) lockS.release().catch(() => {});
+          navigator.vibrate?.([200, 100, 200]);
+          conn("Diputus host", "bad");
+          draw();
+        };
+        $("#rejoin").addEventListener("click", () => location.reload());
         document.addEventListener("visibilitychange", () => {
-          if (document.hidden) return;
+          if (document.hidden || out) return;
           awake();
           hello();
           sync();

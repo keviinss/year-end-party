@@ -388,6 +388,14 @@
           <p class="note" id="estmsg" aria-live="polite"></p>
         </div>
         <div class="panel est tl" id="tl">
+          <div class="tl-lock" id="tllock" hidden>
+            <div class="tl-lockc">
+              <span class="tl-lockic" aria-hidden="true">🔒</span>
+              <b>Game lagi dikunci</b>
+              <small>Biar nggak dicoba-coba dulu, sampai hari H 😉</small>
+              <button type="button" class="btn" id="tlunlock">🔓 Buka game</button>
+            </div>
+          </div>
           <div class="est-head">
             <div>
               <h3>🎵 Tebak lagu · 50 lagu per game</h3>
@@ -413,7 +421,8 @@
           <div class="acts">
             <button class="btn" id="tlgo" disabled>🕺 Umumkan yang joget</button
             ><button class="btn ghost" id="tlundo" disabled>↩ Batalin poin terakhir</button
-            ><button class="btn ghost" id="tlreset">↺ Reset ke awal</button>
+            ><button class="btn ghost" id="tlreset">↺ Reset ke awal</button
+            ><button class="btn ghost" id="tlrelock" title="Kunci game lagi">🔒 Kunci</button>
           </div>
           <p class="note" id="tlmsg" aria-live="polite"></p>
         </div>
@@ -786,6 +795,18 @@
       </div>
     </div>
 
+    <dialog class="tl-rules tl-pw" id="tlpw" aria-labelledby="tlpwt">
+      <form id="tlpwf">
+        <h3 id="tlpwt">🔓 Buka game Tebak lagu</h3>
+        <p class="tl-pwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
+        <input type="password" id="tlpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
+        <p class="tl-pwerr" id="tlpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
+        <div class="tl-pwacts">
+          <button type="button" class="btn ghost" id="tlpwx">Batal</button
+          ><button type="submit" class="btn">🔓 Buka</button>
+        </div>
+      </form>
+    </dialog>
     <dialog class="tl-rules" id="tlrules" aria-labelledby="tlrulest">
       <h3 id="tlrulest">📜 Aturan main Tebak lagu</h3>
       <ol>

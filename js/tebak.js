@@ -7,6 +7,9 @@
   const { $, esc, store, face, NCOL } = Y;
   const PEOPLE = Y.PEOPLE.slice();
   const idx = (n) => PEOPLE.indexOf(n);
+  // kunci game: sidik jari (SHA-256) password host, bukan password aslinya
+  const LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e";
+  let open = store.get("yep-tl-open", "") === LOCK_H;
   const KEY = "yep-tebak",
     LOSERS = 1;
 
@@ -677,6 +680,7 @@
         taken: Object.fromEntries(Object.entries(owner).map(([p, o]) => [p, fp(o.id)])),
         reqs: reqs.map((r) => ({ who: r.who, fp: fp(r.id) })),
         banned: Object.fromEntries(Object.entries(ban).map(([p, ids]) => [p, ids.map(fp)])),
+        ...(kickId && !buzzOn ? { kick: kickId } : {}), // HP yang nyambung langsung ditendang
         at: Date.now(),
       };
       const body = JSON.stringify(msg);
@@ -685,6 +689,11 @@
   }
   const drawBuzz = () => {
     const box = $("#tlbuzz");
+    if (!open) {
+      // dikunci: QR & kode room jangan keliatan (biar nggak di-scan duluan)
+      box.innerHTML = `<button type="button" class="btn ghost" disabled>📱 Pakai buzzer HP</button><small>QR buzzer muncul setelah game dibuka.</small>`;
+      return;
+    }
     if (buzzOn && away) {
       box.innerHTML = `<span>📱 Buzzer lagi aktif di <b>tab lain</b> (cuma boleh 1 monitor).</span><button type="button" class="btn ghost" id="tlbuzztake">Pakai di tab ini</button>`;
       return;
@@ -883,6 +892,7 @@
     if (!b) return;
     if (b.id === "tlbuzzon") {
       buzzOn = true;
+      kickId = "";
       store.set("yep-buzz-on", true);
       drawBuzz();
       connect();
@@ -911,16 +921,86 @@
       pub();
       drawBuzz();
     } else if (b.id === "tlbuzzoff") {
-      buzzOn = false;
-      store.set("yep-buzz-on", false);
-      pub();
-      drawBuzz();
+      buzzOff();
     }
   });
+  // matiin buzzer: kalau masih ada HP nyambung, tanya dulu, lalu semua HP ditendang
+  // (balikin false kalau host batal)
+  let kickId = "";
+  function buzzOff(why) {
+    if (!buzzOn) return true;
+    const n = Object.keys(owner).filter(online).length;
+    if (n && !confirm(`${why ? why + "\n\n" : ""}Masih ada ${n} HP yang nyambung ke buzzer.\nMau putus semua HP yang nyambung?\n\nSemua HP otomatis keluar & dapet tulisan "Kamu diputus host".`)) return false;
+    buzzOn = false;
+    store.set("yep-buzz-on", false);
+    kickId = Math.random().toString(36).slice(2, 10);
+    pub();
+    clearPend();
+    drawBuzz();
+    return true;
+  }
   setInterval(() => buzzOn && drawBuzz(), 15000);
   setInterval(() => buzzOn && pub(), 10000); // kirim ulang status berkala, jaga-jaga ada HP yang kelewatan
 
+  // ---------- kunci game ----------
+  // web-nya di-share ke grup, jadi game dikunci biar nggak dicoba-coba; cuma host (Kevin) yang tau password.
+  // Yang disimpen cuma sidik jari (SHA-256) password-nya, bukan password aslinya.
+  const sha = async (t) =>
+    [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const applyLock = () => {
+    const tl = $("#tl");
+    tl.classList.toggle("locked", !open);
+    $("#tllock").hidden = open;
+    // isi kotaknya nggak bisa diklik / di-tab selama dikunci
+    [...tl.children].forEach((c) => c.id !== "tllock" && (c.inert = !open));
+  };
+  const pw = $("#tlpw");
+  const closePw = () => (pw.close ? pw.close() : pw.removeAttribute("open"));
+  $("#tlunlock").addEventListener("click", () => {
+    $("#tlpwi").value = "";
+    $("#tlpwerr").hidden = true;
+    pw.showModal ? pw.showModal() : pw.setAttribute("open", "");
+    setTimeout(() => $("#tlpwi").focus(), 50);
+  });
+  $("#tlpwx").addEventListener("click", closePw);
+  pw.addEventListener("click", (e) => e.target === pw && closePw());
+  $("#tlpwf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let ok = false;
+    try {
+      ok = (await sha($("#tlpwi").value.trim())) === LOCK_H;
+    } catch (err) {}
+    if (!ok) {
+      $("#tlpwerr").hidden = false;
+      const f = $("#tlpwf");
+      f.classList.remove("shake");
+      void f.offsetWidth;
+      f.classList.add("shake");
+      return $("#tlpwi").select();
+    }
+    open = true;
+    store.set("yep-tl-open", LOCK_H); // browser ini (laptop host) inget, nggak perlu masukin lagi
+    closePw();
+    applyLock();
+    drawBuzz();
+    if (buzzOn) connect();
+  });
+  $("#tlrelock").addEventListener("click", () => {
+    if (!buzzOff("Game mau dikunci.")) return;
+    // lagu lagi muter / hitung mundur: berhentiin dulu (pas kekunci tombol pause nggak bisa diklik)
+    if (pl === "count") {
+      stopCd();
+      pl = "idle";
+      render();
+    } else if (pl === "play" || pl === "loading") M()?.tebakPause();
+    open = false;
+    store.set("yep-tl-open", "");
+    applyLock();
+    drawBuzz();
+  });
+
+  applyLock();
   drawBuzz();
   render();
-  if (buzzOn) connect();
+  if (buzzOn && open) connect(); // dikunci = buzzer juga nggak nyala
 })();

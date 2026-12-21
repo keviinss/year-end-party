@@ -8032,3 +8032,113 @@ dialog.tl-rules {
   font-weight: 700;
   font-size: 0.85rem;
 }
+
+/* tebak lagu: dikunci (cuma host yang bisa buka pakai password) */
+.tl {
+  position: relative;
+}
+.tl.locked > :not(.tl-lock) {
+  filter: grayscale(1) brightness(0.7);
+  opacity: 0.55;
+  user-select: none;
+}
+.tl-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(8, 18, 15, 0.25);
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ctext x='3' y='27' font-size='26'%3E%F0%9F%94%92%3C/text%3E%3C/svg%3E") 16 16, not-allowed;
+}
+.tl-lock[hidden] {
+  display: none;
+}
+.tl-lockc {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 32px;
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(12, 35, 29, 0.92);
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+.tl-lockic {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+.tl-lockc b {
+  font-size: 1.15rem;
+}
+.tl-lockc small {
+  color: var(--mute);
+}
+.tl-lockc .btn {
+  margin-top: 8px;
+  cursor: pointer;
+}
+dialog.tl-pw {
+  max-width: 400px;
+}
+.tl-pw form {
+  display: grid;
+  gap: 12px;
+}
+.tl-pwnote {
+  margin: 0;
+  color: var(--mute);
+  line-height: 1.5;
+}
+.tl-pwnote b {
+  color: #ffd166;
+}
+.tl-pw input {
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.tl-pw input:focus {
+  outline: 2px solid #ffd166;
+  outline-offset: 1px;
+}
+.tl-pwerr {
+  margin: 0;
+  color: #ff9a9a;
+  font-weight: 700;
+}
+.tl-pwacts {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.tl-pw form.shake {
+  animation: tlShake 0.4s;
+}
+@keyframes tlShake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-pw form.shake {
+    animation: none;
+  }
+}
+.tl-pw .btn {
+  width: auto;
+}
