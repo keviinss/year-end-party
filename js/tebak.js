@@ -293,10 +293,15 @@
     } catch (e) {}
   };
   const drawAns = () => {
-    const box = $("#tlans");
+    const box = $("#tlans"),
+      done = doneNow(),
+      sv = solved();
     document.querySelectorAll("#tlplayers .tl-pl").forEach((el) => {
       el.classList.toggle("answering", !!ans && el.dataset.n === ans.who);
       el.classList.toggle("timeout", !!ans && ans.over && el.dataset.n === ans.who);
+      // lagi ada yang angkat tangan: tombol orang lain dikunci dulu sampai dia dinilai / dibatalin
+      const off = done.has(el.dataset.n) || !!sv || (!!ans && el.dataset.n !== ans.who);
+      el.querySelectorAll("button").forEach((b) => (b.disabled = off));
     });
     if (!box) return;
     box.hidden = !ans;
@@ -407,7 +412,7 @@
       .map(
         (p) => `<div class="tl-pl${done.has(p) ? " done" : ""}" data-n="${esc(p)}">
           ${av(p)}<span class="tl-nm">${esc(p)}${done.has(p) ? '<small class="tl-done">udah jawab</small>' : ""}</span><b class="tl-pt${pt[p] < 0 ? " neg" : ""}">${pt[p]}</b>
-          <span class="tl-btns"><button type="button" class="tl-go" data-n="${esc(p)}"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} mau jawab, mulai 10 detik">✋</button><button type="button" class="tl-b minus" data-n="${esc(p)}" data-d="-1" aria-label="${esc(p)} salah, kurangi 1">−1</button><button type="button" class="tl-b plus" data-n="${esc(p)}" data-d="1" aria-label="${esc(p)} bener judul aja, tambah 1">+1</button><button type="button" class="tl-b plus2" data-n="${esc(p)}" data-d="2" aria-label="${esc(p)} bener judul dan penyanyi, tambah 2">+2</button></span>
+          <span class="tl-btns"><button type="button" class="tl-go" data-n="${esc(p)}"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} mau jawab, mulai 10 detik">✋</button><button type="button" class="tl-b minus" data-n="${esc(p)}" data-d="-1"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} salah, kurangi 1">−1</button><button type="button" class="tl-b plus" data-n="${esc(p)}" data-d="1"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} bener judul aja, tambah 1">+1</button><button type="button" class="tl-b plus2" data-n="${esc(p)}" data-d="2"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} bener judul dan penyanyi, tambah 2">+2</button></span>
         </div>`,
       )
       .join("");
@@ -457,7 +462,7 @@
     } else if (t.id === "tlfwd") {
       return M()?.tebakSeek(10);
     } else if (t.classList.contains("tl-go")) {
-      if (doneNow().has(t.dataset.n) || solved()) return;
+      if (doneNow().has(t.dataset.n) || solved() || (ans && ans.who !== t.dataset.n)) return;
       clearPend();
       return startAns(t.dataset.n);
     } else if (t.id === "tlansx") {
@@ -484,6 +489,9 @@
       st.cur = Math.max(0, st.cur - 1);
       st.open = false;
     } else if (t.classList.contains("tl-b")) {
+      // 1 orang cuma dapet 1 nilai per lagu, dan lagu yang udah ketebak nggak bisa dikasih poin lagi
+      // (biar nggak dobel kalau kepencet 2x). Salah pencet? pakai tombol Undo.
+      if (t.disabled || doneNow().has(t.dataset.n) || solved() || (ans && ans.who !== t.dataset.n)) return;
       const d = +t.dataset.d,
         back = ans && ans.resume && ans.who === t.dataset.n; // lagunya tadi lagi muter pas dia tap
       stopAns();
@@ -691,15 +699,15 @@
     const box = $("#tlbuzz");
     if (!open) {
       // dikunci: QR & kode room jangan keliatan (biar nggak di-scan duluan)
-      box.innerHTML = `<button type="button" class="btn ghost" disabled>📱 Pakai buzzer HP</button><small>QR buzzer muncul setelah game dibuka.</small>`;
+      box.innerHTML = `<button type="button" class="btn ghost" disabled>📱 Buka room HP</button><small>QR muncul setelah game dibuka.</small>`;
       return;
     }
     if (buzzOn && away) {
-      box.innerHTML = `<span>📱 Buzzer lagi aktif di <b>tab lain</b> (cuma boleh 1 monitor).</span><button type="button" class="btn ghost" id="tlbuzztake">Pakai di tab ini</button>`;
+      box.innerHTML = `<span>📱 Room Tebak Lagu lagi aktif di <b>tab lain</b> (cuma boleh 1 monitor).</span><button type="button" class="btn ghost" id="tlbuzztake">Pakai di tab ini</button>`;
       return;
     }
     if (!buzzOn) {
-      box.innerHTML = `<button type="button" class="btn ghost" id="tlbuzzon">📱 Pakai buzzer HP</button><small>Tiap orang tap ✋ dari HP sendiri, yang duluan muncul di sini.</small>`;
+      box.innerHTML = `<button type="button" class="btn ghost" id="tlbuzzon">📱 Buka room HP</button><small>Tiap orang tap ✋ dari HP sendiri, yang duluan muncul di sini.</small>`;
       return;
     }
     const nOn = mqs.filter((c) => c.connected).length,
@@ -721,7 +729,7 @@
       .join("");
     box.innerHTML = rq + `<div class="tl-qr">${qr || "⏳"}</div>
       <div class="tl-bi">
-        <b>📱 Scan buat buzzer</b>
+        <b>📱 Scan buat ikut Tebak Lagu</b>
         <span>Kode room: <code>${room}</code> · <span class="tl-conn${nOn ? " ok" : ""}">${nOn ? `online · ${nOn}/${mqs.length} server` : "nyambung…"}</span></span>
         <a href="${esc(link())}" target="_blank" rel="noopener">${esc(link())}</a>
         <span>${own.length ? `HP nyambung (${on.length}/${own.length}) · tap nama buat lepas dari HP-nya:` : "Belum ada HP yang nyambung"}</span>
@@ -732,7 +740,7 @@
                 hasP = on && o.rtt != null && Date.now() - (o.pt || 0) < 90000;
               return `<button type="button" class="tl-own${on ? " on" : ""}${hasP ? " s-" + sig(o.rtt) : ""}" data-n="${esc(p)}" title="Lepas ${esc(p)} dari HP-nya">${hasP ? '<i class="tl-sig"></i>' : ""}${esc(p)}${hasP ? ` <small>${o.rtt < 1000 ? o.rtt + " ms" : (o.rtt / 1000).toFixed(1) + " dtk"}</small>` : on ? "" : " <small>offline</small>"} ✕</button>`;
             }).join("")}</span>` : ""}
-        <button type="button" class="btn ghost" id="tlbuzzoff">Matikan buzzer</button>
+        <button type="button" class="btn ghost" id="tlbuzzoff">Matikan room</button>
       </div>`;
   };
   // ---------- 1 monitor aja ----------
@@ -774,7 +782,7 @@
     try {
       if (!window.mqtt || !window.qrcode) await Promise.all(LIBS.map(load));
     } catch (e) {
-      $("#tlbuzz").innerHTML = `<span class="tl-err">Gagal muat buzzer, cek internetnya ya.</span> <button type="button" class="btn ghost" id="tlbuzzon">Coba lagi</button>`;
+      $("#tlbuzz").innerHTML = `<span class="tl-err">Gagal buka room, cek internetnya ya.</span> <button type="button" class="btn ghost" id="tlbuzzon">Coba lagi</button>`;
       return;
     }
     if (mqs.length) return drawBuzz();
@@ -930,7 +938,7 @@
   function buzzOff(why) {
     if (!buzzOn) return true;
     const n = Object.keys(owner).filter(online).length;
-    if (n && !confirm(`${why ? why + "\n\n" : ""}Masih ada ${n} HP yang nyambung ke buzzer.\nMau putus semua HP yang nyambung?\n\nSemua HP otomatis keluar & dapet tulisan "Kamu diputus host".`)) return false;
+    if (n && !confirm(`${why ? why + "\n\n" : ""}Masih ada ${n} HP yang nyambung ke room.\nMau putus semua HP yang nyambung?\n\nSemua HP otomatis keluar & dapet tulisan "Kamu diputus host".`)) return false;
     buzzOn = false;
     store.set("yep-buzz-on", false);
     kickId = Math.random().toString(36).slice(2, 10);

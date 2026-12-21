@@ -7836,7 +7836,8 @@ h2.ttl {
   font-weight: 700;
   color: var(--mute);
 }
-.tl-go:disabled {
+.tl-go:disabled,
+.tl-b:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
