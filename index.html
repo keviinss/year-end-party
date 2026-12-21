@@ -361,13 +361,20 @@
           </div>
         </div>
         <div class="panel est" id="est">
+          <div class="tl-lock" id="estlock" hidden>
+            <div class="tl-lockc">
+              <span class="tl-lockic" aria-hidden="true">🔒</span>
+              <b>Game lagi dikunci</b>
+              <small>Biar nggak dicoba-coba dulu, sampai hari H 😉</small>
+              <button type="button" class="btn" id="estunlock">🔓 Buka game</button>
+            </div>
+          </div>
           <div class="est-head">
             <div>
               <h3>🥤 Estafet sedotan · 5 ronde</h3>
               <p class="note how">
-                Tim diacak tiap ronde. Semua kebagian jadi wasit / dokumentasi
-                tepat 1x dan main 4 ronde. Tim menang = <b>+1 poin per orang</b>.
-                Habis ronde 5, <b>5 poin terendah kena hukuman joget! 🕺</b>
+                4 poin terendah joget berpasangan 💃🕺
+                <button type="button" class="tl-rbtn" id="estrulesbtn">📜 Aturan main</button>
               </p>
             </div>
             <span class="est-prog" id="estprog" aria-live="polite"></span>
@@ -377,13 +384,14 @@
             <div class="est-side">
               <h4>Klasemen</h4>
               <ol class="est-rank" id="estrank"></ol>
-              <p class="est-zone"><span>🔥</span> = zona joget (5 terbawah)</p>
+              <p class="est-zone"><span>🔥</span> = zona joget (4 terbawah)</p>
             </div>
           </div>
           <div class="acts">
             <button class="btn" id="estgo" disabled>🕺 Umumkan yang joget</button
             ><button class="btn ghost" id="estnew">🎲 Acak jadwal baru</button
-            ><button class="btn ghost" id="estreset">↺ Reset ke awal</button>
+            ><button class="btn ghost" id="estreset">↺ Reset ke awal</button
+            ><button class="btn ghost" id="estrelock" title="Kunci game lagi">🔒 Kunci</button>
           </div>
           <p class="note" id="estmsg" aria-live="polite"></p>
         </div>
@@ -806,6 +814,30 @@
           ><button type="submit" class="btn">🔓 Buka</button>
         </div>
       </form>
+    </dialog>
+    <dialog class="tl-rules tl-pw" id="estpw" aria-labelledby="estpwt">
+      <form id="estpwf">
+        <h3 id="estpwt">🔓 Buka game Estafet sedotan</h3>
+        <p class="tl-pwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
+        <input type="password" id="estpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
+        <p class="tl-pwerr" id="estpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
+        <div class="tl-pwacts">
+          <button type="button" class="btn ghost" id="estpwx">Batal</button
+          ><button type="submit" class="btn">🔓 Buka</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="tl-rules" id="estrules" aria-labelledby="estrulest">
+      <h3 id="estrulest">📜 Aturan main Estafet sedotan</h3>
+      <ol>
+        <li>Main <b>5 ronde</b>, 4 lawan 4. Timnya diacak ulang tiap ronde, jadi lawan &amp; kawan ganti-ganti.</li>
+        <li>Tiap ronde ada 1 <b>wasit</b> 🧑‍⚖️ &amp; 1 <b>dokumentasi</b> 📸. Semua orang kebagian <b>tepat 1x</b> dan main <b>4 ronde</b>, jadi poin maksimal semua orang sama.</li>
+        <li>Pembagian tim dibikin serata mungkin: nggak ada yang setim sama orang yang sama lebih dari <b>2x</b>.</li>
+        <li>Tim yang menang: <b>+1 poin</b> buat tiap anggotanya. Wasit tap tim yang menang di layar.</li>
+        <li>Habis ronde 5, <b>4 poin terendah</b> kena hukuman <b>joget berpasangan</b> 💃🕺 (2 pasang, pasangannya diundi). Kalau poinnya seri di batas, <b>diundi</b> 🎲.</li>
+        <li>Biar adil: hasil ronde cuma bisa diubah buat ronde terakhir, dan setelah hukuman diumumkan semua hasil <b>dikunci</b>.</li>
+      </ol>
+      <button class="btn" id="estrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
     <dialog class="tl-rules" id="tlrules" aria-labelledby="tlrulest">
       <h3 id="tlrulest">📜 Aturan main Tebak lagu</h3>

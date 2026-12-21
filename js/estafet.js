@@ -1,6 +1,6 @@
 // Estafet sedotan 5 ronde: tim diacak tiap ronde, wasit & dokumentasi giliran (semua kebagian tepat 1x),
-// poin per orang (tim menang = +1 tiap anggotanya), 5 poin terendah kena hukuman joget
-// diiringi "Goyang Dumang" 1.30 (lagunya diputar lewat js/music.js).
+// poin per orang (tim menang = +1 tiap anggotanya), 4 poin terendah kena hukuman joget berpasangan (2 pasang)
+// diiringi "Goyang Dumang" (lagunya diputar lewat js/music.js).
 (() => {
   const Y = window.YEP,
     FX = window.YEPFx;
@@ -8,76 +8,138 @@
   const { $, esc, store, face, NCOL } = Y;
   const KEY = "yep-estafet",
     ROUNDS = 5,
-    LOSERS = 5,
+    LOSERS = 4,
     JOGET_MS = 95000; // 1.35, sama dengan potongan lagu Goyang Dumang
   const PEOPLE = Y.PEOPLE.slice();
   const idx = (n) => PEOPLE.indexOf(n);
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // angka acak 0..n-1 yang adil: pakai crypto (bukan Math.random) + buang sisa biar nggak ada angka yang lebih sering keluar
+  const rnd = (n) => {
+    if (!window.crypto?.getRandomValues) return (Math.random() * n) | 0;
+    const a = new Uint32Array(1),
+      lim = Math.floor(0x100000000 / n) * n;
+    do crypto.getRandomValues(a);
+    while (a[0] >= lim);
+    return a[0] % n;
+  };
   const shuffle = (a) => {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
-      const j = (Math.random() * (i + 1)) | 0;
+      const j = rnd(i + 1);
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
   };
 
-  // jadwal: urutan acak -> ronde r: wasit = urutan[2r], dok = urutan[2r+1] (semua tepat 1x).
-  // 8 sisanya dibagi 4 vs 4; dicoba banyak kombinasi, dipilih yang paling jarang ngulang teman setim.
-  const makeOne = () => {
-    const order = shuffle(PEOPLE),
-      pair = {},
-      key = (a, b) => (a < b ? a + "|" + b : b + "|" + a),
-      cost = (team) => {
-        let c = 0;
-        for (let i = 0; i < team.length; i++) for (let j = i + 1; j < team.length; j++) c += (pair[key(team[i], team[j])] || 0) ** 2;
-        return c;
-      };
-    const rounds = [];
-    for (let r = 0; r < ROUNDS; r++) {
-      const w = order[(2 * r) % order.length],
-        d = order[(2 * r + 1) % order.length],
-        play = PEOPLE.filter((p) => p !== w && p !== d);
+  // ---------- jadwal yang adil ----------
+  // 1) urutan acak -> ronde r: wasit = urutan[2r], dok = urutan[2r+1]. Jadi semua orang PASTI jadi wasit/dok tepat 1x
+  //    dan main tepat 4 ronde (poin maksimal semua orang sama: 4).
+  // 2) 8 pemain tiap ronde dibagi 4 vs 4. Dari 35 cara bagi per ronde, dicari kombinasi 5 ronde yang paling merata:
+  //    nggak ada yang setim sama orang yang sama lebih dari 2x, dan sebanyak mungkin pasangan pernah setim.
+  const SPLITS = [];
+  for (let m = 0; m < 256; m++) if (m & 1 && [...Array(8)].reduce((c, _, k) => c + ((m >> k) & 1), 0) === 4) SPLITS.push(m); // 35 cara
+  const N = PEOPLE.length;
+  const planScore = (play, sp) => {
+    const tm = new Array(N * N).fill(0),
+      op = new Array(N * N).fill(0);
+    sp.forEach((m, r) => {
+      const pl = play[r];
+      for (let i = 0; i < 8; i++)
+        for (let j = i + 1; j < 8; j++) {
+          const a = Math.min(pl[i], pl[j]),
+            b = Math.max(pl[i], pl[j]);
+          if (((m >> i) & 1) === ((m >> j) & 1)) tm[a * N + b]++;
+          else op[a * N + b]++;
+        }
+    });
+    let mx = 0,
+      zero = 0,
+      sq = 0,
+      osq = 0;
+    for (let a = 0; a < N; a++)
+      for (let b = a + 1; b < N; b++) {
+        const v = tm[a * N + b];
+        mx = Math.max(mx, v);
+        if (!v) zero++;
+        sq += v * v;
+        osq += op[a * N + b] ** 2;
+      }
+    // paling penting: maks setim sama orang yang sama, lalu jumlah pasangan yang nggak pernah setim, lalu kemerataan
+    return mx * 1e6 + zero * 1e4 + sq * 10 + osq / 100;
+  };
+  // cek ulang jadwal: semua aturan wajib terpenuhi (kalau gagal, diacak ulang)
+  const fairOK = (rounds) => {
+    const role = {},
+      plays = {};
+    PEOPLE.forEach((p) => (role[p] = plays[p] = 0));
+    return (
+      rounds.length === ROUNDS &&
+      rounds.every((r) => {
+        const all = [...r.a, ...r.b, r.w, r.d];
+        if (r.a.length !== 4 || r.b.length !== 4 || new Set(all).size !== N || !all.every((p) => p in role)) return false;
+        role[r.w]++;
+        role[r.d]++;
+        [...r.a, ...r.b].forEach((p) => plays[p]++);
+        return true;
+      }) &&
+      PEOPLE.every((p) => role[p] === 1 && plays[p] === ROUNDS - 1)
+    );
+  };
+  const makePlan = () => {
+    for (;;) {
+      const order = shuffle(PEOPLE),
+        play = Array.from({ length: ROUNDS }, (_, r) => shuffle(PEOPLE.filter((p) => p !== order[2 * r] && p !== order[2 * r + 1]).map(idx)));
       let best = null,
-        bc = Infinity;
-      for (let t = 0; t < 400; t++) {
-        const s = shuffle(play),
-          a = s.slice(0, 4),
-          b = s.slice(4, 8),
-          c = cost(a) + cost(b);
-        if (c < bc) {
-          bc = c;
-          best = [a, b];
+        bs = Infinity;
+      for (let rs = 0; rs < 24; rs++) {
+        // mulai dari bagi acak, lalu perbaiki ronde per ronde sampai nggak bisa lebih rata lagi
+        const sp = play.map(() => SPLITS[rnd(SPLITS.length)]);
+        let cur = planScore(play, sp),
+          better = true;
+        while (better) {
+          better = false;
+          for (const r of shuffle([...Array(ROUNDS).keys()])) {
+            let bm = sp[r],
+              bv = cur;
+            for (const m of shuffle(SPLITS)) {
+              sp[r] = m;
+              const v = planScore(play, sp);
+              if (v < bv) {
+                bv = v;
+                bm = m;
+              }
+            }
+            sp[r] = bm;
+            if (bv < cur) {
+              cur = bv;
+              better = true;
+            }
+          }
+        }
+        if (cur < bs) {
+          bs = cur;
+          best = sp.slice();
         }
       }
-      best.forEach((team) => {
-        for (let i = 0; i < team.length; i++) for (let j = i + 1; j < team.length; j++) pair[key(team[i], team[j])] = (pair[key(team[i], team[j])] || 0) + 1;
+      const rounds = play.map((pl, r) => {
+        const t = [[], []];
+        pl.forEach((pi, k) => t[(best[r] >> k) & 1 ? 0 : 1].push(PEOPLE[pi]));
+        const [a, b] = rnd(2) ? t : [t[1], t[0]]; // tim A / B juga diacak
+        return { a, b, w: order[2 * r], d: order[2 * r + 1], win: null };
       });
-      rounds.push({ a: best[0], b: best[1], w, d, win: null });
+      if (fairOK(rounds)) return { rounds, final: null };
     }
-    const reps = Object.values(pair);
-    return { rounds, final: null, score: Math.max(...reps) * 1000 + reps.reduce((t, v) => t + v * v, 0) };
-  };
-  // bikin 40 jadwal lengkap, ambil yang teman setimnya paling merata (paling jarang ketemu orang yang sama)
-  const makePlan = () => {
-    let best = makeOne();
-    for (let i = 0; i < 39; i++) {
-      const p = makeOne();
-      if (p.score < best.score) best = p;
-    }
-    delete best.score;
-    return best;
   };
 
   let st = store.get(KEY, null);
-  const valid = (s) =>
-    s &&
-    Array.isArray(s.rounds) &&
-    s.rounds.length === ROUNDS &&
-    s.rounds.every((r) => [...r.a, ...r.b, r.w, r.d].every((n) => PEOPLE.includes(n)));
+  const valid = (s) => s && Array.isArray(s.rounds) && fairOK(s.rounds) && s.rounds.every((r) => r.win === null || r.win === 0 || r.win === 1);
   // default: belum diacak, semua slot masih "?" sampai tombol acak ditekan
   if (!valid(st)) st = { rounds: null, final: null };
+  // hasil hukuman versi lama (5 orang) / rusak -> diundi ulang pas diumumkan
+  if (st.final && (!Array.isArray(st.final) || st.final.length !== LOSERS || !st.final.every((p) => PEOPLE.includes(p)))) st.final = null;
+  // berapa kali jadwal udah diacak (keliatan di layar, biar nggak ada yang diam-diam acak ulang sampai dapet tim enak)
+  const ROLLS = KEY + "-rolls";
   const save = () => store.set(KEY, st);
 
   const points = () => {
@@ -88,7 +150,7 @@
   const done = () => (st.rounds || []).filter((r) => r.win !== null).length;
   const curRound = () => (st.rounds ? st.rounds.findIndex((r) => r.win === null) : -1);
 
-  // 5 terbawah. yang pasti kena = poinnya di bawah batas; yang seri di batas diundi
+  // 4 terbawah. yang pasti kena = poinnya di bawah batas; yang seri di batas diundi
   const bottom = () => {
     const pt = points(),
       asc = PEOPLE.slice().sort((x, y) => pt[x] - pt[y]),
@@ -144,14 +206,19 @@
     const pt = points(),
       cur = curRound(),
       n = done();
-    $("#estprog").textContent = n === ROUNDS ? "Selesai ✓" : `Ronde ${cur + 1} / ${ROUNDS}`;
+    const rolls = store.get(ROLLS, 0);
+    $("#estprog").textContent = (n === ROUNDS ? "Selesai ✓" : `Ronde ${cur + 1} / ${ROUNDS}`) + (rolls > 1 ? ` · acakan ke-${rolls}` : "");
+    // yang boleh di-tap cuma ronde yang lagi jalan + ronde terakhir yang udah beres (buat benerin salah tap).
+    // Hukuman udah diumumkan = hasil dikunci (biar undiannya nggak bisa diulang-ulang).
+    const lastFin = (cur === -1 ? ROUNDS : cur) - 1,
+      can = (i) => !st.final && (i === cur || i === lastFin);
     $("#estrounds").innerHTML = st.rounds
       .map((r, i) => {
         const team = (t, list) =>
           `<div class="est-team t${t}${r.win === t ? " won" : r.win !== null ? " lost" : ""}">
             <div class="est-th"><b>Tim ${"AB"[t]}</b>${r.win === t ? '<span class="est-win">+1 poin 🏆</span>' : ""}</div>
             <div class="est-mem">${list.map((p) => chip(p)).join("")}</div>
-            <button type="button" class="est-pick" data-r="${i}" data-t="${t}" aria-pressed="${r.win === t}">${r.win === t ? "✓ Menang" : `Tim ${"AB"[t]} menang`}</button>
+            <button type="button" class="est-pick" data-r="${i}" data-t="${t}" aria-pressed="${r.win === t}"${can(i) ? "" : " disabled"}>${r.win === t ? "✓ Menang" : `Tim ${"AB"[t]} menang`}</button>
           </div>`;
         return `<li class="est-round${i === cur ? " now" : ""}${r.win !== null ? " fin" : ""}" style="--i:${i}">
           <div class="est-rh">
@@ -162,7 +229,7 @@
         </li>`;
       })
       .join("");
-    // klasemen: poin terbanyak di atas; 5 terbawah ditandai zona joget
+    // klasemen: poin terbanyak di atas; 4 terbawah ditandai zona joget
     const b = bottom(),
       zone = new Set([...b.sure, ...b.tied]),
       desc = PEOPLE.slice().sort((x, y) => pt[y] - pt[x] || idx(x) - idx(y)),
@@ -182,7 +249,7 @@
     $("#estmsg").textContent =
       n === ROUNDS
         ? st.final
-          ? "Hukuman udah diumumkan. Tap lagi buat buka layar jogetnya."
+          ? "Hukuman udah diumumkan & hasil dikunci. Tap lagi buat buka layar jogetnya."
           : "Semua ronde beres! Saatnya umumin yang joget 🕺"
         : n
           ? "Tap tombol tim yang menang. Salah tap? Tap lagi buat batalin."
@@ -191,11 +258,14 @@
 
   $("#estrounds").addEventListener("click", (e) => {
     const b = e.target.closest(".est-pick");
-    if (!b) return;
-    const r = st.rounds[+b.dataset.r],
-      t = +b.dataset.t;
+    if (!b || b.disabled || rolling || st.final) return;
+    const i = +b.dataset.r,
+      r = st.rounds[i],
+      t = +b.dataset.t,
+      cur = curRound();
+    if (i !== cur && i !== (cur === -1 ? ROUNDS : cur) - 1) return; // ronde lain nggak boleh diubah
+    if (r.win !== null && r.win !== t && !confirm(`Ronde ${i + 1} tadi Tim ${"AB"[r.win]} yang menang. Ganti jadi Tim ${"AB"[t]}?`)) return;
     r.win = r.win === t ? null : t;
-    st.final = null; // hasil berubah -> pengumuman diulang
     save();
     render();
     if (r.win === t) {
@@ -222,6 +292,7 @@
     clearTimeout(sureT);
     b.classList.remove("sure");
     st = makePlan();
+    store.set(ROLLS, store.get(ROLLS, 0) + 1);
     save();
     render();
     roll();
@@ -311,6 +382,7 @@
       render();
     },
     n: LOSERS,
+    pairs: true,
   };
   let src = EST;
   const clearAll = () => {
@@ -319,7 +391,11 @@
     clearInterval(tick);
   };
   const showWho = (list) => {
-    $("#jgwho").innerHTML = list.map((p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>${src.pt()[p]} poin</small></span>`).join("");
+    const one = (p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>${src.pt()[p]} poin</small></span>`;
+    // estafet: joget berpasangan (urutan final udah diacak: [0,1] pasangan 1, [2,3] pasangan 2)
+    $("#jgwho").innerHTML = src.pairs
+      ? Array.from({ length: Math.ceil(list.length / 2) }, (_, k) => `<div class="jg-pair" style="--i:${k * 2}"><small>Pasangan ${k + 1}</small><div>${one(list[2 * k], 2 * k)}${list[2 * k + 1] ? `<span class="jg-amp">&amp;</span>${one(list[2 * k + 1], 2 * k + 1)}` : ""}</div></div>`).join("")
+      : list.map(one).join("");
   };
   const fmt = (ms) => {
     const s = Math.ceil(ms / 1000);
@@ -337,7 +413,7 @@
   };
   const reveal = () => {
     jgO.classList.add("reveal");
-    $("#jglbl").textContent = "🕺 JOGET!";
+    $("#jglbl").textContent = src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!";
     showWho(src.final());
     $("#jgtimer").hidden = false;
     resetTimer();
@@ -355,9 +431,12 @@
     jgFx.rate(0);
     if (src.final()) return reveal();
     const b = src.bottom();
-    // undian kalau yang seri di batas lebih banyak dari slot yang tersisa
+    // yang kena + pasangannya ditentuin & DISIMPEN duluan, baru animasinya jalan.
+    // Jadi nutup layar pas lagi diundi nggak bisa dipakai buat ngulang undian.
+    const picks = b.tied.length > b.need ? shuffle(b.tied).slice(0, b.need) : b.tied.slice(0, b.need),
+      fin = [...b.sure, ...picks];
+    src.setFinal(src.pairs ? shuffle(fin) : fin);
     if (b.tied.length > b.need) {
-      const picks = shuffle(b.tied).slice(0, b.need);
       T.push(
         setTimeout(
           () => {
@@ -377,7 +456,6 @@
               cells.forEach((c) => c.classList.toggle("got", picks.includes(c.dataset.n)));
               cells.forEach((c) => c.classList.toggle("safe", !picks.includes(c.dataset.n)));
               jgFx.burst(3);
-              src.setFinal([...b.sure, ...picks]);
               T.push(setTimeout(reveal, RM ? 0 : 2200));
             };
             spin();
@@ -387,10 +465,9 @@
       );
       return;
     }
-    src.setFinal([...b.sure, ...b.tied].slice(0, src.n));
     T.push(setTimeout(reveal, RM ? 0 : 2200));
   };
-  $("#estgo").addEventListener("click", () => openJoget(EST));
+  $("#estgo").addEventListener("click", () => open && openJoget(EST));
   window.YEPJoget = { open: openJoget };
 
   const M = () => window.YEPMusic;
@@ -440,6 +517,58 @@
     FX.closeOv(jgO, jgFx);
   };
   $("#jogx").addEventListener("click", closeJoget);
+
+  // ---------- kunci game (sama kayak Tebak lagu: password host, yang disimpen cuma SHA-256-nya) ----------
+  const LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e",
+    OPEN_K = "yep-est-open";
+  let open = store.get(OPEN_K, "") === LOCK_H;
+  const sha = async (t) =>
+    [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const applyLock = () => {
+    const box = $("#est");
+    box.classList.toggle("locked", !open);
+    $("#estlock").hidden = open;
+    [...box.children].forEach((c) => c.id !== "estlock" && (c.inert = !open));
+  };
+  const pw = $("#estpw");
+  const closePw = () => (pw.close ? pw.close() : pw.removeAttribute("open"));
+  $("#estunlock").addEventListener("click", () => {
+    $("#estpwi").value = "";
+    $("#estpwerr").hidden = true;
+    pw.showModal ? pw.showModal() : pw.setAttribute("open", "");
+    setTimeout(() => $("#estpwi").focus(), 50);
+  });
+  $("#estpwx").addEventListener("click", closePw);
+  pw.addEventListener("click", (e) => e.target === pw && closePw());
+  $("#estpwf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let ok = false;
+    try {
+      ok = (await sha($("#estpwi").value.trim())) === LOCK_H;
+    } catch (err) {}
+    if (!ok) {
+      $("#estpwerr").hidden = false;
+      const f = $("#estpwf");
+      f.classList.remove("shake");
+      void f.offsetWidth;
+      f.classList.add("shake");
+      return $("#estpwi").select();
+    }
+    open = true;
+    store.set(OPEN_K, LOCK_H);
+    closePw();
+    applyLock();
+  });
+  $("#estrelock").addEventListener("click", () => {
+    if (rolling) return;
+    open = false;
+    store.set(OPEN_K, "");
+    applyLock();
+  });
+  applyLock();
+  const rules = $("#estrules");
+  $("#estrulesbtn").addEventListener("click", () => (rules.showModal ? rules.showModal() : rules.setAttribute("open", "")));
+  $("#estrulesx").addEventListener("click", () => (rules.close ? rules.close() : rules.removeAttribute("open")));
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !jgO.hidden) closeJoget();
   });

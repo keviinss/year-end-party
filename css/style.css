@@ -8034,10 +8034,12 @@ dialog.tl-rules {
 }
 
 /* tebak lagu: dikunci (cuma host yang bisa buka pakai password) */
-.tl {
+.tl,
+#est {
   position: relative;
 }
-.tl.locked > :not(.tl-lock) {
+.tl.locked > :not(.tl-lock),
+#est.locked > :not(.tl-lock) {
   filter: grayscale(1) brightness(0.7);
   opacity: 0.55;
   user-select: none;
@@ -8141,4 +8143,34 @@ dialog.tl-pw {
 }
 .tl-pw .btn {
   width: auto;
+}
+
+/* joget berpasangan (estafet) */
+.jg-pair {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  padding: 0.5em 0.7em 0.7em;
+  border-radius: 1.2em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.jg-pair > small {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: max(13px, min(1.6vw, 2.2vh));
+  letter-spacing: 0.04em;
+}
+.jg-pair > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.jg-amp {
+  font-size: max(22px, min(3.4vw, 4.6vh));
+  font-weight: 800;
+  color: var(--pink);
+}
+.est-pick:disabled {
+  cursor: not-allowed;
 }
