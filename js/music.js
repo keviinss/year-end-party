@@ -27,6 +27,9 @@
     mode = "main", // "main" = All Night, "ny" = lagu hitung mundur tahun baru, "joget" = hukuman estafet
     jogetCb = null, // dipanggil sekali pas lagu joget beneran mulai bunyi
     tebakCb = null, // game tebak lagu: dikabarin "play" / "pause" / "end" / "error"
+    // YouTube macet (buffering terus) kalau dijeda pas lagi loading / habis loncat.
+    // Jadi kalau minta jeda pas loading: dibisuin dulu, tunggu sampai muter, baru dijeda
+    wantPause = false,
     tvHold = false, // lagi di mode TV: musik latar dijeda
     nyT0 = 0,
     nyPos = 0,
@@ -63,8 +66,10 @@
         ? "Lagi diputar"
         : playing
           ? "Tap buat suara 🔊"
-          : wantPlay && !tvHold
-            ? "Memuat…"
+          : mode === "tebak"
+            ? "Dijeda"
+            : wantPlay && !tvHold
+              ? "Memuat…"
             : "Dijeda";
   };
 
@@ -259,13 +264,16 @@
     },
     // game tebak lagu: putar lagu dari awal (atau dari detik `at`), full volume
     tebakPlay(id, cb, at = 0) {
-      if (!ready || failed) return false;
+      // cuma butuh pemutarnya siap; "failed" itu cuma buat musik latar (video All Night yang error),
+      // jangan sampai bikin game tebak lagu ikut mogok
+      if (!ready || !player) return false;
       clearInterval(nyLoop);
       clearInterval(fadeT);
       pre = false;
       syncMute = false;
       jogetCb = null;
       mode = "tebak";
+      wantPause = false;
       tebakCb = cb || null;
       muted = false;
       target = 100;
@@ -276,10 +284,24 @@
       return true;
     },
     tebakPause() {
-      if (ready && mode === "tebak") player.pauseVideo();
+      if (!ready || mode !== "tebak") return;
+      const st = player.getPlayerState();
+      if (st === YT.PlayerState.PLAYING) player.pauseVideo();
+      else if (st !== YT.PlayerState.PAUSED && st !== YT.PlayerState.ENDED) {
+        // lagi loading: bisuin, jeda begitu mulai muter
+        wantPause = true;
+        syncMute = true; // bisu sementara, bukan karena autoplay diblok
+        player.mute();
+      }
     },
     tebakResume() {
-      if (ready && mode === "tebak") player.playVideo();
+      if (!ready || mode !== "tebak") return;
+      if (wantPause) {
+        wantPause = false;
+        syncMute = false;
+        player.unMute();
+      }
+      player.playVideo();
     },
     tebakSeek(d) {
       if (ready && mode === "tebak") player.seekTo(Math.max(0, player.getCurrentTime() + d), true);
@@ -301,6 +323,7 @@
   // balik ke musik latar All Night (atau diam kalau lagi mode TV / dimatiin)
   const backToMain = () => {
     mode = "main";
+    wantPause = false;
     target = VOL;
     clearInterval(nyLoop);
     clearInterval(fadeT);
@@ -354,6 +377,17 @@
             const cb = jogetCb;
             jogetCb = null;
             cb();
+          }
+          if (mode === "tebak" && wantPause) {
+            if (e.data === YT.PlayerState.PLAYING) {
+              player.pauseVideo(); // yang tadi minta jeda pas loading
+              return;
+            }
+            if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+              wantPause = false;
+              syncMute = false;
+              player.unMute();
+            }
           }
           if (mode === "tebak" && tebakCb) {
             if (e.data === YT.PlayerState.PLAYING) tebakCb("play");

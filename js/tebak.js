@@ -208,6 +208,7 @@
   const countIn = () => {
     stopCd();
     if (pl === "play" || pl === "loading") M()?.tebakPause();
+    else if (!M()?.tebakOn) M()?.duck(0, 400); // musik latar (All Night) dipelanin biar hitung mundurnya kedengeran
     pl = "count";
     cdEnd = performance.now() + CD_MS;
     let last = 0;
@@ -457,7 +458,11 @@
       clearPend();
       return startAns(t.dataset.n);
     } else if (t.id === "tlansx") {
-      return stopAns();
+      // batal (misal kepencet): lagunya lanjut lagi kalau tadi lagi muter
+      const back = ans && ans.resume;
+      stopAns();
+      if (back && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
+      return;
     } else if (t.id === "tlnext") {
       // lagu berikutnya: hitung mundur 3 detik, lalu lagu baru muter
       if (st.cur >= PLAY - 1) return;
@@ -583,9 +588,9 @@
     );
   const clamp = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
   // kapan HP ijo: minimal 1 detik setelah lagu bunyi, + sinyal paling lemot (maks 3 detik)
-  const goMs = () => clamp(lagMax() + 400, 1000, 3000);
+  const goMs = () => clamp(lagMax() + 600, 1000, 3000);
   // nunggu tap lain setelah tap pertama masuk: minimal 0,9 detik, + sinyal paling lemot (maks 3 detik)
-  const winMs = () => clamp(lagMax() + 400, 900, 3000);
+  const winMs = () => clamp(lagMax() + 600, 900, 3000);
   // ping di sini = bolak-balik HP -> server -> monitor -> server -> HP, normalnya ~300-600 ms
   const sig = (ms) => (ms < 800 ? "ok" : ms < 1500 ? "warn" : "bad");
   let mqs = [],
@@ -659,6 +664,7 @@
         done: [...doneNow()],
         ready: ready(),
         go: openAt, // HP baru boleh tap mulai jam ini (jam monitor)
+        boot: TAB, // ganti tiap monitor dibuka ulang -> HP langsung lapor ping (absen)
         solved: solved(),
         song: st.order ? st.cur + 1 : 0,
         total: PLAY,
@@ -679,6 +685,10 @@
   }
   const drawBuzz = () => {
     const box = $("#tlbuzz");
+    if (buzzOn && away) {
+      box.innerHTML = `<span>📱 Buzzer lagi aktif di <b>tab lain</b> (cuma boleh 1 monitor).</span><button type="button" class="btn ghost" id="tlbuzztake">Pakai di tab ini</button>`;
+      return;
+    }
     if (!buzzOn) {
       box.innerHTML = `<button type="button" class="btn ghost" id="tlbuzzon">📱 Pakai buzzer HP</button><small>Tiap orang tap ✋ dari HP sendiri, yang duluan muncul di sini.</small>`;
       return;
@@ -705,7 +715,7 @@
         <b>📱 Scan buat buzzer</b>
         <span>Kode room: <code>${room}</code> · <span class="tl-conn${nOn ? " ok" : ""}">${nOn ? `online · ${nOn}/${mqs.length} server` : "nyambung…"}</span></span>
         <a href="${esc(link())}" target="_blank" rel="noopener">${esc(link())}</a>
-        <span>${own.length ? `HP nyambung (${on.length}/${own.length}) · jeda ijo ${(goMs() / 1000).toFixed(1)} dtk · tap nama buat lepas dari HP-nya:` : "Belum ada HP yang nyambung"}</span>
+        <span>${own.length ? `HP nyambung (${on.length}/${own.length}) · tap nama buat lepas dari HP-nya:` : "Belum ada HP yang nyambung"}</span>
         ${own.some((p) => online(p) && owner[p].rtt >= 1500) ? `<span class="tl-warn">🔴 Sinyal merah: minta pindah ke WiFi / data yang lebih kenceng biar nggak ketinggalan</span>` : ""}
         ${own.length ? `<span class="tl-owns">${own.map((p) => {
               const o = owner[p],
@@ -716,7 +726,42 @@
         <button type="button" class="btn ghost" id="tlbuzzoff">Matikan buzzer</button>
       </div>`;
   };
-  const connect = async () => {
+  // ---------- 1 monitor aja ----------
+  // web kebuka di 2 tab: cuma 1 tab yang jadi wasit buzzer (kalau dua-duanya, keputusannya bisa bentrok)
+  const TAB = Math.random().toString(36).slice(2),
+    HK = "yep-buzz-host";
+  let away = false; // buzzer lagi dipegang tab lain
+  const hostNow = () => {
+    try {
+      return JSON.parse(localStorage.getItem(HK));
+    } catch (e) {
+      return null;
+    }
+  };
+  const otherHost = () => {
+    const h = hostNow();
+    return !!h && h.tab !== TAB && Date.now() - h.t < 6000;
+  };
+  const beat = () => localStorage.setItem(HK, JSON.stringify({ tab: TAB, t: Date.now() }));
+  setInterval(() => {
+    if (!buzzOn) return;
+    if (mqs.length) {
+      if (otherHost()) {
+        // tab lain ngambil alih: tab ini mundur
+        mqs.forEach((c) => c.end(false));
+        mqs = [];
+        clearPend();
+        away = true;
+        drawBuzz();
+      } else beat();
+    } else if (away && !otherHost()) connect(); // tab yang tadi megang udah ditutup: lanjut di sini
+  }, 2000);
+  addEventListener("pagehide", () => {
+    const h = hostNow();
+    if (h && h.tab === TAB) localStorage.removeItem(HK);
+  });
+
+  const connect = async (force) => {
     try {
       if (!window.mqtt || !window.qrcode) await Promise.all(LIBS.map(load));
     } catch (e) {
@@ -724,6 +769,12 @@
       return;
     }
     if (mqs.length) return drawBuzz();
+    if (otherHost() && force !== true) {
+      away = true;
+      return drawBuzz();
+    }
+    away = false;
+    beat();
     const cid = "yephost_" + Math.random().toString(16).slice(2, 10);
     mqs = BROKERS.map((b) => {
       const c = window.mqtt.connect(b.url, {
@@ -835,6 +886,8 @@
       store.set("yep-buzz-on", true);
       drawBuzz();
       connect();
+    } else if (b.id === "tlbuzztake") {
+      connect(true);
     } else if (b.classList.contains("tl-rq")) {
       const r = reqs[+b.dataset.i];
       if (!r) return;

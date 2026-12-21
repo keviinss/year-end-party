@@ -581,7 +581,9 @@
           downAt = 0,
           watchT = 0,
           pokeT = 0;
+        let lastRx = 0; // terakhir kali dapet pesan apa pun dari monitor
         const onMsg = (topic, buf) => {
+          lastRx = Date.now();
           let m;
           try {
             m = JSON.parse(buf.toString());
@@ -589,6 +591,11 @@
             return;
           }
           if (topic === T("pong/" + myId)) return onPong(m);
+          // monitor baru dibuka ulang: langsung absen (kirim nama + ping) & samain jam lagi
+          if (m.boot && state && state.boot && m.boot !== state.boot) {
+            setTimeout(hello, 50);
+            sync();
+          }
           state = m;
           stateAt = Date.now();
           const key = state.lock ? (state.lock.pending ? "?" : state.lock.who + (state.lock.over ? "!" : "")) : "";
@@ -608,6 +615,7 @@
           racers.forEach((c) => c.end(true));
           client = null;
           downAt = 0;
+          lastRx = 0;
           conn("Nyambung…");
           const cid = "yepbz_" + Math.random().toString(16).slice(2, 10);
           racers = BROKERS.map((br) => {
@@ -621,6 +629,7 @@
               }
               if (c !== client) return;
               downAt = 0;
+              lastRx = Date.now();
               conn(ping ? `Online · ${ping.rtt} ms` : "Online", ping ? lvl(ping.rtt) : "ok");
               c.subscribe([T("state"), T("pong/" + myId)], { qos: 1 });
               hello();
@@ -638,6 +647,12 @@
           clearInterval(watchT);
           // server yang dipakai putus lebih dari 10 detik -> balapan lagi ke semua server
           watchT = setInterval(() => {
+            // koneksi keliatan nyambung tapi udah 25 detik nggak ada pesan sama sekali
+            // (monitor ngirim tiap 10 detik): sinyal mati diem-diem -> sambung ulang
+            if (client && client.connected && state && state.live && lastRx && Date.now() - lastRx > 25000) {
+              conn("Sinyal putus, nyambung ulang…", "bad");
+              return start();
+            }
             if (!client || client.connected) return (downAt = 0);
             downAt = downAt || Date.now();
             if (Date.now() - downAt > 10000) start();
