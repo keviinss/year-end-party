@@ -8468,3 +8468,43 @@ dialog.tl-pw {
   padding: 24px 0 8px;
   text-shadow: 0 6px 30px color-mix(in srgb, var(--gold) 35%, transparent);
 }
+/* streak 5x bener beruntun: baris nyala merah + api */
+.kz-rank li.streak {
+  background: linear-gradient(90deg, rgba(255, 70, 40, 0.38), rgba(255, 140, 40, 0.18));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 110, 70, 0.75),
+    0 0 18px rgba(255, 70, 40, 0.45);
+  animation: kz-glow 1.4s ease-in-out infinite;
+}
+.kz-rank li.streak .est-nm {
+  color: #ffd2c2;
+  text-shadow: 0 0 10px rgba(255, 80, 40, 0.9);
+}
+.kz-fire {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffb08a;
+  animation: est-fire 0.9s ease-in-out infinite;
+}
+.kz-onfire {
+  margin: 4px 0 0;
+  font-weight: 800;
+  color: #ffb59e;
+  text-shadow: 0 0 12px rgba(255, 80, 40, 0.6);
+  animation: kz-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes kz-glow {
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 150, 90, 0.95),
+      0 0 26px rgba(255, 90, 40, 0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kz-rank li.streak,
+  .kz-fire {
+    animation: none;
+  }
+}

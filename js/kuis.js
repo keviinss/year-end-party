@@ -17,6 +17,7 @@
     MIX = { 1: 17, 2: 17, 3: 16 }, // jumlah soal per level tiap game
     LV = { 1: { n: "Gampang", p: 1, c: "e" }, 2: { n: "Sedang", p: 2, c: "m" }, 3: { n: "Susah", p: 4, c: "h" } },
     WRONG = -1,
+    STREAK = 5, // bener beruntun segini -> nama nyala merah + api di klasemen
     REVEAL_MS = 5000, // lama jawaban + poin ditampilin sebelum soal berikutnya jalan sendiri
     SECS = 10; // waktu jawab tiap soal (detik), sama buat semua
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -99,6 +100,14 @@
     for (let i = 0; i < revealed(); i++) st.players.forEach((p) => (pt[p] += delta(i, p)));
     return pt;
   };
+  // streak: berapa soal terakhir dijawab bener beruntun (salah / nggak jawab / hangus = putus)
+  const streakAt = (n, p) => {
+    let k = 0;
+    for (let i = n - 1; i >= 0 && delta(i, p) > 0; i--) k++;
+    return k;
+  };
+  const streaks = () => (BANK ? Object.fromEntries(st.players.map((p) => [p, streakAt(revealed(), p)])) : {});
+  const fire = (k) => (k >= STREAK ? `<span class="kz-fire" title="${k}x bener beruntun">🔥${k}</span>` : "");
   // paling bawah (buat layar joget, format sama kayak estafet)
   const bottom = () => {
     const pt = points(),
@@ -275,13 +284,14 @@
     // FLIP: posisi lama dicatat, habis digambar ulang meluncur ke posisi baru (kejar-kejaran naik turun)
     ul.querySelectorAll("li[data-n]").forEach((li) => (before[li.dataset.n] = li.getBoundingClientRect().top));
     const got = new Set(st.ph === "go" || st.ph === "wait" ? answered() : []),
-      gone = new Set(awayNow());
+      gone = new Set(awayNow()),
+      sk = streaks();
     ul.innerHTML = desc
       .map((p) => {
         const d = st.ph === "reveal" && lastMove ? lastMove[p] : null,
           champ = st.champ === p,
           fin = st.final && st.final.includes(p);
-        return `<li data-n="${esc(p)}" class="${any && pt[p] === top ? "top" : ""}${any && desc.length > 1 && pt[p] === low ? " hot" : ""}${champ ? " champ" : ""}${fin ? " out" : ""}">${av(p)}<span class="est-nm">${esc(p)}${gone.has(p) ? " 🚪" : got.has(p) ? " ✓" : !online(p) && owner[p] ? " 📵" : ""}</span>${d != null && d !== 0 ? `<span class="kz-d ${d > 0 ? "up" : "down"}">${sgn(d)}</span>` : "<span></span>"}<b class="est-pt">${pt[p] || 0}</b><span>${champ ? "🏆" : fin ? "🕺" : ""}</span></li>`;
+        return `<li data-n="${esc(p)}" class="${any && pt[p] === top ? "top" : ""}${any && desc.length > 1 && pt[p] === low ? " hot" : ""}${champ ? " champ" : ""}${fin ? " out" : ""}${sk[p] >= STREAK ? " streak" : ""}">${av(p)}<span class="est-nm">${esc(p)}${fire(sk[p])}${gone.has(p) ? " 🚪" : got.has(p) ? " ✓" : !online(p) && owner[p] ? " 📵" : ""}</span>${d != null && d !== 0 ? `<span class="kz-d ${d > 0 ? "up" : "down"}">${sgn(d)}</span>` : "<span></span>"}<b class="est-pt">${pt[p] || 0}</b><span>${champ ? "🏆" : fin ? "🕺" : ""}</span></li>`;
       })
       .join("");
     if (anim && !RM)
@@ -337,11 +347,15 @@
       s.innerHTML = `${head(i)}<div class="kz-go"><div class="kz-pre" id="kzpre"></div><div class="kz-body" id="kzbody" hidden>${qBody(i, false)}</div>
         <div class="kz-timer"><i id="kzbar"></i></div><div class="kz-sec-left" id="kzleft"></div></div>`;
     } else if (st.ph === "reveal") {
-      const res = st.players.map((p) => [p, (st.ans[i] || {})[p], delta(i, p)]);
+      const res = st.players.map((p) => [p, (st.ans[i] || {})[p], delta(i, p)]),
+        sNow = (p) => streakAt(i + 1, p),
+        hot = st.players.filter((p) => sNow(p) >= STREAK).sort((a, b) => sNow(b) - sNow(a)),
+        broke = st.players.filter((p) => sNow(p) === 0 && streakAt(i, p) >= STREAK);
       s.innerHTML = `${head(i)}<div class="kz-body">${qBody(i, true)}</div>
         <div class="kz-res">${res
-          .map(([p, a, d]) => `<span class="kz-r ${a === "v" ? "v" : a == null ? "n" : d > 0 ? "y" : "x"}">${av(p)}${esc(p)} <b>${a === "v" ? "🚪 0" : a == null ? "0" : sgn(d)}</b></span>`)
+          .map(([p, a, d]) => `<span class="kz-r ${a === "v" ? "v" : a == null ? "n" : d > 0 ? "y" : "x"}">${av(p)}${esc(p)}${fire(sNow(p))} <b>${a === "v" ? "🚪 0" : a == null ? "0" : sgn(d)}</b></span>`)
           .join("")}</div>
+        ${hot.length || broke.length ? `<p class="kz-onfire">${hot.map((p) => `🔥 <b>${esc(p)}</b> ${sNow(p) === STREAK ? "ON FIRE!" : "masih nyala!"} ${sNow(p)}x bener beruntun`).concat(broke.map((p) => `💔 Streak <b>${esc(p)}</b> putus di ${streakAt(i, p)}`)).join(" · ")}</p>` : ""}
         <p class="kz-nx" id="kznx"></p>`;
     }
     if (frozen()) {
@@ -575,6 +589,7 @@
         // kunci jawaban & poin soal ini baru dikirim setelah waktu habis
         rev: st.ph === "reveal" ? { c: correct(i), d: Object.fromEntries(st.players.map((p) => [p, delta(i, p)])) } : null,
         pts: points(),
+        streak: streaks(),
         champ: st.champ,
         boot: TAB,
         taken: Object.fromEntries(Object.entries(owner).map(([p, o]) => [p, fp(o.id)])),

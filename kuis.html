@@ -349,6 +349,16 @@
         border-color: var(--red);
         background: rgba(255, 111, 111, 0.2);
       }
+      .res small {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .onfire .top {
+        color: #ffb59e;
+        text-shadow: 0 0 12px rgba(255, 90, 50, 0.7);
+      }
       .res {
         font: 400 clamp(30px, 10vw, 44px) / 1.1 "Dela Gothic One", sans-serif;
       }
@@ -630,7 +640,9 @@
             ranked = Object.keys(pts).sort((a, b) => pts[b] - pts[a]),
             rank = ranked.length ? 1 + ranked.filter((p) => pts[p] > mine).length : 0;
           $("#mepts").textContent = mine;
-          $("#merank").textContent = rank && state.ph !== "lobby" ? `· #${rank} dari ${ranked.length}` : "";
+          const sk = (state && state.streak && state.streak[me]) || 0;
+          $("#merank").textContent = (rank && state.ph !== "lobby" ? `· #${rank} dari ${ranked.length}` : "") + (sk >= 5 ? ` · 🔥${sk}` : "");
+          $("#vgame").classList.toggle("onfire", sk >= 5);
           const fr = $("#freeze"),
             stage = $("#stage"),
             q = state && state.q;
@@ -707,7 +719,7 @@
               }
             } else if (state.ph === "reveal" && state.rev) {
               const d = state.rev.d[me] ?? 0;
-              html = `${q.img ? `<div class="qimg">${esc(q.img)}</div>` : ""}<h2 class="q">${esc(q.t)}</h2><div class="res ${d > 0 ? "y" : d < 0 ? "x" : "n"}">${voided ? "🚪 Hangus · 0" : d > 0 ? `Bener! +${d} 🎉` : d < 0 ? "Salah · −1 😅" : a == null ? "Nggak jawab · 0" : "📶 Jawaban telat nyampe monitor · 0"}</div>`;
+              html = `${q.img ? `<div class="qimg">${esc(q.img)}</div>` : ""}<h2 class="q">${esc(q.t)}</h2><div class="res ${d > 0 ? "y" : d < 0 ? "x" : "n"}">${voided ? "🚪 Hangus · 0" : d > 0 ? `Bener! +${d} 🎉${sk >= 5 ? `<small>🔥 ${sk}x bener beruntun! Nama kamu nyala di monitor</small>` : sk >= 3 ? `<small>${sk}x bener beruntun, ${5 - sk} lagi nyala 🔥</small>` : ""}` : d < 0 ? "Salah · −1 😅" : a == null ? "Nggak jawab · 0" : "📶 Jawaban telat nyampe monitor · 0"}</div>`;
               drawOpts(perm, "rev");
               msg = "Soal berikutnya bentar lagi…";
               if (lastPh !== "reveal" + qkey()) navigator.vibrate?.(d > 0 ? [60, 40, 60] : 120);
