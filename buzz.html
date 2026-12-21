@@ -269,6 +269,33 @@
           0 24px 50px rgba(0, 0, 0, 0.5);
         animation: none;
       }
+      /* ada yang keluar dari game: semua HP dibekukan */
+      .freeze {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: grid;
+        place-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        background: rgba(40, 6, 10, 0.93);
+        backdrop-filter: blur(4px);
+      }
+      .freeze[hidden] {
+        display: none;
+      }
+      .freeze b {
+        font: 400 26px/1.2 "Dela Gothic One", sans-serif;
+        color: #ffb0b0;
+      }
+      .freeze .ic {
+        font-size: 70px;
+      }
+      .freeze p {
+        margin: 0;
+        font-weight: 700;
+      }
       .msg {
         margin: 0;
         min-height: 1.4em;
@@ -322,6 +349,7 @@
         <p class="msg" id="msg" aria-live="assertive"></p>
       </section>
     </main>
+    <div class="freeze" id="freeze" role="alert" hidden></div>
 
     <script src="https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js"></script>
     <script>
@@ -509,6 +537,10 @@
             big = d < 0 ? "❌" : d === 0 ? "🎤" : "✓";
             txt = d < 0 ? "SALAH −1" : d === 0 ? "0 POIN" : "UDAH JAWAB";
             msg = (d < 0 ? "Yah, salah 😅 Poin kamu −1.<br>" : d === 0 ? "Cuma penyanyinya yang bener, 0 poin.<br>" : "Kamu udah jawab lagu ini.<br>") + "Tunggu lagu berikutnya ya 🎵";
+          } else if (!lock && (state.left || []).includes(me)) {
+            big = "🚪";
+            txt = "KELUAR";
+            msg = "Kamu tadi keluar pas lagunya jalan, jadi <b>nggak bisa rebutan di lagu ini</b>. Tunggu lagu berikutnya ya 🎵";
           } else if (lock && lock.pending) {
             b.classList.add("other");
             big = "⏳";
@@ -547,6 +579,28 @@
             dis = false;
             b.classList.add("ready");
             msg = (note() ? note() + "Rebutan lagi! " : "") + "Tau lagunya? Tap secepetnya!";
+          }
+          // ada yang keluar dari game (pindah tab / aplikasi): semua HP dibekukan
+          const fr = $("#freeze"),
+            wasFr = !fr.hidden,
+            gone = (state && state.live && (state.players || []).includes(me) && state.away) || [];
+          fr.hidden = !gone.length;
+          if (gone.length) {
+            dis = true;
+            const meGone = gone.includes(me);
+            // monitor masih ngira HP ini keluar (pesan "balik" ketelen sinyal): lapor lagi
+            if (meGone && !document.hidden && Date.now() - backAt > 2000) {
+              backAt = Date.now();
+              tell("back", { ms: 0, during: false });
+            }
+            const fh = meGone
+              ? `<div class="ic">🚪</div><b>Kamu tadi keluar dari game!</b><p>Kamu nggak bisa rebutan di lagu ini.<br>Tunggu bentar, game lanjut…</p>`
+              : `<div class="ic">🚨</div><b>${gone.map(esc).join(" & ")} keluar dari game!</b><p>Lagi buka tab / aplikasi lain… nyari jawaban ya? 👀<br>Lagu dijeda & semua HP dibekukan sampai ${gone.length > 1 ? "mereka" : esc(gone[0])} balik.</p>`;
+            if (fr.dataset.h !== fh) {
+              fr.innerHTML = fh;
+              fr.dataset.h = fh;
+            }
+            if (!wasFr) navigator.vibrate?.(150);
           }
           $("#buzzt").textContent = txt;
           $("#buzz em").textContent = big;
@@ -738,8 +792,26 @@
           draw();
         };
         $("#rejoin").addEventListener("click", () => location.reload());
+        // ---------- pindah tab / aplikasi = keluar dari game ----------
+        let hidAt = 0,
+          hidDuring = false,
+          backAt = 0;
+        const inGame = () => !!(client && state && state.live && me && (state.players || []).includes(me) && state.song);
+        const tell = (k, extra) => client && client.publish(T(k), JSON.stringify({ who: me, id: myId, song: state.song, ...extra }), { qos: 1 });
         document.addEventListener("visibilitychange", () => {
-          if (document.hidden || out) return;
+          if (out) return;
+          if (document.hidden) {
+            if (inGame()) {
+              hidAt = Date.now();
+              hidDuring = state.ready !== false && !state.solved; // lagunya lagi kedengeran
+              tell("away");
+            }
+            return;
+          }
+          if (hidAt) {
+            if (inGame()) tell("back", { ms: Date.now() - hidAt, during: hidDuring });
+            hidAt = 0;
+          }
           awake();
           hello();
           sync();

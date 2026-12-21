@@ -7405,6 +7405,7 @@ h2.ttl {
   min-width: 0;
 }
 .tl-song {
+  position: relative; /* buat layar beku (.kz-freeze) */
   display: grid;
   justify-items: center;
   gap: 10px;

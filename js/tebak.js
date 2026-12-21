@@ -119,7 +119,7 @@
 
   // st.order: urutan lagu (acak), st.hist: [nama, +1/-1, no lagu], st.final: yang kena joget
   const VER = 3; // naikin kalau daftar lagu diganti, biar urutan lama nggak nyasar
-  const blank = () => ({ v: VER, order: null, cur: 0, open: false, hist: [], final: null });
+  const blank = () => ({ v: VER, order: null, cur: 0, open: false, hist: [], final: null, left: [] });
   let st = store.get(KEY, null);
   if (
     !st ||
@@ -202,6 +202,7 @@
   };
   const stopPlayer = () => {
     clearTimeout(retryT);
+    retryT = 0;
     stopCd();
     if (pl === "play" || pl === "loading") M()?.tebakPause();
     pl = "idle";
@@ -300,13 +301,15 @@
   const drawAns = () => {
     const box = $("#tlans"),
       done = doneNow(),
-      sv = solved();
+      sv = solved(),
+      out = leftNow();
     document.querySelectorAll("#tlplayers .tl-pl").forEach((el) => {
       el.classList.toggle("answering", !!ans && el.dataset.n === ans.who);
       el.classList.toggle("timeout", !!ans && ans.over && el.dataset.n === ans.who);
       // lagi ada yang angkat tangan: tombol orang lain dikunci dulu sampai dia dinilai / dibatalin
       const off = done.has(el.dataset.n) || !!sv || (!!ans && el.dataset.n !== ans.who);
-      el.querySelectorAll("button").forEach((b) => (b.disabled = off));
+      // yang tadi keluar pas lagu jalan nggak boleh angkat tangan di lagu ini (nilai tetep bisa, kalau dia lagi jawab)
+      el.querySelectorAll("button").forEach((b) => (b.disabled = off || (b.classList.contains("tl-go") && out.has(el.dataset.n))));
     });
     if (!box) return;
     box.hidden = !ans;
@@ -354,6 +357,7 @@
   const startAns = (p, order) => {
     clearInterval(ansT);
     clearTimeout(retryT);
+    retryT = 0;
     const wasOn = pl === "play" || pl === "loading";
     if (wasOn) M()?.tebakPause(); // lagunya dijeda biar jawabannya kedengeran
     ans = { who: p, end: performance.now() + ANS_MS, over: false, order: order || null, resume: wasOn || !!ans?.resume };
@@ -408,17 +412,25 @@
         </div>`;
     }
 
+    if (frozen()) {
+      const who = awayNow();
+      $("#tlsong").insertAdjacentHTML(
+        "beforeend",
+        `<div class="kz-freeze"><b>🚨 ${who.map(esc).join(" & ")} keluar dari game!</b><span>Lagi buka tab / aplikasi lain… nyari jawaban ya? 👀<br>Lagu dijeda & semua HP dibekukan sampai ${who.length > 1 ? "mereka" : esc(who[0])} balik.<br>${who.map(esc).join(" & ")} nggak bisa rebutan di lagu ini.</span><button type="button" class="btn ghost" id="tlunfreeze">Lanjut aja tanpa nunggu</button></div>`,
+      );
+    }
     drawPlayer();
     drawCd();
 
     // tombol poin tiap pemain
     const done = doneNow(),
-      sv = solved();
+      sv = solved(),
+      out = leftNow();
     $("#tlplayers").innerHTML = ppl
       .map(
         (p) => `<div class="tl-pl${done.has(p) ? " done" : ""}" data-n="${esc(p)}">
-          ${av(p)}<span class="tl-nm">${esc(p)}${done.has(p) ? '<small class="tl-done">udah jawab</small>' : ""}</span><b class="tl-pt${pt[p] < 0 ? " neg" : ""}">${pt[p]}</b>
-          <span class="tl-btns"><button type="button" class="tl-go" data-n="${esc(p)}"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} mau jawab, mulai 10 detik">✋</button><button type="button" class="tl-b minus" data-n="${esc(p)}" data-d="-1"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} salah, kurangi 1">−1</button><button type="button" class="tl-b plus" data-n="${esc(p)}" data-d="1"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} bener judul aja, tambah 1">+1</button><button type="button" class="tl-b plus2" data-n="${esc(p)}" data-d="2"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} bener judul dan penyanyi, tambah 2">+2</button></span>
+          ${av(p)}<span class="tl-nm">${esc(p)}${done.has(p) ? '<small class="tl-done">udah jawab</small>' : out.has(p) ? '<small class="tl-done">🚪 tadi keluar</small>' : ""}</span><b class="tl-pt${pt[p] < 0 ? " neg" : ""}">${pt[p]}</b>
+          <span class="tl-btns"><button type="button" class="tl-go" data-n="${esc(p)}"${done.has(p) || sv || out.has(p) ? " disabled" : ""} aria-label="${esc(p)} mau jawab, mulai 10 detik">✋</button><button type="button" class="tl-b minus" data-n="${esc(p)}" data-d="-1"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} salah, kurangi 1">−1</button><button type="button" class="tl-b plus" data-n="${esc(p)}" data-d="1"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} bener judul aja, tambah 1">+1</button><button type="button" class="tl-b plus2" data-n="${esc(p)}" data-d="2"${done.has(p) || sv ? " disabled" : ""} aria-label="${esc(p)} bener judul dan penyanyi, tambah 2">+2</button></span>
         </div>`,
       )
       .join("");
@@ -468,9 +480,13 @@
     } else if (t.id === "tlfwd") {
       return M()?.tebakSeek(10);
     } else if (t.classList.contains("tl-go")) {
-      if (doneNow().has(t.dataset.n) || solved() || (ans && ans.who !== t.dataset.n)) return;
+      if (doneNow().has(t.dataset.n) || leftNow().has(t.dataset.n) || solved() || (ans && ans.who !== t.dataset.n)) return;
       clearPend();
       return startAns(t.dataset.n);
+    } else if (t.id === "tlunfreeze") {
+      awayNow().forEach((p) => forgiven.add(p));
+      awayM.clear();
+      return pub();
     } else if (t.id === "tlansx") {
       // batal (misal kepencet): lagunya lanjut lagi kalau tadi lagi muter
       const back = ans && ans.resume;
@@ -511,10 +527,13 @@
         openAt = Math.max(openAt, Date.now() + RETRY_MS);
         pub();
         clearTimeout(retryT);
+        retryT = 0;
         const song = st.cur;
-        if (back)
+        if (back && frozen()) frozeResume = true; // lagi beku: lanjutnya nanti pas semua udah balik
+        else if (back)
           retryT = setTimeout(() => {
-            if (!ans && st.cur === song && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
+            retryT = 0;
+            if (!ans && !frozen() && st.cur === song && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
           }, openAt - Date.now());
       }
       const el = $(`#tlplayers .tl-pl[data-n="${CSS.escape(t.dataset.n)}"]`);
@@ -640,6 +659,65 @@
     return h.toString(36);
   };
   const online = (p) => owner[p] && Date.now() - owner[p].t < 40000;
+
+  // ---------- HP keluar (pindah tab / aplikasi, misal buka Shazam) pas lagu lagi jalan ----------
+  // semua HP dibekukan & lagu dijeda sampai dia balik. Yang keluar nggak boleh rebutan di lagu itu.
+  const awayM = new Map(); // nama -> sejak kapan keluar
+  let forgiven = new Set(), // yang dimaafin host ("lanjut aja tanpa nunggu") buat lagu ini
+    forSong = -1,
+    wasFrozen = false,
+    frozeResume = false; // lagunya tadi lagi muter pas dibekukan -> nanti lanjut lagi
+  const live = () => !!st.order && heardCur === st.cur && !solved() && !cdEnd; // lagu udah kedengeran & belum ketebak
+  const awayNow = () => {
+    if (forSong !== st.cur) {
+      forgiven = new Set();
+      forSong = st.cur;
+    }
+    return [...awayM.keys()].filter((p) => players().includes(p) && online(p) && !forgiven.has(p));
+  };
+  const frozen = () => buzzOn && live() && awayNow().length > 0;
+  const leftNow = () => new Set(st.order ? (st.left || []).filter((x) => x[1] === st.cur).map((x) => x[0]) : []);
+  const markLeft = (p) => {
+    if (!live() || leftNow().has(p)) return;
+    st.left = [...(st.left || []), [p, st.cur]].slice(-300);
+    save();
+  };
+  // dipanggil tiap status dikirim: mulai / selesai beku
+  const checkFreeze = () => {
+    const f = frozen();
+    if (f) awayNow().forEach(markLeft);
+    if (f === wasFrozen) return false;
+    wasFrozen = f;
+    if (f) {
+      clearPend();
+      frozeResume = !ans && (pl === "play" || pl === "loading" || !!retryT);
+      clearTimeout(retryT);
+      retryT = 0;
+      if (pl === "play" || pl === "loading") M()?.tebakPause();
+      beep(300, 0.3, 0.3);
+    } else {
+      // semua udah balik: jeda 5 detik biar siap, lalu lagu lanjut & semua HP kebuka serentak
+      openAt = Math.max(openAt, Date.now() + RETRY_MS);
+      const song = st.cur;
+      if (frozeResume && live())
+        retryT = setTimeout(() => {
+          retryT = 0;
+          if (!ans && !frozen() && st.cur === song && pl === "pause" && M()?.tebakOn && loaded === st.order[st.cur]) M().tebakResume();
+        }, openAt - Date.now());
+      frozeResume = false;
+    }
+    return true;
+  };
+  const goAway = (p) => {
+    if (awayM.has(p)) return;
+    awayM.set(p, Date.now());
+    if (live() && !forgiven.has(p)) markLeft(p);
+    pub();
+  };
+  const comeBack = (p) => {
+    if (!awayM.delete(p)) return;
+    pub();
+  };
   function clearPend() {
     clearTimeout(pendT);
     pendT = 0;
@@ -650,7 +728,7 @@
     pendT = 0;
     const list = pend;
     pend = [];
-    if (ans || !list.length || !ready() || solved() || cdEnd) return pub();
+    if (ans || !list.length || !ready() || solved() || cdEnd || frozen()) return pub();
     list.sort((a, b) => a.t - b.t || a.arr - b.arr);
     // selisih di bawah TIE ms = seri (jam HP yang udah disamain masih bisa meleset beberapa ms,
     // jangan sampai HP yang sama menang terus cuma gara-gara itu) -> diundi
@@ -679,6 +757,7 @@
     });
   // status dikirim "retained", jadi HP yang baru gabung langsung dapet kondisi terakhir
   function pub() {
+    if (checkFreeze()) return render(); // render() manggil pub() lagi
     if (!mqs.some((c) => c.connected)) return;
     clearTimeout(pubT);
     pubT = setTimeout(() => {
@@ -688,6 +767,8 @@
         players: players(),
         pts: points(),
         done: [...doneNow()],
+        away: frozen() ? awayNow() : [],
+        left: [...leftNow()],
         ready: ready(),
         go: openAt, // HP baru boleh tap mulai jam ini (jam monitor)
         boot: TAB, // ganti tiap monitor dibuka ulang -> HP langsung lapor ping (absen)
@@ -820,7 +901,7 @@
         will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, players: [] }), retain: true, qos: 1 },
       });
       c.on("connect", () => {
-        c.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye"), TP("claim")], { qos: 1 });
+        c.subscribe([TP("buzz"), TP("hello"), TP("ping"), TP("bye"), TP("claim"), TP("away"), TP("back")], { qos: 1 });
         pub();
         drawBuzz();
       });
@@ -896,9 +977,15 @@
         if (isNew) pub();
         return drawBuzz();
       }
+      if (topic === TP("away")) return goAway(m.who);
+      if (topic === TP("back")) {
+        // pesan "keluar"-nya ketelen sinyal, tapi HP-nya lapor tadi keluar > 1 detik pas lagunya jalan
+        if (!awayM.has(m.who) && m.ms > 1000 && m.during && m.song === st.cur + 1 && !forgiven.has(m.who)) markLeft(m.who);
+        return comeBack(m.who);
+      }
       if (topic !== TP("buzz")) return;
       // telat / kekunci / udah jawab / lagi hitung mundur / lagu belum muter / udah ketebak
-      if (!buzzOn || !st.order || ans || cdEnd || !ready() || solved() || !players().includes(m.who) || doneNow().has(m.who)) return pub();
+      if (!buzzOn || !st.order || ans || cdEnd || !ready() || solved() || frozen() || !players().includes(m.who) || doneNow().has(m.who) || leftNow().has(m.who)) return pub();
       // waktu tap versi jam monitor; dibatesin biar nggak bisa "curang" ngirim waktu ngasal
       const t = m.sync && typeof m.t === "number" ? Math.min(arr, Math.max(arr - 3000, m.t)) : arr - 150;
       if (t < openAt - 30) return pub(); // tap-nya sebelum HP dibuka serentak
