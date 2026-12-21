@@ -13,6 +13,7 @@ Website acara Year End Party di villa Rumah Pun Pun, Megamendung, Bogor (31 Des 
 - Tebak lagu: bank 75 lagu (Indonesia + barat), tiap game diacak 50 lagu selang-seling Indo/barat, judul+penyanyi +2 / judul +1 / salah -1, poin paling kecil joget sendirian
 - Buzzer HP (buzz.html): scan QR di monitor, tap ✋ dari HP, yang duluan dapet 10 detik jawab (lewat broker MQTT publik HiveMQ)
 - Estafet sedotan 5 ronde: tim diacak tiap ronde, poin per orang, 4 terbawah kena hukuman joget berpasangan (tim dibagi serata mungkin, undian pakai crypto)
+- Siapa Pintar: kuis 50 soal campur kategori (bank 159 soal terenkripsi, kebuka pakai password host), jawab A/B/C/D dari HP (kuis.html), gampang +1 / sedang +2 / susah +4 / salah -1, pindah tab = semua dibekukan & jawaban hangus
 - Mode TV (tombol 📺 di navbar): jam, acara sekarang & berikutnya, hitung mundur ke 2027, skor — buat Smart TV villa
 - Mode malam tahun baru: 10 detik sebelum 00.00 WIB layar hitung mundur + kembang api muncul otomatis. Tes kapan aja lewat `?ny` di URL atau tombol tes di Mode TV
 - Iuran Rp900rb/orang (10 orang) dicicil 3x (Oktober, November, Desember)

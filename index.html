@@ -270,13 +270,14 @@
       <div class="wrap">
         <h2>Peserta</h2>
         <p class="lead">
-          <span id="pc"></span> orang udah masuk list. Tiap game semua main sendiri-sendiri
-          cari poin, wasit dan dokumentasinya diacak di bawah.
+          <span id="pc"></span> orang udah masuk list. Tebak lagu, Siapa Pintar &amp; werewolf semua
+          ikut main; wasit &amp; dokumentasi estafet giliran per ronde.
         </p>
         <div class="two">
           <div class="pcol">
             <div class="ppl" id="ppl"></div>
-            <div class="panel inset most" id="most">
+          </div>
+          <div class="panel inset most" id="most">
               <h3>Siapa yang paling...?</h3>
               <p class="most-q" id="mq" aria-live="polite"></p>
               <div class="most-spot" id="mspot" aria-live="polite">
@@ -287,22 +288,6 @@
                 <button class="btn" id="mgo">Tunjuk!</button
                 ><button class="btn ghost" id="mnext">Ganti pertanyaan</button>
               </div>
-            </div>
-          </div>
-          <div class="panel inset">
-            <h3>Wasit &amp; dokumentasi</h3>
-            <p class="fmt">FIFA: 1 wasit · 1 dokumentasi · sisanya main</p>
-            <p class="who-lbl">
-              Yang ikut <small>(tap nama buat keluarin)</small>
-            </p>
-            <div class="who" id="who"></div>
-            <div class="acts">
-              <button class="btn" id="shuf">Acak sekarang</button
-              ><button class="btn ghost" id="treset">↺ Reset</button>
-            </div>
-            <p class="note" id="tmsg" aria-live="polite"></p>
-            <div class="teams duty" id="teams" aria-live="polite"></div>
-            <p class="note">🥤 Estafet sedotan: wasit &amp; dokumentasinya giliran per ronde, ada di bagian Games.<br />🎵 Tebak lagu &amp; 🐺 Werewolf: semua ikut main.</p>
           </div>
         </div>
       </div>
@@ -434,6 +419,44 @@
           </div>
           <p class="note" id="tlmsg" aria-live="polite"></p>
         </div>
+        <div class="panel est tl kz" id="kz">
+          <div class="tl-lock" id="kzlock" hidden>
+            <div class="tl-lockc">
+              <span class="tl-lockic" aria-hidden="true">🔒</span>
+              <b>Game lagi dikunci</b>
+              <small>Soalnya rahasia sampai hari H 😉</small>
+              <button type="button" class="btn" id="kzunlock">🔓 Buka game</button>
+            </div>
+          </div>
+          <div class="est-head">
+            <div>
+              <h3>🧠 Siapa Pintar · 50 soal</h3>
+              <p class="note how">
+                Jawab A/B/C/D dari HP, juara 1 dapet hadiah 🏆
+                <button type="button" class="tl-rbtn" id="kzrulesbtn">📜 Aturan main</button>
+              </p>
+            </div>
+            <span class="est-prog" id="kzprog" aria-live="polite"></span>
+          </div>
+          <div class="est-grid kz-grid">
+            <div class="kz-main">
+              <div class="kz-stage" id="kzstage" aria-live="polite"></div>
+              <div class="tl-buzz" id="kzroom"></div>
+            </div>
+            <div class="est-side">
+              <h4>Klasemen live</h4>
+              <ol class="est-rank kz-rank" id="kzrank"></ol>
+              <p class="est-zone">🏆 = paling atas · 🔥 = zona joget · ✓ = udah jawab</p>
+            </div>
+          </div>
+          <div class="acts">
+            <button class="btn" id="kzchamp" disabled>🏆 Umumkan juara</button
+            ><button class="btn" id="kzgo" disabled>🕺 Umumkan yang joget</button
+            ><button class="btn ghost" id="kzhold" disabled>⏸ Tahan di soal ini</button
+            ><button class="btn ghost" id="kzreset">↺ Reset ke awal</button
+            ><button class="btn ghost" id="kzrelock" title="Kunci game lagi">🔒 Kunci</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -462,7 +485,7 @@
             </li>
             <li><span class="bi" aria-hidden="true">🎮</span>
               Fun games<small
-                >Tebak lagu, estafet, werewolf, FIFA. Seru-seruan, tanpa
+                >Tebak lagu, estafet, werewolf, Siapa Pintar. Seru-seruan, tanpa
                 hadiah</small
               >
             </li>
@@ -827,6 +850,31 @@
         </div>
       </form>
     </dialog>
+    <dialog class="tl-rules tl-pw" id="kzpw" aria-labelledby="kzpwt">
+      <form id="kzpwf">
+        <h3 id="kzpwt">🔓 Buka game Siapa Pintar</h3>
+        <p class="tl-pwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
+        <input type="password" id="kzpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
+        <p class="tl-pwerr" id="kzpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
+        <div class="tl-pwacts">
+          <button type="button" class="btn ghost" id="kzpwx">Batal</button
+          ><button type="submit" class="btn">🔓 Buka</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="tl-rules" id="kzrules" aria-labelledby="kzrulest">
+      <h3 id="kzrulest">📜 Aturan main Siapa Pintar</h3>
+      <ol>
+        <li>Semua main <b>sendiri-sendiri</b>. Scan QR di monitor, pilih nama, tunggu semua masuk, baru kuis dimulai. <b>Juara 1 dapet hadiah 🏆</b></li>
+        <li><b>50 soal</b> campur kategori (bendera, matematika, IPA, sejarah, kesehatan, dll), diacak tiap game. Matematikanya bisa dihitung di kepala, nggak perlu kertas.</li>
+        <li>Poin: <b>Gampang +1</b>, <b>Sedang +2</b>, <b>Susah +4</b>. Salah <b>−1</b>, nggak jawab <b>0</b>. Jawaban nggak bisa diganti.</li>
+        <li>Soal kebuka <b>barengan</b> di semua HP setelah semua HP siap. Waktunya cuma beberapa detik, habis itu soal lanjut sendiri.</li>
+        <li>Urutan A/B/C/D <b>beda di tiap HP</b>, jadi nggak bisa nyontek huruf temen 😉</li>
+        <li><b>Jangan pindah tab / aplikasi!</b> Kalau keluar, semua HP dibekukan, monitor kasih tau siapa yang keluar, dan jawaban dia di soal itu <b>hangus</b>.</li>
+        <li>Poin paling kecil di akhir kuis <b>joget sendirian 🕺</b>. Kalau seri (juara / joget), diundi 🎲.</li>
+      </ol>
+      <button class="btn" id="kzrulesx" type="button">Siap, paham! 👍</button>
+    </dialog>
     <dialog class="tl-rules" id="estrules" aria-labelledby="estrulest">
       <h3 id="estrulest">📜 Aturan main Estafet sedotan</h3>
       <ol>
@@ -873,5 +921,7 @@
     <script src="js/live.js"></script>
     <script src="js/estafet.js"></script>
     <script src="js/tebak.js"></script>
+    <script src="js/kuis-data.js"></script>
+    <script src="js/kuis.js"></script>
   </body>
 </html>

@@ -8174,3 +8174,306 @@ dialog.tl-pw {
 .est-pick:disabled {
   cursor: not-allowed;
 }
+
+/* ---------- Siapa Pintar (kuis) ---------- */
+.panel.est.kz {
+  --c: #6fd08f;
+  margin-top: 18px;
+}
+.kz-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.kz-stage {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+  min-height: 300px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.kz-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.kz-meta > span {
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+}
+.kz-lv.e {
+  color: #9ad1a8;
+  border-color: rgba(95, 184, 120, 0.5) !important;
+}
+.kz-lv.m {
+  color: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent) !important;
+}
+.kz-lv.h {
+  color: #ff9a9a;
+  border-color: rgba(255, 111, 111, 0.5) !important;
+}
+.kz-big {
+  font: 400 clamp(26px, 3.4vw, 40px) / 1.15 "Dela Gothic One", sans-serif;
+  color: var(--ink);
+}
+.kz-lobby,
+.kz-wait,
+.kz-go,
+.kz-body {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: 100%;
+}
+.kz-lobby p,
+.kz-wait p {
+  margin: 0;
+  color: var(--mute);
+}
+.kz-lobby b {
+  color: var(--ink);
+}
+.kz-secs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.kz-sec {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.kz-sec[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c) 25%, transparent);
+  border-color: var(--c);
+}
+.kz-in {
+  line-height: 2.1;
+}
+.kz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 3px;
+  padding: 2px 10px 2px 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.6;
+  transition:
+    background 0.1s,
+    transform 0.2s;
+}
+.kz-chip .av {
+  width: 24px;
+  height: 24px;
+}
+.kz-chip.hl {
+  background: color-mix(in srgb, var(--gold) 35%, transparent);
+  transform: scale(1.1);
+}
+.kz-pool {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.kz-pre {
+  font: 400 clamp(80px, 12vw, 150px) / 1 "Dela Gothic One", sans-serif;
+  color: var(--gold);
+}
+.kz-img {
+  font-size: clamp(70px, 9vw, 120px);
+  line-height: 1;
+}
+.kz-q {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(22px, 2.6vw, 32px);
+  line-height: 1.25;
+}
+.kz-opts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+}
+.kz-opts li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  font-weight: 700;
+  transition:
+    opacity 0.4s,
+    background 0.4s;
+}
+.kz-opts li.ok {
+  background: color-mix(in srgb, #5fb878 35%, transparent);
+  border-color: #5fb878;
+  color: #fff;
+}
+.kz-opts li.no {
+  opacity: 0.4;
+}
+.kz-timer {
+  width: 100%;
+  max-width: 640px;
+  height: 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.kz-timer i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5fb878, var(--gold));
+}
+.kz-timer i.low {
+  background: #ff6f6f;
+}
+.kz-sec-left,
+.kz-nx {
+  margin: 0;
+  font-weight: 700;
+  color: var(--mute);
+}
+.kz-res {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.kz-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+}
+.kz-r .av {
+  width: 22px;
+  height: 22px;
+}
+.kz-r.y {
+  background: color-mix(in srgb, #5fb878 30%, transparent);
+}
+.kz-r.x {
+  background: color-mix(in srgb, #ff6f6f 25%, transparent);
+}
+.kz-r.v {
+  background: color-mix(in srgb, var(--ember) 25%, transparent);
+}
+.kz-freeze {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(50, 8, 12, 0.92);
+  backdrop-filter: blur(3px);
+  animation: kz-flash 1s ease-in-out infinite alternate;
+}
+.kz-freeze b {
+  font: 400 clamp(22px, 2.8vw, 34px) / 1.2 "Dela Gothic One", sans-serif;
+  color: #ffb0b0;
+}
+.kz-freeze span {
+  color: var(--ink);
+  font-weight: 600;
+}
+@keyframes kz-flash {
+  to {
+    background: rgba(90, 12, 18, 0.94);
+  }
+}
+.kz-champ {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 18px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 28%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  animation: jg-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.kz-champ .av {
+  width: 84px;
+  height: 84px;
+}
+.kz-champ b {
+  font: 400 34px "Dela Gothic One", sans-serif;
+  color: var(--gold);
+}
+.kz-champ small {
+  color: var(--ink);
+  font-weight: 700;
+}
+.kz-rank li {
+  grid-template-columns: 18px 22px minmax(0, 1fr) auto 30px 18px;
+}
+.kz-d {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  animation: kz-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.kz-d.up {
+  color: #0d2416;
+  background: #8fe0a5;
+}
+.kz-d.down {
+  color: #fff;
+  background: #d94a4a;
+}
+@keyframes kz-pop {
+  from {
+    transform: scale(0);
+  }
+}
+.kz-rank li.champ {
+  background: color-mix(in srgb, var(--gold) 26%, transparent);
+}
+@media (max-width: 860px) {
+  .kz-opts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kz-freeze {
+    animation: none;
+  }
+}

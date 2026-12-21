@@ -2,3 +2,6 @@
 *.log
 .vscode/
 .idea/
+
+# bank soal kuis (rahasia, yang di-publish cuma versi terenkripsi js/kuis-data.js)
+private/

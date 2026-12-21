@@ -640,137 +640,6 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     }
     return a;
   };
-  // wasit & dokumentasi per game (estafet punya jadwal sendiri per ronde, werewolf & tebak lagu semua main)
-  const DUTY = [["FIFA", 2]];
-  let groups = null,
-    timer = null;
-  const OUT = new Set(
-    store.get("yep-out", []).filter((p) => PEOPLE.includes(p)),
-  );
-  const active = () => PEOPLE.filter((p) => !OUT.has(p));
-  const drawWho = () => {
-    $("#who").innerHTML = PEOPLE.map(
-      (p) =>
-        `<button class="chip" data-p="${esc(p)}" aria-pressed="${!OUT.has(p)}">${esc(p)}</button>`,
-    ).join("");
-  };
-  // urutan acak, tiap game ambil 2 orang berikutnya
-  const plan = (ppl) => {
-    if (ppl.length < 2) return null;
-    const sh = shuffle(ppl);
-    return DUTY.map(([n, c], i) => ({
-      n,
-      c,
-      list: [sh[(2 * i) % sh.length], sh[(2 * i + 1) % sh.length]],
-    }));
-  };
-  const busy = (on) => {
-    $("#shuf").disabled = on;
-    $("#treset").disabled = on;
-    $("#shuf").textContent = on ? "Mengacak..." : "Acak lagi";
-  };
-  // kondisi default: belum diacak, semua nama masih ???
-  const empty = () => {
-    clearInterval(timer);
-    groups = null;
-    const box = $("#teams");
-    box.classList.remove("rolling", "done");
-    box.innerHTML = DUTY.map(
-      ([n, c], gi) =>
-        `<div class="team col-${c}" style="--i:${gi}"><h4>${esc(n)}</h4><ol><li><small>🧑‍⚖️ Wasit</small><span class="slot">???</span></li><li><small>📸 Dok</small><span class="slot">???</span></li></ol></div>`,
-    ).join("");
-    $("#tmsg").textContent = "";
-    $("#shuf").disabled = false;
-    $("#shuf").textContent = "Acak sekarang";
-    $("#treset").disabled = true;
-  };
-  const deal = (anim, keep) => {
-    clearInterval(timer);
-    const ppl = active();
-    // pas buka halaman: pakai hasil acakan terakhir kalau orangnya masih sama
-    const old = keep && store.get("yep-duty", null);
-    const same =
-      old &&
-      old.length === DUTY.length &&
-      old.every((g) => g.list.every((p) => ppl.includes(p)));
-    if (keep && !same) return empty();
-    groups = same ? old : plan(ppl);
-    store.set("yep-duty", groups);
-    window.dispatchEvent(new Event("yep-duty"));
-    const box = $("#teams");
-    $("#tmsg").textContent = !groups
-      ? `Minimal 2 orang, sekarang baru ${ppl.length}.`
-      : "";
-    if (!groups) {
-      box.innerHTML = "";
-      busy(false);
-      $("#treset").disabled = true;
-      return;
-    }
-    box.innerHTML = groups
-      .map(
-        (g, gi) =>
-          `<div class="team col-${g.c}${anim ? " enter" : ""}" style="--i:${gi}"><h4>${esc(g.n)}</h4><ol><li><small>🧑‍⚖️ Wasit</small><span class="slot"></span></li><li><small>📸 Dok</small><span class="slot"></span></li></ol></div>`,
-      )
-      .join("");
-    const slots = [...box.querySelectorAll(".slot")],
-      finals = groups.flatMap((g) => g.list);
-    if (!anim || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      slots.forEach((s, i) => {
-        s.textContent = finals[i];
-        s.classList.add("set");
-      });
-      busy(false);
-      return;
-    }
-    // nama berputar acak, lalu berhenti satu per satu
-    busy(true);
-    box.classList.remove("done");
-    box.classList.add("rolling");
-    const t0 = performance.now();
-    timer = setInterval(() => {
-      const t = performance.now() - t0;
-      let left = 0;
-      slots.forEach((s, i) => {
-        if (s.classList.contains("land")) return;
-        if (t >= 700 + i * 160) {
-          s.textContent = finals[i];
-          s.classList.add("land", "set");
-        } else {
-          s.textContent = ppl[(Math.random() * ppl.length) | 0];
-          left++;
-        }
-      });
-      if (!left) {
-        clearInterval(timer);
-        busy(false);
-        box.classList.remove("rolling");
-        box.classList.add("done");
-        const r = box.getBoundingClientRect();
-        burst(r.left + r.width / 2, r.top + r.height / 2, 22, 90);
-      }
-    }, 70);
-  };
-  $("#who").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    const p = b.dataset.p;
-    OUT.has(p) ? OUT.delete(p) : OUT.add(p);
-    store.set("yep-out", [...OUT]);
-    drawWho();
-    if (groups) deal(false);
-    const nb = $(`#who [data-p="${CSS.escape(p)}"]`);
-    if (nb) nb.classList.add(OUT.has(p) ? "kick" : "pop");
-  });
-  $("#shuf").addEventListener("click", () => deal(true));
-  $("#treset").addEventListener("click", () => {
-    store.set("yep-duty", null);
-    empty();
-    window.dispatchEvent(new Event("yep-duty"));
-  });
-  drawWho();
-  deal(false, true);
-  if (groups) $("#shuf").textContent = "Acak lagi";
   // games
   const ICON = {
     music:
@@ -778,7 +647,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     straw:
       '<rect x="10" y="20" width="36" height="8" rx="4" transform="rotate(-25 28 24)" fill="#ff7a45"/><rect x="14" y="34" width="36" height="8" rx="4" transform="rotate(-25 32 38)" fill="#7fe3e0"/><circle cx="46" cy="14" r="5" fill="#f3f1e8"/>',
     wolf: '<circle cx="28" cy="28" r="22" fill="#c6a5ff"/><path d="M14 24l6-14 6 10h4l6-10 6 14-14 18z" fill="#10231c"/>',
-    ball: '<rect x="6" y="14" width="44" height="28" rx="14" fill="#5fb878"/><circle cx="18" cy="28" r="5" fill="#10231c"/><circle cx="38" cy="24" r="3" fill="#10231c"/><circle cx="38" cy="32" r="3" fill="#10231c"/>',
+    quiz: '<circle cx="28" cy="25" r="19" fill="#5fb878"/><path d="M21 20a7 7 0 1 1 10 6c-2 1-3 2-3 5" stroke="#10231c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="38" r="3.2" fill="#10231c"/><rect x="21" y="45" width="14" height="6" rx="3" fill="#ffd166"/>',
   };
   const GAMES = [
     [
@@ -803,11 +672,11 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       "Werewolf vs warga. Cocok buat malam sebelum renungan.",
     ],
     [
-      "FIFA",
-      "Stick, laptop",
-      "ball",
+      "Siapa Pintar",
+      "HP masing-masing, TV villa",
+      "quiz",
       "Indoor",
-      "Turnamen gugur 1 lawan 1 atau 2 lawan 2.",
+      "Kuis 50 soal campur kategori, jawab A/B/C/D dari HP. Poin terbanyak juara.",
     ],
   ];
   $("#glist").innerHTML = GAMES.map(
