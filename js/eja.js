@@ -14,7 +14,7 @@
     PEOPLE = Y.PEOPLE.slice(),
     idx = (n) => PEOPLE.indexOf(n),
     { ROUNDS, TEAM, rnd, shuffle } = F,
-    LOSERS = 2, // yang kena hukuman cium kening
+    LOSERS = 4, // yang kena hukuman: 4 terbawah, jadi 2 pasangan saling cium kening
     UNDO_MS = 60000, // HP wasit cuma boleh batalin penilaian yang barusan (maks 1 menit)
     PUN_MS = 2600; // lama animasi undian per orang
 
@@ -33,7 +33,8 @@
 
   // st.rounds[r] = { a, b, w, tries: [{ t: 0|1, word, ok: null|true|false, shown, p }] }
   // tries berpasangan (A,B / B,A): 1 pasang = 1 duel. p = huruf yang lagi dieja (buat sorotan di TV)
-  // st.final = hukuman yang udah diundi: { list: [{ who, to, drawn }], at } (disimpen sebelum animasi, nggak bisa diundi ulang)
+  // st.final = hukuman yang udah diundi: { pairs: [[a,b],[c,d]], tie, at, step, rev } (disimpen sebelum animasi, nggak bisa diundi ulang)
+  //   step = pasangan yang lagi maju, rev[i] = jam pasangan i mulai diputer
   const fresh = () => ({ rounds: null, used: [], final: null });
   const valid = (s) =>
     s &&
@@ -41,7 +42,12 @@
     Array.isArray(s.rounds) &&
     F.fairOK(s.rounds) &&
     s.rounds.every((r) => !("win" in r) && Array.isArray(r.tries) && r.tries.every((x) => x && (x.t === 0 || x.t === 1) && typeof x.word === "string")) &&
-    (!s.final || (Array.isArray(s.final.list) && s.final.list.every((x) => PEOPLE.includes(x.who) && PEOPLE.includes(x.to))));
+    (!s.final ||
+      (Array.isArray(s.final.pairs) &&
+        s.final.pairs.length === LOSERS / 2 &&
+        s.final.pairs.flat().every((p) => PEOPLE.includes(p)) &&
+        Array.isArray(s.final.rev) &&
+        Number.isInteger(s.final.step)));
   const loadSt = () => {
     const s = store.get(KEY, null);
     if (!valid(s)) return fresh();
@@ -139,12 +145,21 @@
   // variabel HP wasit (diisi di bagian bawah)
   const LIVE_K = "yep-eja-live",
     OWN_K = "yep-eja-owner";
+  // kode ambil alih: 6 huruf acak, tampil di HP wasit, bikin baru tiap ada HP baru nyambung
+  const genCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[rnd(32)]).join("");
   let live = false,
-    owner = store.get(OWN_K, null), // { id }
+    owner = store.get(OWN_K, null), // { id, code }
     seen = 0, // terakhir HP wasit kedengeran (ms)
     away = false, // HP wasit lagi dipegang tab monitor lain
     lastJ = null; // penilaian terakhir (buat batalin dari HP)
+  if (owner && !owner.code) {
+    owner.code = genCode();
+    store.set(OWN_K, owner);
+  }
+  const BOOT = Date.now();
   const online = () => !!owner && Date.now() - seen < 15000;
+  // HP wasit hilang / mati total: setelah 2 menit offline, password host juga diterima buat ambil alih
+  const lostLong = () => !!owner && Date.now() - (seen || BOOT) > 120000;
   // remote = ada HP wasit yang terdaftar & room-nya nyala. Selama itu tombol game di monitor dikunci (biar nggak diutak-atik)
   const remote = () => !!owner && !!store.get(LIVE_K, false);
 
@@ -157,6 +172,8 @@
     ).join("");
     $("#ejnew").textContent = `🎲 Acak jadwal ${ROUNDS} ronde`;
     $("#ejnew").classList.remove("ghost");
+    $("#ejnew").disabled = busy;
+    $("#ejnew").title = "";
     $("#ejreset").disabled = true;
     $("#ejundo").disabled = true;
     $("#ejpun").hidden = true;
@@ -174,9 +191,13 @@
       n = done(),
       pt = points(),
       rem = remote();
+    // acak cuma 1x: acak lagi = reset dulu, dan reset baru bisa setelah semua ronde dimainkan
     $("#ejnew").classList.add("ghost");
-    if (!$("#ejnew").classList.contains("sure")) $("#ejnew").textContent = "🎲 Acak ulang";
-    $("#ejreset").disabled = false;
+    $("#ejnew").disabled = true;
+    $("#ejnew").textContent = "🎲 Udah diacak";
+    $("#ejnew").title = "Jadwal cuma bisa diacak 1x. Acak lagi setelah semua ronde beres & di-reset.";
+    $("#ejreset").disabled = !allDone();
+    $("#ejreset").title = allDone() ? "" : `Reset baru bisa setelah ${ROUNDS} ronde beres`;
     $("#ejundo").disabled = !decided() || !!st.final;
     ["#ejundo", "#ejnew", "#ejreset", "#ejrelock"].forEach((s) => ($(s).hidden = rem));
     $("#ejtake").hidden = !rem;
@@ -190,8 +211,11 @@
         champ = PEOPLE.filter((p) => pt[p] === top);
       $("#ejnow").innerHTML = `<div class="ej-empty ej-fin"><span aria-hidden="true">🏆</span><p>Semua ${ROUNDS} ronde beres!<br />Paling jago ngeja: <b>${champ.map(esc).join(", ")}</b> (${top} poin)</p>${
         st.final
-          ? `<div class="ej-punl">${st.final.list.map((x) => `<span>${av(x.who)}<b>${esc(x.who)}</b> 💋 cium kening <b>${esc(x.to)}</b>${av(x.to)}</span>`).join("")}</div>`
-          : `<p class="note">${rem ? "Wasit tekan <b>💋 Umumkan hukuman</b> di HP." : "Tekan <b>💋 Umumkan hukuman</b> di bawah."} ${LOSERS} poin terendah cium kening teman 💋</p>`
+          ? `<div class="ej-punl">${st.final.pairs
+              .slice(0, st.final.step + 1)
+              .map((pr, i) => `<span><small>Pasangan ${i + 1}</small>${av(pr[0])}<b>${esc(pr[0])}</b> 💋 <b>${esc(pr[1])}</b>${av(pr[1])}</span>`)
+              .join("")}</div>`
+          : `<p class="note">${rem ? "Wasit tekan <b>💋 Umumkan hukuman</b> di HP." : "Tekan <b>💋 Umumkan hukuman</b> di bawah."} ${LOSERS} poin terendah dibagi 2 pasangan, saling cium kening 💋</p>`
       }</div>`;
     } else {
       const r = st.rounds[cur],
@@ -245,7 +269,7 @@
             : `<div class="acts ej-judge">
           <button type="button" class="btn ghost ej-no" id="ejno"${tr.shown ? "" : " disabled"}>❌ Salah · Tim ${"AB"[tr.t]} 0</button
           ><button type="button" class="btn ghost ej-nx" id="ejnx"${tr.shown && now ? "" : " disabled"}>➡️ Lanjut huruf</button
-          ><button type="button" class="btn ej-ok" id="ejok"${tr.shown ? "" : " disabled"}>✅ Benar · Tim ${"AB"[tr.t]} +1</button>
+          ><button type="button" class="btn ej-ok" id="ejok"${tr.shown && !now ? "" : " disabled"} title="Aktif setelah semua huruf dilewati pakai Lanjut">✅ Benar · Tim ${"AB"[tr.t]} +1</button>
         </div>`
         }`;
       }
@@ -267,7 +291,7 @@
     // klasemen: 2 terbawah = zona hukuman 💋
     const b = bottom(),
       zone = new Set([...b.sure, ...b.tied]),
-      got = new Set(st.final ? st.final.list.map((x) => x.who) : []),
+      got = new Set(st.final ? losersOf(st.final) : []),
       desc = PEOPLE.slice().sort((x, y) => pt[y] - pt[x] || idx(x) - idx(y)),
       top = Math.max(...PEOPLE.map((p) => pt[p]));
     $("#ejrank").innerHTML = desc
@@ -310,6 +334,8 @@
       const v = Math.max(0, Math.min(tr.word.length * 2, n === undefined ? (tr.p || 0) + 1 : Math.floor(+n) || 0));
       if (v === (tr.p || 0)) return false;
       tr.p = v;
+    } else if (a === "ok" && tr.shown && (tr.p || 0) < tr.word.length * 2) {
+      return false; // Benar baru boleh setelah semua huruf dilewati satu-satu (Lanjut)
     } else if ((a === "ok" || a === "no") && tr.shown) {
       tr.ok = a === "ok";
       lastJ = { at: Date.now(), t: tr.t, ok: tr.ok, word: tr.word };
@@ -403,13 +429,12 @@
     }, 60);
   };
   $("#ejnew").addEventListener("click", (e) => {
-    if (busy || remote()) return;
-    if (!st.rounds || !decided()) return newPlan();
-    sure(e.currentTarget, "Yakin? Hasil kehapus", () => "🎲 Acak ulang", newPlan);
+    if (busy || remote() || st.rounds) return; // udah diacak: nggak bisa acak ulang
+    newPlan();
   });
   $("#ejreset").addEventListener("click", (e) => {
-    if (!st.rounds || remote()) return;
-    sure(e.currentTarget, decided() ? "Yakin? Jadwal & poin kehapus" : "Yakin? Jadwal kehapus", () => "↺ Reset ke awal", () => {
+    if (!st.rounds || remote() || !allDone()) return; // reset cuma setelah semua ronde dimainkan
+    sure(e.currentTarget, "Yakin? Jadwal, poin & hukuman kehapus", () => "↺ Reset ke awal", () => {
       e.currentTarget.textContent = "↺ Reset ke awal";
       st = fresh();
       lastJ = null;
@@ -419,111 +444,143 @@
   });
 
   // ---------- layar hukuman 💋 ----------
+  // 4 poin terendah, dibagi 2 pasangan (diundi), tiap pasangan saling cium kening. Majunya gantian per pasangan.
   const ov = document.createElement("div");
   ov.className = "ej-ov";
   ov.id = "ejov";
   ov.hidden = true;
   ov.innerHTML = `<div class="ej-ovb" role="dialog" aria-modal="true" aria-labelledby="ejovt">
       <div class="ej-ovh" id="ejovt">💋 Hukuman Spelling kata</div>
-      <p class="ej-ovs">${LOSERS} poin terendah wajib <b>cium kening</b> teman. Temannya diundi 🎲</p>
+      <p class="ej-ovs">${LOSERS} poin terendah dibagi 2 pasangan (diundi), tiap pasangan <b>saling cium kening</b>. Majunya gantian 💋</p>
       <p class="ej-ovtie" id="ejovtie" hidden></p>
+      <div class="ej-ovwho" id="ejovwho"></div>
       <div class="ej-ovl" id="ejovl"></div>
-      <button type="button" class="btn ghost" id="ejovx">Tutup</button>
+      <div class="acts"><button type="button" class="btn" id="ejovnx" hidden>➡️ Pasangan berikutnya maju</button
+      ><button type="button" class="btn ghost" id="ejovx">Tutup</button></div>
     </div>`;
   document.body.append(ov);
-  let ovT = [];
+  let ovT = [],
+    spinning = false;
   const closeOv = () => {
     ovT.forEach(clearTimeout);
     ovT = [];
+    spinning = false;
     ov.hidden = true;
   };
   $("#ejovx").addEventListener("click", closeOv);
   addEventListener("keydown", (e) => e.key === "Escape" && !ov.hidden && closeOv());
   const ptOf = (p) => points()[p];
-  // anim = true: undian diputer satu-satu (pertama kali diumumkan). false: langsung tampil hasilnya
-  const showPun = (anim) => {
-    if (!st.final) return;
+  const losersOf = (f) => f.pairs.flat();
+  // nama diputer cepat lalu berhenti di hasil undian
+  const spin = (el, pool, land, ms, done) => {
+    const t0 = performance.now(),
+      b = el.querySelector("b");
+    el.classList.add("spin");
+    const tk = () => {
+      const t = performance.now() - t0;
+      if (t >= ms) {
+        b.textContent = land;
+        el.querySelector(".av").outerHTML = av(land);
+        el.classList.remove("spin");
+        el.classList.add("land");
+        return done && done();
+      }
+      const p = pool[(Math.random() * pool.length) | 0];
+      b.textContent = p;
+      el.querySelector(".av").outerHTML = av(p);
+      ovT.push(setTimeout(tk, 70 + (t / ms) * 140));
+    };
+    tk();
+  };
+  // animIdx = pasangan yang baru maju (diputer dulu), -1 = langsung tampil
+  const showPun = (animIdx = -1) => {
+    const f = st.final;
+    if (!f) return;
     ovT.forEach(clearTimeout);
     ovT = [];
-    const L = st.final.list,
-      tie = st.final.tie;
+    const tie = f.tie,
+      all = losersOf(f);
     $("#ejovtie").hidden = !tie;
     if (tie) $("#ejovtie").innerHTML = `Seri di <b>${tie.cut} poin</b>: ${tie.tied.map(esc).join(", ")} → diundi ${tie.need} orang 🎲`;
-    $("#ejovl").innerHTML = L.map(
-      (x, i) => `<div class="ej-pun${anim ? " wait" : ""}" data-i="${i}">
-        <span class="ej-pp ej-who">${av(x.who)}<b>${esc(x.who)}</b><small>${ptOf(x.who)} poin</small></span>
+    $("#ejovwho").innerHTML = `<small>Yang kena:</small>${all.map((p) => `<span>${av(p)}<b>${esc(p)}</b><small>${ptOf(p)} poin</small></span>`).join("")}`;
+    $("#ejovl").innerHTML = f.pairs
+      .map((pr, i) =>
+        i > f.step
+          ? `<div class="ej-pun next"><small class="ej-pn">Pasangan ${i + 1}</small><span class="ej-pq">⏳ Nunggu giliran maju…</span></div>`
+          : `<div class="ej-pun${i === f.step ? " now" : " done"}" data-i="${i}">
+        <small class="ej-pn">Pasangan ${i + 1}${i === f.step ? " · MAJU SEKARANG! 💃" : " · udah ✓"}</small>
+        <span class="ej-pp ej-a">${av(pr[0])}<b>${esc(pr[0])}</b></span>
         <span class="ej-kiss" aria-hidden="true">💋</span>
-        <span class="ej-pp ej-to">${av(x.to)}<b>${esc(x.to)}</b><small>dicium keningnya</small></span>
+        <span class="ej-pp ej-b">${av(pr[1])}<b>${esc(pr[1])}</b></span>
+        <small class="ej-ps">saling cium kening</small>
       </div>`,
-    ).join("");
+      )
+      .join("");
     ov.hidden = false;
-    if (!anim) return;
-    const rows = [...$("#ejovl").children],
-      spin = (el, pool, land, ms, done) => {
-        const t0 = performance.now(),
-          b = el.querySelector("b");
-        el.classList.add("spin");
-        const tk = () => {
-          const t = performance.now() - t0;
-          if (t >= ms) {
-            b.textContent = land;
-            el.querySelector(".av").outerHTML = av(land);
-            el.classList.remove("spin");
-            el.classList.add("land");
-            return done();
-          }
-          const p = pool[(Math.random() * pool.length) | 0];
-          b.textContent = p;
-          el.querySelector(".av").outerHTML = av(p);
-          ovT.push(setTimeout(tk, 70 + (t / ms) * 140));
-        };
-        tk();
-      };
-    const step = (i) => {
-      if (i >= rows.length) return;
-      const row = rows[i],
-        x = L[i];
-      row.classList.remove("wait");
-      const friends = PEOPLE.filter((p) => !L.some((y) => y.who === p));
-      const goTo = () =>
-        spin(row.querySelector(".ej-to"), friends, x.to, PUN_MS, () => {
-          const r = row.getBoundingClientRect();
-          Y.burst?.(r.left + r.width / 2, r.top + r.height / 2, 26, 110);
-          ovT.push(setTimeout(() => step(i + 1), 900));
-        });
-      // yang kena karena undian seri: namanya ikut diputer dulu
-      if (x.drawn && tie) spin(row.querySelector(".ej-who"), tie.tied, x.who, 1800, goTo);
-      else goTo();
-    };
-    ovT.push(setTimeout(() => step(0), 500));
+    const more = f.step < f.pairs.length - 1;
+    $("#ejovnx").hidden = true;
+    if (animIdx < 0) {
+      $("#ejovnx").hidden = !more;
+      return;
+    }
+    spinning = true;
+    const row = $(`#ejovl .ej-pun[data-i="${animIdx}"]`),
+      pool = all.filter((p) => !f.pairs.slice(0, animIdx).flat().includes(p)),
+      pr = f.pairs[animIdx];
+    spin(row.querySelector(".ej-a"), pool, pr[0], PUN_MS, null);
+    spin(row.querySelector(".ej-b"), pool, pr[1], PUN_MS + 500, () => {
+      spinning = false;
+      const r = row.getBoundingClientRect();
+      Y.burst?.(r.left + r.width / 2, r.top + r.height / 2, 30, 120);
+      $("#ejovnx").hidden = !more;
+    });
   };
-  const punAnimMs = () => (st.final ? st.final.list.length * (PUN_MS + 900) + (st.final.tie ? 1800 * st.final.list.filter((x) => x.drawn).length : 0) + 800 : 0);
+  const PAIR_MS = PUN_MS + 900;
+  // HP wasit baru dikasih tau pasangan yang udah kelar diputer di TV
+  const revealed = () => (st.final ? st.final.rev.filter((t) => Date.now() - t > PAIR_MS).length : 0);
   // undi sekali, disimpen DULU baru animasi (nutup layar / refresh nggak bisa dipakai buat ngulang undian)
   const announce = () => {
     if (!allDone()) return false;
     if (st.final) {
-      showPun(false);
+      showPun();
       return true;
     }
     const b = bottom(),
       picks = b.tied.length > b.need ? shuffle(b.tied).slice(0, b.need) : b.tied.slice(0, b.need),
-      losers = [...b.sure, ...picks],
-      friends = shuffle(PEOPLE.filter((p) => !losers.includes(p)));
+      four = shuffle([...b.sure, ...picks]);
     st.final = {
-      list: losers.map((who, i) => ({ who, to: friends[i], drawn: !b.sure.includes(who) })),
+      pairs: [
+        [four[0], four[1]],
+        [four[2], four[3]],
+      ],
       tie: b.tied.length > b.need ? { cut: b.cut, tied: b.tied, need: b.need } : null,
       at: Date.now(),
+      step: 0,
+      rev: [Date.now()],
     };
     save();
     render();
-    showPun(true);
-    setTimeout(pub, punAnimMs() + 300); // HP wasit baru dikasih tau hasilnya setelah animasi di TV kelar
+    showPun(0);
+    setTimeout(pub, PAIR_MS + 300);
     return true;
   };
+  // pasangan berikutnya maju (dari HP wasit / tombol di layar hukuman)
+  const nextPair = () => {
+    const f = st.final;
+    if (!f || f.step >= f.pairs.length - 1 || spinning || Date.now() - f.rev[f.rev.length - 1] < PAIR_MS) return false;
+    f.step++;
+    f.rev.push(Date.now());
+    save();
+    render();
+    showPun(f.step);
+    setTimeout(pub, PAIR_MS + 300);
+    return true;
+  };
+  $("#ejovnx").addEventListener("click", nextPair);
   $("#ejpun").addEventListener("click", () => {
-    if (st.final) return showPun(false);
+    if (st.final) return showPun();
     if (remote() || !allDone()) return;
-    if (!confirm(`Umumkan hukuman sekarang? Hasil ronde jadi dikunci.\n${LOSERS} poin terendah cium kening teman 💋`)) return;
+    if (!confirm(`Umumkan hukuman sekarang? Hasil ronde jadi dikunci.\n${LOSERS} poin terendah dibagi 2 pasangan, saling cium kening 💋`)) return;
     announce();
   });
 
@@ -568,7 +625,7 @@
     if (cur < 0) {
       const top = Math.max(...PEOPLE.map((p) => pt[p])),
         b = bottom(),
-        shown = st.final && Date.now() - st.final.at > punAnimMs();
+        nRev = revealed();
       return {
         ready: true,
         fin: true,
@@ -578,7 +635,7 @@
         undo: und,
         losers: LOSERS,
         zone: [...b.sure, ...b.tied].map((p) => [p, pt[p]]),
-        final: st.final ? (shown ? st.final.list.map((x) => [x.who, x.to]) : "anim") : null,
+        final: st.final ? { pairs: st.final.pairs.slice(0, nRev), anim: nRev < st.final.step + 1, more: st.final.step < st.final.pairs.length - 1 } : null,
       };
     }
     const r = st.rounds[cur],
@@ -613,7 +670,7 @@
     pubT = setTimeout(() => {
       const at = Date.now(),
         pubMsg = JSON.stringify({ live: open, taken: owner ? fp(owner.id) : "", ...(kickId ? { kick: kickId } : {}), at }),
-        priv = owner && open ? JSON.stringify({ ...view(), at }) : null;
+        priv = owner && open ? JSON.stringify({ ...view(), code: owner.code, at }) : null;
       mqs.forEach((c) => {
         if (!c.connected) return;
         c.publish(TP("state"), pubMsg, { retain: true, qos: 1 });
@@ -740,7 +797,7 @@
     const mine = owner && owner.id === m.id;
     if (topic === TP("claim")) {
       if (!owner && open && st.rounds) {
-        owner = { id: m.id };
+        owner = { id: m.id, code: genCode() };
         store.set(OWN_K, owner);
         kickId = "";
         seen = Date.now();
@@ -758,6 +815,7 @@
       let ok = false;
       if (m.a === "undo") ok = !!lastJ && m.key === "u" + lastJ.at && Date.now() - lastJ.at < UNDO_MS && undo();
       else if (m.a === "pun") ok = !st.final && announce();
+      else if (m.a === "pnext") ok = nextPair();
       else ok = act(m.a, String(m.key || ""), m.n);
       if (!ok) pub();
     }
@@ -838,8 +896,12 @@
     $("#ejpwt").textContent = mode === "take" ? "🔐 Ambil alih monitor" : "🔓 Buka game Spelling kata";
     $("#ejpwnote").innerHTML =
       mode === "take"
-        ? "HP wasit bakal dilepas & tombol monitor kebuka lagi.<br />Cuma host yang tau passwordnya 😉"
+        ? `Masukin <b>kode ambil alih</b> (6 huruf) yang tampil di <b>HP wasit</b>. HP wasit bakal dilepas & tombol monitor kebuka lagi.${lostLong() ? "<br />HP wasit udah offline lama: password host juga bisa." : ""}`
         : "Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉";
+    $("#ejpwerr").textContent = mode === "take" ? "Kodenya salah 🙅 Lihat di HP wasit ya." : "Password salah 🙅 Tanya Kevin ya.";
+    $("#ejpwi").type = mode === "take" ? "text" : "password";
+    $("#ejpwi").placeholder = mode === "take" ? "Kode di HP wasit" : "Password";
+    $("#ejpwi").style.textTransform = mode === "take" ? "uppercase" : "";
     $("#ejpwi").value = "";
     $("#ejpwerr").hidden = true;
     dlg(pw, true);
@@ -852,9 +914,12 @@
   $("#ejpwf").addEventListener("submit", async (e) => {
     e.preventDefault();
     let ok = false;
-    try {
-      ok = (await sha($("#ejpwi").value.trim())) === LOCK_H;
-    } catch (err) {}
+    const val = $("#ejpwi").value.trim();
+    if (pwFor === "take") ok = !!owner && val.toUpperCase().replace(/[^A-Z0-9]/g, "") === owner.code;
+    if (!ok && (pwFor === "open" || lostLong()))
+      try {
+        ok = (await sha(val)) === LOCK_H;
+      } catch (err) {}
     if (!ok) {
       $("#ejpwerr").hidden = false;
       const f = $("#ejpwf");

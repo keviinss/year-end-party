@@ -215,17 +215,23 @@
     $("#estreset").disabled = true;
     $("#estnew").textContent = `🎲 Acak jadwal ${ROUNDS} ronde`;
     $("#estnew").classList.remove("ghost");
+    $("#estnew").disabled = rolling;
     $("#estmsg").textContent = "Semua masih rahasia 🤫 Tekan acak bareng-bareng biar adil, nanti wajahnya muncul.";
   };
 
   const render = () => {
     if (!st.rounds) return renderEmpty();
-    $("#estreset").disabled = false;
-    $("#estnew").classList.add("ghost");
-    if (!$("#estnew").classList.contains("sure")) $("#estnew").textContent = "🎲 Acak ulang";
     const pt = points(),
       cur = curRound(),
       n = done();
+    // acak cuma 1x (biar nggak diacak-acak sampai dapet tim enak). Acak lagi = reset dulu,
+    // dan reset baru bisa setelah semua ronde dimainkan.
+    $("#estnew").classList.add("ghost");
+    $("#estnew").disabled = true;
+    $("#estnew").textContent = "🎲 Udah diacak";
+    $("#estnew").title = "Jadwal cuma bisa diacak 1x. Acak lagi setelah semua ronde beres & di-reset.";
+    $("#estreset").disabled = rolling || n < ROUNDS;
+    $("#estreset").title = n < ROUNDS ? `Reset baru bisa setelah ${ROUNDS} ronde beres` : "";
     const rolls = store.get(ROLLS, 0);
     $("#estprog").textContent = (n === ROUNDS ? "Selesai ✓" : `Ronde ${cur + 1} / ${ROUNDS}`) + (rolls > 1 ? ` · acakan ke-${rolls}` : "");
     // yang boleh di-tap cuma ronde yang lagi jalan + ronde terakhir yang udah beres (buat benerin salah tap).
@@ -298,7 +304,7 @@
   let sureT = 0;
   $("#estnew").addEventListener("click", (e) => {
     const b = e.currentTarget;
-    if (rolling) return;
+    if (rolling || st.rounds) return; // udah diacak: nggak bisa acak ulang
     if (done() && !b.classList.contains("sure")) {
       b.classList.add("sure");
       b.textContent = "Yakin? Hasil kehapus";
@@ -352,7 +358,6 @@
         clearInterval(tm);
         rolling = false;
         list.classList.remove("rolling");
-        $("#estnew").disabled = $("#estreset").disabled = false;
         render();
         const r = list.getBoundingClientRect();
         Y.burst(r.left + r.width / 2, r.top + 40, 30, 120);
@@ -365,10 +370,10 @@
   const RESET_TXT = "↺ Reset ke awal";
   $("#estreset").addEventListener("click", (e) => {
     const b = e.currentTarget;
-    if (rolling || !st.rounds) return;
+    if (rolling || !st.rounds || done() < ROUNDS) return; // reset cuma setelah semua ronde dimainkan
     if (!b.classList.contains("sure")) {
       b.classList.add("sure");
-      b.textContent = done() ? "Yakin? Jadwal & poin kehapus" : "Yakin? Jadwal kehapus";
+      b.textContent = "Yakin? Jadwal & poin kehapus";
       clearTimeout(resetT);
       resetT = setTimeout(() => {
         b.classList.remove("sure");

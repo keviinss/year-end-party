@@ -310,6 +310,20 @@
       .btn:disabled {
         cursor: not-allowed;
       }
+      .code {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 13px;
+      }
+      .code b {
+        font-size: 18px;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+      }
+      .punl small {
+        color: var(--mute);
+        font-size: 12px;
+      }
       .hint {
         font-size: 12.5px;
         text-align: center;
@@ -463,6 +477,12 @@
           } catch (e) {}
         };
         const draw = () => {
+          drawMain();
+          // kode ambil alih monitor (cuma HP wasit yang tau)
+          if (v && v.code && pub && pub.taken === myFp && !kicked)
+            $("#app").insertAdjacentHTML("beforeend", `<p class="code">🔐 Kode ambil alih monitor: <b>${esc(v.code)}</b><br><small>Kasih ke host kalau mau balik ke monitor / ganti HP</small></p>`);
+        };
+        const drawMain = () => {
           const app = $("#app");
           if (!room) {
             app.innerHTML = `<form class="center" id="codef"><div class="big-ic">🔤</div><h1>Masukin kode room</h1><p>Kodenya ada di monitor, di bawah QR HP wasit.</p><input id="codei" maxlength="8" autocomplete="off" /><button class="btn">Masuk</button></form>`;
@@ -506,11 +526,17 @@
             return;
           }
           if (v.fin) {
-            const pun = Array.isArray(v.final)
-              ? `<div class="card punl">${v.final.map(([a, b]) => `<p>💋 <b>${esc(a)}</b> cium kening <b>${esc(b)}</b></p>`).join("")}</div><p>Hasil undian udah dikunci.</p>`
-              : v.final === "anim"
-                ? `<div class="big-ic">🥁</div><h1>Lagi diundi di TV…</h1><p>Lihat ke TV!</p>`
-                : `<p>${v.losers} poin terendah kena hukuman <b>cium kening teman</b> 💋 (temannya diundi).<br>Zona bawah sekarang: ${v.zone.map(([p, n]) => `<b>${esc(p)}</b> (${n})`).join(", ")}</p>
+            const f = v.final,
+              pun = f
+                ? `${f.pairs.length ? `<div class="card punl">${f.pairs.map(([a, b], i) => `<p><small>Pasangan ${i + 1}</small><br>💋 <b>${esc(a)}</b> & <b>${esc(b)}</b> saling cium kening</p>`).join("")}</div>` : ""}
+                   ${
+                     f.anim
+                       ? `<div class="big-ic">🥁</div><h1>Lagi diundi di TV…</h1><p>Lihat ke TV!</p>`
+                       : f.more
+                         ? `<button class="btn go" id="pnext">➡️ Pasangan ${f.pairs.length + 1} maju</button><p>Tekan kalau pasangan ${f.pairs.length} udah selesai.</p>`
+                         : `<p>Semua pasangan udah maju. Hasil undian dikunci 💋</p>`
+                   }`
+                : `<p>${v.losers} poin terendah dibagi <b>2 pasangan</b> (diundi), tiap pasangan <b>saling cium kening</b> 💋. Majunya gantian.<br>Zona bawah sekarang: ${v.zone.map(([p, n]) => `<b>${esc(p)}</b> (${n})`).join(", ")}</p>
                    <button class="btn go" id="pun">💋 Umumkan hukuman</button>`;
             app.innerHTML = `<div class="center"><div class="big-ic">🏆</div><h1>Semua ${v.total} ronde beres!</h1><p>Paling jago ngeja: <b>${v.champ.map(esc).join(", ")}</b> (${v.top} poin)</p>${pun}${undoBar()}</div>`;
             bindUndo();
@@ -519,6 +545,7 @@
                 if (!confirm("Umumkan hukuman sekarang? Undiannya langsung muter di TV & hasil ronde dikunci.")) return;
                 fire("pun");
               };
+            if ($("#pnext")) $("#pnext").onclick = () => fire("pnext");
             return;
           }
           if (ptrKey !== v.key) {
@@ -557,8 +584,8 @@
 `
                 : `<div class="now end"><div class="L">✓</div><div><div class="who">Semua huruf kelar!</div><small>Kalau nggak ada yang salah, tekan ✅ Benar.</small></div></div>`
             }
-            <div class="row3"><button class="btn no" id="no">❌<span>Salah</span></button><button class="btn go" id="nx"${p < L ? "" : " disabled"}>➡️<span>Lanjut</span></button><button class="btn ok" id="ok">✅<span>Benar</span></button></div>
-            <p class="hint"><b>Lanjut</b> = huruf ini bener, pindah ke huruf berikutnya (sorotan di TV ikut jalan).<br><b>Benar</b> = satu kata dieja bener semua, tim dapet +1. <b>Salah</b> = langsung stop, 0 poin.</p>
+            <div class="row3"><button class="btn no" id="no">❌<span>Salah</span></button><button class="btn go" id="nx"${p < L ? "" : " disabled"}>➡️<span>Lanjut</span></button><button class="btn ok" id="ok"${p < L ? " disabled" : ""}>✅<span>Benar</span></button></div>
+            <p class="hint"><b>Lanjut</b> = huruf ini bener, pindah ke huruf berikutnya (sorotan di TV ikut jalan).<br><b>Benar</b> = aktif setelah semua huruf lewat, tim dapet +1. <b>Salah</b> = langsung stop, 0 poin.</p>
             <div class="tiles"><h4>Putaran 1 · maju</h4>${v.seq.slice(0, v.half).map(tile).join("")}<h4>Putaran 2 · dibalik</h4>${v.seq.slice(v.half).map((x, i) => tile(x, i + v.half)).join("")}</div>
             <p class="hint">Tap huruf di atas buat lompat. Salah pencet Benar / Salah? Ada tombol <b>↩ Batalin</b> di atas (1 menit).</p>`;
           bindUndo();
@@ -585,7 +612,7 @@
             flash(`❌ STOP!\nTim ${v.t} salah`, "no");
           };
           $("#ok").onclick = () => {
-            if (!fire("ok")) return;
+            if (p < L || !fire("ok")) return;
             navigator.vibrate?.(60);
             flash(`✅ Tim ${v.t} benar!\n+1 poin`, "ok");
           };

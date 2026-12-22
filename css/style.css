@@ -8950,3 +8950,69 @@ dialog.tl-pw {
     gap: 6px;
   }
 }
+.ej-ovwho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+}
+.ej-ovwho > small {
+  color: var(--mute);
+  font-weight: 700;
+}
+.ej-ovwho span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 99px;
+  background: rgba(255, 111, 156, 0.12);
+}
+.ej-ovwho span small {
+  color: var(--mute);
+}
+.ej-pn,
+.ej-ps,
+.ej-pq {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.ej-pn {
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ff8fb3;
+}
+.ej-ps {
+  color: var(--mute);
+  font-weight: 700;
+}
+.ej-pq {
+  color: var(--mute);
+  padding: 8px 0;
+}
+.ej-pun.now {
+  border-color: #ff8fb3;
+  box-shadow: 0 0 30px rgba(255, 111, 156, 0.3);
+}
+.ej-pun.done {
+  opacity: 0.6;
+}
+.ej-pun.next {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.ej-ovb .acts {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+#ejovnx {
+  background: #ff6f9c;
+  border-color: #ff6f9c;
+}
+.ej-punl small {
+  color: var(--mute);
+  margin-right: 6px;
+}
