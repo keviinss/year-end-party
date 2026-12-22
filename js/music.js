@@ -1,10 +1,10 @@
-// Musik latar: "All Night" (Icona Pop) dari YouTube, diputar lewat player tersembunyi.
+// Musik latar: "We Like To Party" (Keebo) dari YouTube, diputar lewat player tersembunyi.
 // Autoplay pas web dibuka. Kalau browser nolak autoplay bersuara, lagu tetap jalan
 // tanpa suara dan langsung bunyi di sentuhan/klik/tombol pertama.
 // Bisa dijeda lewat tombol; pilihan "mati" diingat. Status musik dikirim lewat
 // event "yep-music" biar kembang api header & mode tahun baru ikut nyesuaiin.
 (() => {
-  const VID = "WHs19Ci5NiU",
+  const VID = "S_jo3E0D_Kg",
     NY_VID = "HRK_-LNDpcQ", // Coldplay - A Sky Full of Stars, buat 10 detik terakhir
     NY_AT = 67, // menit 1.07 pas angka 10 muncul -> menit 1.17 pas 00.00
     JOGET_VID = "st3Oo1Zf7x0", // Cita Citata - Goyang Dumang, buat hukuman joget estafet
@@ -24,7 +24,7 @@
     failed = false,
     target = VOL,
     fadeT = 0,
-    mode = "main", // "main" = All Night, "ny" = lagu hitung mundur tahun baru, "joget" = hukuman estafet
+    mode = "main", // "main" = We Like To Party, "ny" = lagu hitung mundur tahun baru, "joget" = hukuman estafet
     jogetCb = null, // dipanggil sekali pas lagu joget beneran mulai bunyi
     tebakCb = null, // game tebak lagu: dikabarin "play" / "pause" / "end" / "error"
     // YouTube macet (buffering terus) kalau dijeda pas lagi loading / habis loncat.
@@ -53,8 +53,8 @@
   const render = () => {
     // mode tebak: judulnya dirahasiain, kan lagi ditebak
     title.textContent =
-      mode === "ny" ? "A Sky Full of Stars" : mode === "joget" ? "Goyang Dumang" : mode === "tebak" ? "🎵 Tebak lagu" : "All Night";
-    artist.textContent = mode === "ny" ? "Coldplay" : mode === "joget" ? "Cita Citata" : mode === "tebak" ? "???" : "Icona Pop";
+      mode === "ny" ? "A Sky Full of Stars" : mode === "joget" ? "Goyang Dumang" : mode === "tebak" ? "🎵 Tebak lagu" : "We Like To Party";
+    artist.textContent = mode === "ny" ? "Coldplay" : mode === "joget" ? "Cita Citata" : mode === "tebak" ? "???" : "Keebo";
     btn.classList.toggle("on", audible());
     btn.classList.toggle("mut", playing && muted);
     btn.classList.toggle("wait", wantPlay && !playing && !failed);
@@ -226,7 +226,7 @@
       }, 250);
       render();
     },
-    // layar tahun baru ditutup: balik ke All Night (atau diam kalau lagi mode TV / dimatiin)
+    // layar tahun baru ditutup: balik ke We Like To Party (atau diam kalau lagi mode TV / dimatiin)
     nyEnd() {
       if (!ready || mode !== "ny") return;
       backToMain();
@@ -256,7 +256,7 @@
       fadeTo(0, 900);
       setTimeout(() => mode === "joget" && player.pauseVideo(), 950);
     },
-    // layar joget ditutup: balik ke All Night
+    // layar joget ditutup: balik ke We Like To Party
     jogetEnd() {
       if (!ready || mode !== "joget") return;
       jogetCb = null;
@@ -264,7 +264,7 @@
     },
     // game tebak lagu: putar lagu dari awal (atau dari detik `at`), full volume
     tebakPlay(id, cb, at = 0) {
-      // cuma butuh pemutarnya siap; "failed" itu cuma buat musik latar (video All Night yang error),
+      // cuma butuh pemutarnya siap; "failed" itu cuma buat musik latar (video We Like To Party yang error),
       // jangan sampai bikin game tebak lagu ikut mogok
       if (!ready || !player) return false;
       clearInterval(nyLoop);
@@ -313,14 +313,14 @@
     get tebakState() {
       return ready && mode === "tebak" ? player.getPlayerState() : -9;
     },
-    // selesai main tebak lagu: balik ke All Night
+    // selesai main tebak lagu: balik ke We Like To Party
     tebakEnd() {
       if (!ready || mode !== "tebak") return;
       tebakCb = null;
       backToMain();
     },
   };
-  // balik ke musik latar All Night (atau diam kalau lagi mode TV / dimatiin)
+  // balik ke musik latar We Like To Party (atau diam kalau lagi mode TV / dimatiin)
   const backToMain = () => {
     mode = "main";
     wantPause = false;

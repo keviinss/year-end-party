@@ -217,7 +217,7 @@
   const countIn = () => {
     stopCd();
     if (pl === "play" || pl === "loading") M()?.tebakPause();
-    else if (!M()?.tebakOn) M()?.duck(0, 400); // musik latar (All Night) dipelanin biar hitung mundurnya kedengeran
+    else if (!M()?.tebakOn) M()?.duck(0, 400); // musik latar (We Like To Party) dipelanin biar hitung mundurnya kedengeran
     pl = "count";
     cdEnd = performance.now() + CD_MS;
     let last = 0;
@@ -1098,12 +1098,13 @@
   });
   $("#tlrelock").addEventListener("click", () => {
     if (!buzzOff("Game mau dikunci.")) return;
-    // lagu lagi muter / hitung mundur: berhentiin dulu (pas kekunci tombol pause nggak bisa diklik)
-    if (pl === "count") {
-      stopCd();
-      pl = "idle";
-      render();
-    } else if (pl === "play" || pl === "loading") M()?.tebakPause();
+    // lagu tebakan berhentiin & musik latar balik lagi (skor & lagu ke berapa tetep disimpen;
+    // pas dibuka lagi, tekan putar buat ngulang lagu yang tadi)
+    stopAns();
+    stopPlayer();
+    heardCur = -1;
+    M()?.tebakEnd();
+    render();
     open = false;
     store.set("yep-tl-open", "");
     applyLock();
