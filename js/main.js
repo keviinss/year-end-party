@@ -734,37 +734,79 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       io.observe(gl);
     }
   }
-  // wheel
+  // wheel: isinya "???" sampai berhenti. Game yang udah kepilih dicoret & keluar dari roda.
   const WC = ["#ffd166", "#ff7a45", "#c6a5ff", "#5fb878"],
-    seg = 360 / GAMES.length;
-  const pt = (a, r) => [
-    Math.sin((a * Math.PI) / 180) * r,
-    -Math.cos((a * Math.PI) / 180) * r,
-  ];
-  $("#wheel").innerHTML =
-    GAMES.map((g, i) => {
-      const [a1, b1] = pt(i * seg, 100),
-        [a2, b2] = pt((i + 1) * seg, 100),
-        [tx, ty] = pt((i + 0.5) * seg, 58);
-      return `<path d="M0 0L${a1} ${b1}A100 100 0 0 1 ${a2} ${b2}Z" fill="${WC[i]}" stroke="#0c231d" stroke-width="3"/><text x="${tx}" y="${ty}" fill="#10231c" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(i + 0.5) * seg} ${tx} ${ty})">${g[0]}</text>`;
-    }).join("") +
-    '<circle r="14" fill="#0c231d" stroke="#ffd166" stroke-width="3"/>';
-  let rot = 0,
+    WK = "yep-wheel";
+  let played = store.get(WK, []).filter((k, i, a) => Number.isInteger(k) && k >= 0 && k < GAMES.length && a.indexOf(k) === i),
+    onWheel = [], // index game yang lagi ada di roda (urut sesuai potongan)
+    rot = 0,
     spinning = false;
+  const left = () => GAMES.map((_, k) => k).filter((k) => !played.includes(k));
+  const pt = (a, r) => [Math.sin((a * Math.PI) / 180) * r, -Math.cos((a * Math.PI) / 180) * r];
+  // reveal = index game yang namanya dibuka (yang barusan kena), sisanya "???"
+  const drawWheel = (reveal = -1) => {
+    const n = onWheel.length,
+      seg = 360 / Math.max(n, 1);
+    $("#wheel").innerHTML =
+      (n === 1
+        ? `<circle r="100" fill="${WC[onWheel[0]]}" stroke="#0c231d" stroke-width="3"/>`
+        : !n
+          ? `<circle r="100" fill="#1f3a31" stroke="#0c231d" stroke-width="3"/><text y="-46" fill="#ffd166" font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${-rot})">Udah semua 🎉</text>`
+          : "") +
+      onWheel
+        .map((k, i) => {
+          const [a1, b1] = pt(i * seg, 100),
+            [a2, b2] = pt((i + 1) * seg, 100),
+            [tx, ty] = pt((i + 0.5) * seg, n === 1 ? 50 : 58),
+            on = k === reveal;
+          return `${n > 1 ? `<path d="M0 0L${a1} ${b1}A100 100 0 0 1 ${a2} ${b2}Z" fill="${WC[k]}" stroke="#0c231d" stroke-width="3"/>` : ""}<text x="${tx}" y="${ty}" fill="#10231c" font-size="${on ? 13 : 18}" font-weight="800" text-anchor="middle" dominant-baseline="middle" class="${on ? "wl on" : "wl"}" transform="rotate(${(i + 0.5) * seg} ${tx} ${ty})">${on ? GAMES[k][0] : "???"}</text>`;
+        })
+        .join("") +
+      '<circle r="14" fill="#0c231d" stroke="#ffd166" stroke-width="3"/>';
+  };
+  const drawOrder = () => {
+    const rest = left();
+    $("#word").innerHTML =
+      played.map((k, i) => `<li class="done" style="--c:${WC[k]}"><span>${i + 1}</span><s>${esc(GAMES[k][0])}</s><small>✓ udah kepilih</small></li>`).join("") +
+      rest.map((_, i) => `<li><span>${played.length + i + 1}</span><b>???</b></li>`).join("");
+    $("#wleft").innerHTML = rest.length
+      ? `Sisa di roda: ${rest.map((k) => `<i style="--c:${WC[k]}">${esc(GAMES[k][0])}</i>`).join("")}`
+      : "Mau main lagi dari awal? Tekan <b>↺ Ulang</b> (tap 2x).";
+    $("#wreset").hidden = !played.length;
+    $("#spin").disabled = !rest.length;
+    $("#spin").textContent = !rest.length ? "Udah semua" : rest.length === 1 ? "Putar (sisa 1)" : "Putar";
+  };
+  const rebuild = () => {
+    onWheel = left();
+    drawWheel();
+  };
+  rebuild();
+  drawOrder();
+  if (!left().length) $("#wres").textContent = "Semua game udah kepilih 🎉";
   $("#wheel").addEventListener("click", () => $("#spin").click());
   $("#spin").addEventListener("click", () => {
-    if (spinning) return;
+    if (spinning || !left().length) return;
     spinning = true;
-    const k = Math.floor(Math.random() * GAMES.length);
-    const want = 360 - (k + 0.5) * seg + (Math.random() - 0.5) * seg * 0.6;
+    // roda dibikin ulang tanpa game yang udah kepilih, semua "???"
+    rebuild();
+    const n = onWheel.length,
+      seg = 360 / n,
+      i = Math.floor(Math.random() * n),
+      k = onWheel[i];
+    const want = 360 - (i + 0.5) * seg + (Math.random() - 0.5) * seg * (n === 1 ? 1.6 : 0.6);
     rot += 1440 + ((want - (rot % 360) + 360) % 360);
     $("#wheel").style.transform = `rotate(${rot}deg)`;
     $("#wres").textContent = "Muter...";
     $("#wres").classList.remove("pop");
     $(".wheel").classList.add("spinning");
+    $("#spin").disabled = true;
     document.querySelectorAll("#glist .g.pick").forEach((g) => g.classList.remove("pick"));
     setTimeout(
       () => {
+        drawWheel(k); // nama game yang kena baru kebuka
+        played.push(k);
+        store.set(WK, played);
+        drawOrder();
         $("#wres").textContent = GAMES[k][0];
         $("#wres").classList.add("pop");
         $(".wheel").classList.remove("spinning");
@@ -776,6 +818,32 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 3500,
     );
+  });
+  // ulang dari awal: tap 2x biar nggak kepencet
+  let wrT = 0;
+  $("#wreset").addEventListener("click", (e) => {
+    const b = e.currentTarget;
+    if (spinning) return;
+    if (!b.classList.contains("sure")) {
+      b.classList.add("sure");
+      b.textContent = "Yakin? Tap lagi";
+      clearTimeout(wrT);
+      wrT = setTimeout(() => {
+        b.classList.remove("sure");
+        b.textContent = "↺ Ulang";
+      }, 2500);
+      return;
+    }
+    clearTimeout(wrT);
+    b.classList.remove("sure");
+    b.textContent = "↺ Ulang";
+    played = [];
+    store.set(WK, played);
+    rebuild();
+    drawOrder();
+    $("#wres").textContent = "Putar rodanya";
+    $("#wres").classList.remove("pop");
+    document.querySelectorAll("#glist .g.pick").forEach((g) => g.classList.remove("pick"));
   });
   // budget
   const rp = (v) => "Rp" + v.toLocaleString("id-ID");
