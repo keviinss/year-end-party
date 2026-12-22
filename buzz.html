@@ -576,6 +576,16 @@
           else if (!state.live) msg = "Monitor lagi nggak aktif. Tunggu bentar ya…";
           else if (!state.players.includes(me)) msg = "Kamu jadi wasit / dok, nggak ikut nebak 🙂";
           else if (!state.song) msg = "Nunggu game dimulai di monitor…";
+          else if (state.brk) {
+            // coffee break di tengah game
+            const t = Math.max(0, Math.ceil((state.brk - mon()) / 1000));
+            b.classList.add("other");
+            big = "☕";
+            txt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+            msg = `<b>Coffee Break!</b> Udah setengah jalan. Lagu <b>${state.song + 1}</b> lanjut otomatis pas waktunya habis, balik ke halaman ini sebelum itu ya 😉`;
+            clearTimeout(goT);
+            goT = setTimeout(draw, 500);
+          }
           else if (state.cd && state.cd - (synced && state.at ? now() - state.at : Date.now() - stateAt) > 0) {
             // hitung mundur sebelum lagu muter
             b.classList.add("other");

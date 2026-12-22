@@ -416,6 +416,12 @@
       .res.n {
         color: var(--mute);
       }
+      .brk {
+        font: 400 56px/1 "Dela Gothic One", sans-serif;
+        color: var(--gold);
+        font-variant-numeric: tabular-nums;
+        margin-top: 6px;
+      }
       .freeze {
         position: fixed;
         inset: 0;
@@ -727,6 +733,11 @@
           } else if (state.ph === "done") {
             html = `<div class="big">🎉</div><h2 class="q">Kuis selesai!</h2>`;
             msg = state.champ ? (state.champ === me ? "Kamu JUARA 1! 🏆" : `Juara 1: <b>${esc(state.champ)}</b> 🏆`) : `Kamu peringkat <b>#${rank}</b> dengan <b>${mine}</b> poin.`;
+            drawOpts(null, "hide");
+          } else if (state.ph === "break") {
+            const t = Math.max(0, Math.ceil(((state.brk || 0) - mon()) / 1000));
+            html = `<div class="big">☕</div><h2 class="q">Coffee Break</h2><div class="brk">${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}</div>`;
+            msg = `Udah setengah jalan! Istirahat dulu. Soal <b>${state.n + 1}</b> lanjut otomatis pas waktunya habis, balik ke halaman ini sebelum itu ya 😉`;
             drawOpts(null, "hide");
           } else if (!playing()) {
             html = `<div class="big">👀</div>`;

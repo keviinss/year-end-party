@@ -8436,6 +8436,16 @@ dialog.tl-pw {
     background: rgba(90, 12, 18, 0.94);
   }
 }
+/* coffee break di tengah game (Siapa Pintar & Tebak lagu) */
+.kz-brkt {
+  font: 400 clamp(64px, 9vw, 120px) / 1 "Dela Gothic One", sans-serif;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 30px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.kz-brkn {
+  color: var(--mute);
+}
 .kz-champ {
   display: grid;
   justify-items: center;

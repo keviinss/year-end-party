@@ -119,7 +119,10 @@
 
   // st.order: urutan lagu (acak), st.hist: [nama, +1/-1, no lagu], st.final: yang kena joget
   const VER = 3; // naikin kalau daftar lagu diganti, biar urutan lama nggak nyasar
-  const blank = () => ({ v: VER, order: null, cur: 0, open: false, hist: [], final: null, left: [] });
+  const blank = () => ({ v: VER, order: null, cur: 0, open: false, hist: [], final: null, left: [], brk: 0, brkDone: false });
+  // coffee break habis lagu ke-25: 15 menit, musik latar muter, lanjut sendiri (atau host tekan "Lanjut sekarang")
+  const BREAK_AT = 25,
+    BREAK_MS = 15 * 60000;
   let st = store.get(KEY, null);
   if (
     !st ||
@@ -307,7 +310,7 @@
       el.classList.toggle("answering", !!ans && el.dataset.n === ans.who);
       el.classList.toggle("timeout", !!ans && ans.over && el.dataset.n === ans.who);
       // lagi ada yang angkat tangan: tombol orang lain dikunci dulu sampai dia dinilai / dibatalin
-      const off = done.has(el.dataset.n) || !!sv || (!!ans && el.dataset.n !== ans.who);
+      const off = done.has(el.dataset.n) || !!sv || !!st.brk || (!!ans && el.dataset.n !== ans.who);
       // yang tadi keluar pas lagu jalan nggak boleh angkat tangan di lagu ini (nilai tetep bisa, kalau dia lagi jawab)
       el.querySelectorAll("button").forEach((b) => (b.disabled = off || (b.classList.contains("tl-go") && out.has(el.dataset.n))));
     });
@@ -397,6 +400,14 @@
       $("#tlsong").innerHTML = `<div class="tl-no">🎵 ${PLAY} lagu siap</div>
         <div class="tl-ans"><b>???</b><small>25 Indo + 25 barat, diambil acak dari ${SONGS.length} lagu, selang-seling</small></div>
         <div class="acts"><button type="button" class="btn" id="tlstart">🎲 Mulai &amp; acak lagu</button></div>`;
+    } else if (st.brk) {
+      $("#tlprog").textContent = "☕ Coffee break";
+      $("#tlsong").innerHTML = `<div class="kz-lobby kz-brk"><b class="kz-big">☕ Coffee Break</b>
+        <p>Udah setengah jalan (${st.cur + 1}/${PLAY} lagu)! Istirahat dulu, ambil minum / ke toilet.</p>
+        <div class="kz-brkt" id="tlbrkt">${brkClock(st.brk - Date.now())}</div>
+        <p class="kz-brkn">Lagu ${st.cur + 2} lanjut otomatis pas waktunya habis.</p>
+        <div class="acts"><button type="button" class="btn" id="tlbrkgo">▶ Lanjut sekarang</button><button type="button" class="btn ghost" id="tlbrk5">+5 menit</button></div>
+      </div>`;
     } else {
       const s = SONGS[st.order[st.cur]];
       $("#tlprog").textContent = `Lagu ${st.cur + 1}/${PLAY}`;
@@ -461,6 +472,27 @@
         : `Terakhir: ${last[0]} ${sgn(last[1])} (lagu #${last[2] + 1}).`;
   };
 
+  const endBreak = () => {
+    if (!st.brk) return;
+    st.brk = 0;
+    st.brkDone = true;
+    st.cur++;
+    st.open = false;
+    save();
+    render();
+    if (open) countIn(); // kalau game lagi dikunci: lagunya nunggu host buka & tekan putar
+  };
+  const brkClock = (ms) => {
+    const t = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  };
+  setInterval(() => {
+    if (!st.brk) return;
+    if (Date.now() >= st.brk) return endBreak();
+    const el = $("#tlbrkt");
+    if (el) el.textContent = brkClock(st.brk - Date.now());
+  }, 250);
+
   // ---------- aksi ----------
   $("#tl").addEventListener("click", (e) => {
     const t = e.target.closest("button");
@@ -495,16 +527,31 @@
       return;
     } else if (t.id === "tlnext") {
       // lagu berikutnya: hitung mundur 3 detik, lalu lagu baru muter
-      if (st.cur >= PLAY - 1) return;
+      if (st.cur >= PLAY - 1 || st.brk) return;
       stopAns();
       stopPlayer();
       heardCur = -1;
+      if (st.cur + 1 === BREAK_AT && !st.brkDone) {
+        // setengah jalan: coffee break dulu, musik latar balik
+        st.brk = Date.now() + BREAK_MS;
+        st.open = false;
+        M()?.tebakEnd();
+        save();
+        return render();
+      }
       st.cur++;
       st.open = false;
       save();
       render();
       return countIn();
+    } else if (t.id === "tlbrkgo") {
+      return endBreak();
+    } else if (t.id === "tlbrk5") {
+      if (st.brk) st.brk += 5 * 60000;
+      save();
+      return pub();
     } else if (t.id === "tlprev") {
+      st.brk = 0; // mundur pas coffee break = break-nya batal (muncul lagi pas maju ke lagu 26)
       stopAns();
       stopPlayer();
       heardCur = -1;
@@ -775,6 +822,7 @@
         solved: solved(),
         res: st.order ? st.hist.filter((h) => h[2] === st.cur).map((h) => [h[0], h[1]]) : [], // nilai lagu ini, urut (buat kabar di HP)
         song: st.order ? st.cur + 1 : 0,
+        brk: st.brk || 0, // coffee break selesai jam segini (jam monitor)
         total: PLAY,
         cd: cdEnd ? Math.max(0, cdEnd - performance.now()) : 0,
         lock: ans

@@ -19,7 +19,9 @@
     WRONG = -1,
     STREAK = 5, // bener beruntun segini -> nama nyala merah + api di klasemen
     REVEAL_MS = 5000, // lama jawaban + poin ditampilin sebelum soal berikutnya jalan sendiri
-    SECS = 10; // waktu jawab tiap soal (detik), sama buat semua
+    SECS = 10, // waktu jawab tiap soal (detik), sama buat semua
+    BREAK_AT = 25, // habis soal ke-25: coffee break
+    BREAK_MS = 15 * 60000; // 15 menit, lanjut sendiri pas waktunya habis (atau host tekan "Lanjut sekarang")
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // angka acak adil (crypto, tanpa bias)
@@ -88,7 +90,7 @@
   const opts = (i) => st.perm[i].map((k) => Q(i)[3][k]); // urutan pilihan versi monitor
   const correct = (i) => st.perm[i].indexOf(0); // posisi jawaban bener di urutan itu
   const lvPts = (i) => LV[Q(i)[1]].p;
-  const revealed = () => (st.ph === "reveal" || st.ph === "done" ? st.cur + 1 : Math.max(0, st.cur));
+  const revealed = () => (st.ph === "reveal" || st.ph === "done" || st.ph === "break" ? st.cur + 1 : Math.max(0, st.cur));
   const delta = (i, p) => {
     const a = (st.ans[i] || {})[p];
     if (a == null || a === "v") return 0;
@@ -197,12 +199,27 @@
     beep(880, 0.12);
   };
   const next = () => {
+    // setengah jalan: coffee break dulu (sekali aja per game)
+    if (st.cur + 1 === BREAK_AT && !st.brkDone && st.cur + 1 < PLAY) {
+      st.ph = "break";
+      st.brk = Date.now() + BREAK_MS;
+      save();
+      pub();
+      return render();
+    }
     if (st.cur + 1 >= PLAY) {
       st.ph = "done";
       save();
       pub();
       return render();
     }
+    st.cur++;
+    toWait();
+  };
+  const endBreak = () => {
+    if (st.ph !== "break") return;
+    st.brkDone = true;
+    st.brk = 0;
     st.cur++;
     toWait();
   };
@@ -223,6 +240,7 @@
       // (habis monitor di-refresh, HP belum lapor online: jangan dianggap "semua udah jawab")
       if (now >= endAt + graceMs() || (now >= goAt && !left.length && need().length && settled())) reveal();
     } else if (st.ph === "reveal" && !st.hold && now - revAt >= REVEAL_MS) next();
+    else if (st.ph === "break" && now >= st.brk) endBreak();
     tickUI();
   }, 100);
 
@@ -307,7 +325,7 @@
   const render = (anim) => {
     const s = $("#kzstage");
     $("#kzprog").textContent =
-      st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai ✓" : `Soal ${st.cur + 1} / ${PLAY}`;
+      st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai ✓" : st.ph === "break" ? "☕ Coffee break" : `Soal ${st.cur + 1} / ${PLAY}`;
     $("#kzgo").disabled = st.ph !== "done";
     $("#kzchamp").disabled = st.ph !== "done";
     $("#kzhold").textContent = st.hold ? "▶ Lanjut otomatis" : "⏸ Tahan di soal ini";
@@ -335,6 +353,15 @@
         ${st.champ ? `<div class="kz-champ">${av(st.champ)}<b>${esc(st.champ)}</b><small>Juara 1 · ${pt[st.champ]} poin 🏆</small></div>` : `<p>Poin tertinggi: <b>${desc.filter((p) => pt[p] === pt[desc[0]]).map(esc).join(", ")}</b> (${pt[desc[0]]} poin). Tekan <b>🏆 Umumkan juara</b>.</p>`}
         </div>`;
       return;
+    }
+    if (st.ph === "break") {
+      s.innerHTML = `<div class="kz-lobby kz-brk"><b class="kz-big">☕ Coffee Break</b>
+        <p>Udah setengah jalan (${st.cur + 1}/${PLAY} soal)! Istirahat dulu, ambil minum / ke toilet.</p>
+        <div class="kz-brkt" id="kzbrkt"></div>
+        <p class="kz-brkn">Soal ${st.cur + 2} lanjut otomatis pas waktunya habis.</p>
+        <div class="acts"><button type="button" class="btn" id="kzbrkgo">▶ Lanjut sekarang</button><button type="button" class="btn ghost" id="kzbrk5">+5 menit</button></div>
+      </div>`;
+      return tickUI();
     }
     const i = st.cur;
     if (st.ph === "wait") {
@@ -373,6 +400,10 @@
   };
   // bagian yang gerak tiap 100 ms (timer, hitung mundur)
   let lastWaitDraw = 0;
+  const clock = (ms) => {
+    const t = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  };
   const tickUI = () => {
     const now = Date.now();
     if (st.ph === "go" && !frozen()) {
@@ -392,6 +423,9 @@
       $("#kzbar").style.width = (left / tot) * 100 + "%";
       $("#kzbar").classList.toggle("low", left < 3000);
       $("#kzleft").textContent = now < goAt ? "" : left > 0 ? `${Math.ceil(left / 1000)} detik · ${answered().length}/${st.players.length} udah jawab` : "Waktu habis!";
+    } else if (st.ph === "break") {
+      const el = $("#kzbrkt");
+      if (el) el.textContent = clock(st.brk - now);
     } else if (st.ph === "reveal") {
       const el = $("#kznx");
       if (el) el.textContent = st.cur + 1 >= PLAY ? "Itu soal terakhir!" : st.hold ? "Ditahan. Tekan ▶ Lanjut otomatis buat soal berikutnya." : `Soal berikutnya ${Math.max(1, Math.ceil((REVEAL_MS - (now - revAt)) / 1000))}…`;
@@ -406,6 +440,13 @@
     const b = e.target.closest("button");
     if (!b || !open) return;
     if (b.id === "kzstart") startGame();
+    else if (b.id === "kzbrkgo") endBreak();
+    else if (b.id === "kzbrk5" && st.ph === "break") {
+      st.brk += 5 * 60000;
+      save();
+      pub();
+      tickUI();
+    }
     else if (b.id === "kzforce") {
       // HP yang nggak siap-siap (sinyal jelek): mulai aja
       openQ(st.rem);
@@ -581,6 +622,7 @@
         // soal + pilihan (TANPA kunci jawaban); HP baru nampilin pas jam "go"
         q: hasQ ? { cat: Q(i)[0], lv: Q(i)[1], p: lvPts(i), t: Q(i)[2], img: Q(i)[4] || "", o: opts(i) } : null,
         go: st.ph === "go" ? goAt : 0,
+        brk: st.ph === "break" ? st.brk : 0, // coffee break selesai jam segini (jam monitor)
         end: st.ph === "go" ? endAt : 0,
         away: (st.ph === "wait" || st.ph === "go") ? awayNow() : [],
         ready: [...ready],
