@@ -361,7 +361,7 @@
             <div>
               <h3>🔤 Spelling kata · 11 ronde</h3>
               <p class="note how">
-                Eja bareng 1 huruf per orang, jangan sampai keceplosan 🤭
+                Eja bareng 1 huruf per orang, 2 poin terendah cium kening teman 💋
                 <button type="button" class="tl-rbtn" id="ejrulesbtn">📜 Aturan main</button>
               </p>
             </div>
@@ -379,10 +379,12 @@
             </div>
           </div>
           <div class="acts">
-            <button class="btn ghost" id="ejundo" disabled>↩ Batalin penilaian terakhir</button
+            <button class="btn" id="ejpun" hidden>💋 Umumkan hukuman</button
+            ><button class="btn ghost" id="ejundo" disabled>↩ Batalin penilaian terakhir</button
             ><button class="btn ghost" id="ejnew">🎲 Acak jadwal</button
             ><button class="btn ghost" id="ejreset">↺ Reset ke awal</button
-            ><button class="btn ghost" id="ejrelock" title="Kunci game lagi">🔒 Kunci</button>
+            ><button class="btn ghost" id="ejrelock" title="Kunci game lagi">🔒 Kunci</button
+            ><button class="btn ghost" id="ejtake" hidden title="Lepas HP wasit & buka tombol monitor (password host)">🔐 Ambil alih monitor</button>
           </div>
           <p class="note" id="ejmsg" aria-live="polite"></p>
         </div>
@@ -885,7 +887,7 @@
     <dialog class="tl-rules tl-pw" id="ejpw" aria-labelledby="ejpwt">
       <form id="ejpwf">
         <h3 id="ejpwt">🔓 Buka game Spelling kata</h3>
-        <p class="tl-pwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
+        <p class="tl-pwnote" id="ejpwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
         <input type="password" id="ejpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
         <p class="tl-pwerr" id="ejpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
         <div class="tl-pwacts">
@@ -904,6 +906,8 @@
         <li>Salah huruf, kelewat, keceplosan, atau ngeja di luar giliran = <b>salah (0 poin)</b>. Bener semua = <b>+1 poin</b> buat tiap anggotanya. Dua tim bener? <b>Dua-duanya +1</b>.</li>
         <li>Dua-duanya salah? <b>Duel diulang</b> pakai kata baru, terus sampai ronde itu ada pemenangnya.</li>
         <li>Huruf yang lagi dieja <b>disorot di TV</b>, jadi yang nonton bisa ikut ngecek. Wasit bisa pakai <b>1 HP wasit</b> (scan QR di monitor): tombol <b>Lanjut</b> / <b>Benar</b> / <b>Salah</b>.</li>
+        <li>Habis ronde 11, <b>2 poin terendah</b> kena hukuman <b>cium kening teman</b> 💋. Temannya <b>diundi</b> dari yang nggak kena hukuman. Kalau poinnya seri di batas, yang kena juga diundi 🎲. Hasil undian langsung dikunci.</li>
+        <li>Selama <b>HP wasit</b> nyambung, semua kendali dari HP dan tombol di monitor <b>dikunci</b> (biar nggak diutak-atik). Cuma host yang bisa ambil alih pakai password.</li>
         <li>Ejaannya ngikutin <b>KBBI</b> (yang tampil di layar). Salah tap? Pakai <b>↩ Batalin penilaian terakhir</b>.</li>
       </ol>
       <button class="btn" id="ejrulesx" type="button">Siap, paham! 👍</button>

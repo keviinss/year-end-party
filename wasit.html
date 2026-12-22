@@ -296,6 +296,20 @@
       .row3 .btn:disabled {
         opacity: 0.35;
       }
+      .btn.undo {
+        font-size: 14px;
+        padding: 10px 12px;
+        color: #ffd7a0;
+        border-color: rgba(255, 209, 102, 0.45);
+      }
+      .punl p {
+        font-size: 18px;
+        margin: 6px 0;
+        color: var(--ink);
+      }
+      .btn:disabled {
+        cursor: not-allowed;
+      }
       .hint {
         font-size: 12.5px;
         text-align: center;
@@ -389,7 +403,10 @@
           ptr = 0,
           localAt = 0,
           ptrKey = "",
-          sent = "", // aksi terakhir yang dikirim (biar tombol nggak kepencet 2x)
+          cool = {}, // jeda singkat per jenis tombol habis dipencet (biar nggak kepencet 2x)
+          undoId = "",
+          undoUntil = 0,
+          wl = null, // wake lock: layar HP jangan mati pas jadi wasit
           hbT = 0;
 
         const conn = (txt, cls) => {
@@ -408,6 +425,43 @@
           setTimeout(() => d.remove(), 1200);
         };
 
+        // kirim aksi ke monitor. key = giliran yang lagi tampil, jadi tap dobel / telat ditolak monitor
+        const fire = (a, extra) => {
+          const g = a === "ok" || a === "no" ? "judge" : a; // Benar & Salah satu grup: cuma 1 yang kekirim
+          if (Date.now() < (cool[g] || 0)) return false;
+          cool[g] = Date.now() + 1200;
+          send("act", { a, key: v.key, ...extra });
+          return true;
+        };
+        const undoLeft = () => Math.max(0, Math.ceil((undoUntil - Date.now()) / 1000));
+        const undoBar = () =>
+          v && v.undo && undoLeft()
+            ? `<button class="btn ghost undo" id="undo">↩ Batalin tadi: Tim ${v.undo.t} ${v.undo.ok ? "✅ Benar" : "❌ Salah"} (${esc(v.undo.word)}) · <span id="undot">${undoLeft()}</span> dtk</button>`
+            : "";
+        const bindUndo = () => {
+          const b = $("#undo");
+          if (!b) return;
+          b.onclick = () => {
+            if (!confirm(`Batalin penilaian tadi (Tim ${v.undo.t} ${v.undo.ok ? "Benar" : "Salah"})?`)) return;
+            send("act", { a: "undo", key: undoId });
+            undoUntil = 0;
+            draw();
+          };
+        };
+        setInterval(() => {
+          const t = $("#undot");
+          if (!t) return;
+          if (undoLeft()) t.textContent = undoLeft();
+          else draw();
+        }, 1000);
+        const keepAwake = async () => {
+          try {
+            if (!wl && navigator.wakeLock && !document.hidden) {
+              wl = await navigator.wakeLock.request("screen");
+              wl.addEventListener("release", () => (wl = null));
+            }
+          } catch (e) {}
+        };
         const draw = () => {
           const app = $("#app");
           if (!room) {
@@ -452,12 +506,24 @@
             return;
           }
           if (v.fin) {
-            app.innerHTML = `<div class="center"><div class="big-ic">🏆</div><h1>Semua ${v.total} ronde beres!</h1><p>Paling jago ngeja: <b>${v.champ.map(esc).join(", ")}</b> (${v.top} poin)</p></div>`;
+            const pun = Array.isArray(v.final)
+              ? `<div class="card punl">${v.final.map(([a, b]) => `<p>💋 <b>${esc(a)}</b> cium kening <b>${esc(b)}</b></p>`).join("")}</div><p>Hasil undian udah dikunci.</p>`
+              : v.final === "anim"
+                ? `<div class="big-ic">🥁</div><h1>Lagi diundi di TV…</h1><p>Lihat ke TV!</p>`
+                : `<p>${v.losers} poin terendah kena hukuman <b>cium kening teman</b> 💋 (temannya diundi).<br>Zona bawah sekarang: ${v.zone.map(([p, n]) => `<b>${esc(p)}</b> (${n})`).join(", ")}</p>
+                   <button class="btn go" id="pun">💋 Umumkan hukuman</button>`;
+            app.innerHTML = `<div class="center"><div class="big-ic">🏆</div><h1>Semua ${v.total} ronde beres!</h1><p>Paling jago ngeja: <b>${v.champ.map(esc).join(", ")}</b> (${v.top} poin)</p>${pun}${undoBar()}</div>`;
+            bindUndo();
+            if ($("#pun"))
+              $("#pun").onclick = () => {
+                if (!confirm("Umumkan hukuman sekarang? Undiannya langsung muter di TV & hasil ronde dikunci.")) return;
+                fire("pun");
+              };
             return;
           }
           if (ptrKey !== v.key) {
             ptrKey = v.key;
-            sent = "";
+            cool = {};
             localAt = 0;
           }
           // posisi huruf ikut monitor (biar sorotan di TV & HP sama), kecuali barusan dipencet di HP ini:
@@ -468,18 +534,15 @@
               <div class="top"><span>Ronde <b>${v.round}</b> / ${v.total}</span><span>🧑‍⚖️ Wasit: <b>${esc(v.w)}</b></span></div>
               <div class="turn">${v.duel > 1 ? `🔁 Duel ke-${v.duel} · ` : ""}Giliran Tim ${v.t}</div>
               ${v.duel > 1 ? `<div class="prev">Duel tadi dua tim salah, ulang pakai kata baru sampai ada yang bener.</div>` : ""}
-              ${v.prev ? `<div class="prev">Tadi Tim ${v.prev.t}: ${v.prev.ok ? "✅ Bener +1" : "❌ Salah 0"} (${esc(v.prev.word)})</div>` : ""}
+              ${v.prev ? `<div class="prev">Tadi Tim ${v.prev.t}: ${v.prev.ok ? "✅ Benar +1" : "❌ Salah 0"} (${esc(v.prev.word)})</div>` : ""}
               <div class="ord">${v.team.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
-            </div>`;
+            </div>${undoBar()}`;
           if (!v.shown) {
             app.innerHTML = `${head}
               <p class="hint">Urutan berdiri dari kiri: yang kuning mulai duluan.<br>Pastikan semua <b>membelakangi monitor</b>, baru tekan Mulai.</p>
               <button class="btn go" id="go">👁 Mulai · lihat kata</button>`;
-            $("#go").onclick = () => {
-              if (sent === "show") return;
-              sent = "show";
-              send("act", { a: "show", key: v.key });
-            };
+            $("#go").onclick = () => fire("show");
+            bindUndo();
             return;
           }
           const p = Math.min(ptr, L),
@@ -497,7 +560,8 @@
             <div class="row3"><button class="btn no" id="no">❌<span>Salah</span></button><button class="btn go" id="nx"${p < L ? "" : " disabled"}>➡️<span>Lanjut</span></button><button class="btn ok" id="ok">✅<span>Benar</span></button></div>
             <p class="hint"><b>Lanjut</b> = huruf ini bener, pindah ke huruf berikutnya (sorotan di TV ikut jalan).<br><b>Benar</b> = satu kata dieja bener semua, tim dapet +1. <b>Salah</b> = langsung stop, 0 poin.</p>
             <div class="tiles"><h4>Putaran 1 · maju</h4>${v.seq.slice(0, v.half).map(tile).join("")}<h4>Putaran 2 · dibalik</h4>${v.seq.slice(v.half).map((x, i) => tile(x, i + v.half)).join("")}</div>
-            <p class="hint">Tap huruf di atas buat lompat. Salah tekan Bener / Salah? Batalin dari monitor.</p>`;
+            <p class="hint">Tap huruf di atas buat lompat. Salah pencet Benar / Salah? Ada tombol <b>↩ Batalin</b> di atas (1 menit).</p>`;
+          bindUndo();
           // pindah huruf: langsung di HP, terus dikirim posisinya (angka pasti, jadi kekirim dobel pun aman)
           const goTo = (n) => {
             n = Math.max(0, Math.min(L, n));
@@ -516,18 +580,14 @@
             if (t) goTo(+t.dataset.i);
           };
           $("#no").onclick = () => {
-            if (sent === "judge") return;
-            sent = "judge";
+            if (!fire("no")) return;
             navigator.vibrate?.([120, 60, 120]);
             flash(`❌ STOP!\nTim ${v.t} salah`, "no");
-            send("act", { a: "no", key: v.key });
           };
           $("#ok").onclick = () => {
-            if (sent === "judge") return;
-            sent = "judge";
+            if (!fire("ok")) return;
             navigator.vibrate?.(60);
             flash(`✅ Tim ${v.t} benar!\n+1 poin`, "ok");
-            send("act", { a: "ok", key: v.key });
           };
         };
 
@@ -552,9 +612,11 @@
             if (pub.live && !pub.taken && !kicked) send("claim");
           } else if (topic === T("w/" + myId)) {
             if (m.at && v && v.at && m.at < v.at) return;
-            if (v && v.key !== m.key) sent = "";
             v = m;
-            if (v.shown === false && sent === "judge") sent = "";
+            if (m.undo && m.undo.id !== undoId) {
+              undoId = m.undo.id;
+              undoUntil = Date.now() + m.undo.left;
+            } else if (!m.undo) undoUntil = 0;
           }
           draw();
         };
@@ -588,8 +650,11 @@
           }, 4000);
         };
         document.addEventListener("visibilitychange", () => {
-          if (!document.hidden && room && !kicked) send("hello");
+          if (document.hidden) return;
+          keepAwake();
+          if (room && !kicked) send("hello");
         });
+        document.addEventListener("click", keepAwake, { once: true });
         if (room) start();
         else draw();
       })();
