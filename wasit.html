@@ -278,6 +278,24 @@
         grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
+      .row3 {
+        display: grid;
+        grid-template-columns: 1fr 1.3fr 1fr;
+        gap: 8px;
+      }
+      .row3 .btn {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 16px 6px;
+        font-size: 26px;
+      }
+      .row3 .btn span {
+        font-size: 16px;
+      }
+      .row3 .btn:disabled {
+        opacity: 0.35;
+      }
       .hint {
         font-size: 12.5px;
         text-align: center;
@@ -369,6 +387,7 @@
           v = null, // data pribadi: ronde, kata, urutan huruf
           kicked = false,
           ptr = 0,
+          localAt = 0,
           ptrKey = "",
           sent = "", // aksi terakhir yang dikirim (biar tombol nggak kepencet 2x)
           hbT = 0;
@@ -438,13 +457,17 @@
           }
           if (ptrKey !== v.key) {
             ptrKey = v.key;
-            ptr = 0;
             sent = "";
+            localAt = 0;
           }
+          // posisi huruf ikut monitor (biar sorotan di TV & HP sama), kecuali barusan dipencet di HP ini:
+          // balasan monitor yang telat jangan bikin sorotannya mundur
+          if (Date.now() - localAt > 2500) ptr = v.p || 0;
           const L = v.seq.length,
             head = `<div class="card">
               <div class="top"><span>Ronde <b>${v.round}</b> / ${v.total}</span><span>🧑‍⚖️ Wasit: <b>${esc(v.w)}</b></span></div>
-              <div class="turn">Giliran ${v.k + 1}/2 · Tim ${v.t}</div>
+              <div class="turn">${v.duel > 1 ? `🔁 Duel ke-${v.duel} · ` : ""}Giliran Tim ${v.t}</div>
+              ${v.duel > 1 ? `<div class="prev">Duel tadi dua tim salah, ulang pakai kata baru sampai ada yang bener.</div>` : ""}
               ${v.prev ? `<div class="prev">Tadi Tim ${v.prev.t}: ${v.prev.ok ? "✅ Bener +1" : "❌ Salah 0"} (${esc(v.prev.word)})</div>` : ""}
               <div class="ord">${v.team.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
             </div>`;
@@ -468,23 +491,29 @@
             ${
               p < L
                 ? `<div class="now"><div class="L">${esc(cur[0])}</div><div><div class="who">${esc(cur[1])}</div><small>Huruf ke-${p + 1} dari ${L} · ${p < v.half ? "putaran 1 (maju)" : "putaran 2 (dibalik)"}</small><small>${nxt ? `Habis ini: <b>${esc(nxt[0])}</b> · ${esc(nxt[1])}` : "Ini huruf terakhir!"}</small></div></div>
-                   <button class="btn ghost" id="nx">✓ Bener, lanjut huruf berikutnya</button>`
-                : `<div class="now end"><div class="L">✓</div><div><div class="who">Semua huruf kelar!</div><small>Kalau nggak ada yang salah, tekan ✅ Bener.</small></div></div>`
+`
+                : `<div class="now end"><div class="L">✓</div><div><div class="who">Semua huruf kelar!</div><small>Kalau nggak ada yang salah, tekan ✅ Benar.</small></div></div>`
             }
-            <div class="row"><button class="btn no" id="no">❌ STOP · Salah</button><button class="btn ok" id="ok">✅ Bener</button></div>
+            <div class="row3"><button class="btn no" id="no">❌<span>Salah</span></button><button class="btn go" id="nx"${p < L ? "" : " disabled"}>➡️<span>Lanjut</span></button><button class="btn ok" id="ok">✅<span>Benar</span></button></div>
+            <p class="hint"><b>Lanjut</b> = huruf ini bener, pindah ke huruf berikutnya (sorotan di TV ikut jalan).<br><b>Benar</b> = satu kata dieja bener semua, tim dapet +1. <b>Salah</b> = langsung stop, 0 poin.</p>
             <div class="tiles"><h4>Putaran 1 · maju</h4>${v.seq.slice(0, v.half).map(tile).join("")}<h4>Putaran 2 · dibalik</h4>${v.seq.slice(v.half).map((x, i) => tile(x, i + v.half)).join("")}</div>
             <p class="hint">Tap huruf di atas buat lompat. Salah tekan Bener / Salah? Batalin dari monitor.</p>`;
-          if ($("#nx"))
-            $("#nx").onclick = () => {
-              ptr = Math.min(L, p + 1);
-              navigator.vibrate?.(15);
-              draw();
-            };
+          // pindah huruf: langsung di HP, terus dikirim posisinya (angka pasti, jadi kekirim dobel pun aman)
+          const goTo = (n) => {
+            n = Math.max(0, Math.min(L, n));
+            ptr = v.p = n;
+            localAt = Date.now();
+            send("act", { a: "ptr", key: v.key, n });
+            draw();
+          };
+          $("#nx").onclick = () => {
+            if (p >= L) return;
+            navigator.vibrate?.(15);
+            goTo(p + 1);
+          };
           $(".tiles").onclick = (e) => {
             const t = e.target.closest(".tile");
-            if (!t) return;
-            ptr = +t.dataset.i;
-            draw();
+            if (t) goTo(+t.dataset.i);
           };
           $("#no").onclick = () => {
             if (sent === "judge") return;
@@ -495,10 +524,9 @@
           };
           $("#ok").onclick = () => {
             if (sent === "judge") return;
-            if (p < L && !confirm(`Masih ${L - p} huruf lagi. Yakin Tim ${v.t} udah bener semua?`)) return;
             sent = "judge";
             navigator.vibrate?.(60);
-            flash(`✅ Tim ${v.t} bener!`, "ok");
+            flash(`✅ Tim ${v.t} benar!\n+1 poin`, "ok");
             send("act", { a: "ok", key: v.key });
           };
         };

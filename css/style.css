@@ -8767,3 +8767,57 @@ dialog.tl-pw {
   flex-wrap: wrap;
   gap: 8px;
 }
+.ej-l {
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    opacity 0.2s;
+}
+.ej-l.done {
+  opacity: 0.35;
+}
+.ej-l.cur {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #10231c;
+  transform: scale(1.12);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.ej-l.cur i {
+  color: #10231c;
+}
+.ej-cur {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent);
+}
+.ej-cur > b {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1;
+  color: var(--gold);
+}
+.ej-cur > span {
+  font-size: 20px;
+  font-weight: 800;
+  text-align: left;
+}
+.ej-cur i {
+  font-style: normal;
+  color: var(--mute);
+  font-weight: 600;
+}
+.ej-cur small {
+  color: var(--mute);
+  font-weight: 600;
+  font-size: 13px;
+}
+.ej-cur.end > b {
+  color: #5fb878;
+}
+.ej-again {
+  color: var(--gold);
+}

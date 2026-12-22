@@ -2,7 +2,8 @@
 // kayak estafet sedotan, lewat window.YEPFair). Wasit bacain kata, tim gantian ngeja 1 huruf per orang:
 // maju dari orang pertama, lalu yang ngomong huruf terakhir langsung mulai lagi dari huruf pertama dengan arah dibalik.
 // Tiap ronde DUEL: Tim A & Tim B sama-sama dapet 1 giliran, masing-masing kata baru (panjangnya mirip).
-// Tim yang bener: +1 poin tiap anggotanya (bisa dua-duanya dapet, bisa dua-duanya 0).
+// Tim yang bener: +1 poin tiap anggotanya (bisa dua-duanya). Dua-duanya salah = duel ulang pakai kata baru,
+// terus sampai ronde itu ada pemenangnya.
 (() => {
   const Y = window.YEP,
     F = window.YEPFair;
@@ -26,18 +27,24 @@
     .trim()
     .split(/\s+/);
 
-  // st.rounds[r] = { a, b, w, tries: [{ t: 0|1, word, ok: null|true|false, shown }] }  (maks 2 giliran: 1 per tim)
+  // st.rounds[r] = { a, b, w, tries: [{ t: 0|1, word, ok: null|true|false, shown, p }] }
+  // tries berpasangan (A,B / B,A): 1 pasang = 1 duel. p = huruf yang lagi dieja (buat sorotan di TV)
   let st = store.get(KEY, null);
   const valid = (s) =>
     s &&
     Array.isArray(s.used) &&
     Array.isArray(s.rounds) &&
     F.fairOK(s.rounds) &&
-    s.rounds.every((r) => !("win" in r) && Array.isArray(r.tries) && r.tries.length <= 2);
+    s.rounds.every((r) => !("win" in r) && Array.isArray(r.tries) && r.tries.every((x) => x && (x.t === 0 || x.t === 1) && typeof x.word === "string"));
   if (!valid(st)) st = { rounds: null, used: [] };
   const save = () => store.set(KEY, st);
 
-  const fin = (r) => r.tries.length === 2 && r.tries.every((x) => x.ok !== null);
+  // ronde beres: duel terakhir udah dinilai dua-duanya & minimal 1 tim bener
+  const lastDuel = (r) => r.tries.slice(Math.max(0, (Math.ceil(r.tries.length / 2) - 1) * 2));
+  const fin = (r) => {
+    const d = lastDuel(r);
+    return r.tries.length % 2 === 0 && d.length === 2 && d.every((x) => x.ok !== null) && d.some((x) => x.ok);
+  };
   const curRound = () => (st.rounds ? st.rounds.findIndex((r) => !fin(r)) : -1);
   const done = () => (st.rounds || []).filter(fin).length;
   const team = (r, t) => (t ? r.b : r.a);
@@ -75,8 +82,8 @@
     if (i < 0) return false;
     const r = st.rounds[i],
       last = r.tries[r.tries.length - 1];
-    if ((last && last.ok === null) || r.tries.length >= 2) return false;
-    r.tries.push({ t: last ? 1 - last.t : first(i), word: draw(r), ok: null, shown: false });
+    if (last && last.ok === null) return false;
+    r.tries.push({ t: (first(i) + r.tries.length) % 2, word: draw(r), ok: null, shown: false, p: 0 });
     save();
     return true;
   };
@@ -95,9 +102,13 @@
       p2 = [...word].map((c, j) => [c, ord[(((end - j) % n) + n) % n]]);
     return [p1, p2];
   };
-  const pass = (lbl, list) =>
+  // off = posisi huruf pertama list ini di urutan 2 putaran, at = huruf yang lagi dieja
+  const pass = (lbl, list, off = 0, at = -1) =>
     `<div class="ej-pass"><small>${lbl}</small><div>${list
-      .map(([c, p]) => `<span class="ej-l col-${idx(p) % NCOL}"><b>${esc(c)}</b><i>${esc(p)}</i></span>`)
+      .map(
+        ([c, p], j) =>
+          `<span class="ej-l col-${idx(p) % NCOL}${at < 0 ? "" : off + j < at ? " done" : off + j === at ? " cur" : ""}"><b>${esc(c)}</b><i>${esc(p)}</i></span>`,
+      )
       .join("")}</div></div>`;
 
   const renderEmpty = () => {
@@ -138,7 +149,11 @@
         tr = r.tries[k],
         ord = order(r, cur, k),
         [p1, p2] = plan(tr.word, ord),
-        prev = k ? r.tries[0] : null;
+        prev = k % 2 ? r.tries[k - 1] : null,
+        duel = Math.floor(k / 2) + 1,
+        L2 = tr.word.length * 2,
+        at = Math.min(tr.p || 0, L2),
+        now = at < L2 ? [...p1, ...p2][at] : null;
       const side = (t) => {
         const was = prev && prev.t === t ? prev : null;
         return `<div class="est-team t${t}${tr.t === t ? " ej-turn" : was ? (was.ok ? " won" : " lost") : " ej-wait"}">
@@ -159,21 +174,22 @@
         </div>
         <div class="est-vs">${side(0)}<span class="est-x">VS</span>${side(1)}</div>
         <div class="ej-word${tr.shown ? " on" : ""}">
-          <small>Giliran ${k + 1} dari 2 · Tim ${"AB"[tr.t]} · mulai dari <b>${esc(ord[0])}</b></small>
+          <small>${duel > 1 ? `<b class="ej-again">🔁 Duel ke-${duel}</b> (dua tim salah, ulang pakai kata baru) · ` : ""}Giliran Tim ${"AB"[tr.t]} · mulai dari <b>${esc(ord[0])}</b></small>
           ${
-            tr.shown && phoneOK()
-              ? `<div class="ej-ph"><span aria-hidden="true">📱</span><b>Kata &amp; contekan huruf ada di HP wasit</b><small>Lagi ngeja… wasit nilai dari HP (tombol di bawah tetap bisa dipakai)</small></div>`
-              : tr.shown
-              ? `<div class="ej-big" aria-live="polite">${esc(tr.word)}</div><small>${tr.word.length} huruf · dieja 2 putaran (${tr.word.length * 2} huruf)</small>
-                 ${pass("Putaran 1 · maju", p1)}${pass("Putaran 2 · dibalik, lanjut dari yang terakhir", p2)}`
+            tr.shown
+              ? `<div class="ej-big" aria-live="polite">${esc(tr.word)}</div>
+                 <div class="ej-cur${now ? "" : " end"}">${now ? `<b>${esc(now[0])}</b><span><i>Sekarang:</i> ${esc(now[1])} <small>· huruf ke-${at + 1} dari ${L2}</small></span>` : `<b>✓</b><span>Semua huruf udah dieja!</span>`}</div>
+                 ${pass("Putaran 1 · maju", p1, 0, at)}${pass("Putaran 2 · dibalik, lanjut dari yang terakhir", p2, p1.length, at)}
+                 ${phoneOK() ? `<small>📱 Wasit nilai dari HP · huruf jalan tiap wasit tekan <b>Lanjut</b></small>` : ""}`
               : phoneOK()
                 ? `<div class="ej-ph"><span aria-hidden="true">📱</span><b>Nunggu wasit tekan “Mulai” di HP</b><small>Pastikan kedua tim udah membelakangi layar.</small></div><button type="button" class="btn ghost" id="ejshow">Mulai dari monitor</button>`
                 : `<button type="button" class="btn" id="ejshow">👁 Tampilkan kata</button><p class="note">Pastikan kedua tim udah <b>membelakangi layar</b> dulu ya.</p>`
           }
         </div>
         <div class="acts ej-judge">
-          <button type="button" class="btn ej-ok" id="ejok"${tr.shown ? "" : " disabled"}>✅ Bener · Tim ${"AB"[tr.t]} +1</button
-          ><button type="button" class="btn ghost ej-no" id="ejno"${tr.shown ? "" : " disabled"}>❌ Salah · Tim ${"AB"[tr.t]} 0</button>
+          <button type="button" class="btn ghost ej-no" id="ejno"${tr.shown ? "" : " disabled"}>❌ Salah · Tim ${"AB"[tr.t]} 0</button
+          ><button type="button" class="btn ghost ej-nx" id="ejnx"${tr.shown && now ? "" : " disabled"}>➡️ Lanjut huruf</button
+          ><button type="button" class="btn ej-ok" id="ejok"${tr.shown ? "" : " disabled"}>✅ Benar · Tim ${"AB"[tr.t]} +1</button>
         </div>`;
     }
 
@@ -181,10 +197,11 @@
     $("#ejhist").innerHTML = st.rounds
       .map((r, i) => {
         const mark = (t) => {
-          const x = r.tries.find((y) => y.t === t);
+          const x = lastDuel(r).find((y) => y.t === t);
           return `<b class="${x && x.ok ? "ej-w" : ""}">${"AB"[t]} ${!x || x.ok === null ? "…" : x.ok ? "✓" : "✗"}</b>`;
         };
-        const res = fin(r) || i === cur ? `${mark(0)} · ${mark(1)}` : "<small>belum</small>";
+        const nd = Math.ceil(r.tries.length / 2),
+          res = fin(r) || i === cur ? `${mark(0)} · ${mark(1)}${nd > 1 ? ` <small>(duel ${nd}x)</small>` : ""}` : "<small>belum</small>";
         return `<li class="${i === cur ? "now" : fin(r) ? "fin" : ""}"><span>R${i + 1}</span><span class="ej-hw">🧑‍⚖️ ${esc(r.w)}</span><span>${res}</span></li>`;
       })
       .join("");
@@ -203,7 +220,7 @@
     $("#ejmsg").textContent =
       cur < 0
         ? "Salah tap di ronde terakhir? Pakai ↩ Batalin."
-        : "Duel: Tim A & B sama-sama dapet 1 kata. Wasit bacain katanya (boleh diulang). Ada yang salah huruf / kelewat / keceplosan = ❌ Salah.";
+        : "Duel: Tim A & B sama-sama dapet 1 kata. Dua-duanya salah = duel ulang pakai kata baru sampai ada pemenang. Salah huruf / kelewat / keceplosan = ❌ Salah.";
     pub();
     drawPhone();
   };
@@ -213,7 +230,7 @@
     const cur = curRound();
     return cur < 0 || !st.rounds ? "" : `${cur}-${st.rounds[cur].tries.length - 1}`;
   };
-  const act = (a, key) => {
+  const act = (a, key, n) => {
     if (!open || !st.rounds) return false;
     const cur = curRound();
     if (cur < 0 || (key && key !== keyNow())) return false;
@@ -223,6 +240,10 @@
     if (a === "show") {
       if (tr.shown) return false;
       tr.shown = true;
+    } else if (a === "ptr" && tr.shown) {
+      const v = Math.max(0, Math.min(tr.word.length * 2, n === undefined ? (tr.p || 0) + 1 : Math.floor(+n) || 0));
+      if (v === (tr.p || 0)) return false;
+      tr.p = v;
     } else if (a === "ok" && tr.shown) tr.ok = true;
     else if (a === "no" && tr.shown) tr.ok = false;
     else return false;
@@ -237,7 +258,7 @@
   $("#ejnow").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
-    act({ ejshow: "show", ejok: "ok", ejno: "no" }[b.id]);
+    act({ ejshow: "show", ejok: "ok", ejno: "no", ejnx: "ptr" }[b.id]);
   });
 
   // batalin penilaian terakhir (bener / salah), kata yang belum dinilai dibalikin ke tumpukan
@@ -377,7 +398,7 @@
     if (!tr) return { ready: true, wait: true };
     const ord = order(r, cur, k),
       [p1, p2] = plan(tr.word, ord),
-      prev = k ? r.tries[0] : null;
+      prev = k % 2 ? r.tries[k - 1] : null;
     return {
       ready: true,
       round: cur + 1,
@@ -391,6 +412,8 @@
       shown: tr.shown,
       seq: [...p1, ...p2],
       half: p1.length,
+      p: tr.p || 0,
+      duel: Math.floor(k / 2) + 1,
       prev: prev && { t: "AB"[prev.t], ok: prev.ok, word: prev.word },
     };
   };
@@ -489,7 +512,7 @@
     const was = online();
     seen = Date.now();
     if (topic === TP("hello")) pub();
-    if (topic === TP("act") && typeof m.a === "string") act(m.a, String(m.key || "")) || pub();
+    if (topic === TP("act") && typeof m.a === "string") act(m.a, String(m.key || ""), m.n) || pub();
     if (!was) render();
   };
   const disconnect = () => {
