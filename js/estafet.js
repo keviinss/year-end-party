@@ -224,14 +224,13 @@
     const pt = points(),
       cur = curRound(),
       n = done();
-    // acak cuma 1x (biar nggak diacak-acak sampai dapet tim enak). Acak lagi = reset dulu,
-    // dan reset baru bisa setelah semua ronde dimainkan.
+    // acak cuma 1x (biar nggak diacak-acak sampai dapet tim enak). Acak lagi = reset ke awal dulu
+    // (reset boleh kapan aja, pakai konfirmasi)
     $("#estnew").classList.add("ghost");
     $("#estnew").disabled = true;
     $("#estnew").textContent = "🎲 Udah diacak";
-    $("#estnew").title = "Jadwal cuma bisa diacak 1x. Acak lagi setelah semua ronde beres & di-reset.";
-    $("#estreset").disabled = rolling || n < ROUNDS;
-    $("#estreset").title = n < ROUNDS ? `Reset baru bisa setelah ${ROUNDS} ronde beres` : "";
+    $("#estnew").title = "Jadwal cuma bisa diacak 1x. Mau acak lagi? Reset ke awal dulu.";
+    $("#estreset").disabled = rolling;
     const rolls = store.get(ROLLS, 0);
     $("#estprog").textContent = (n === ROUNDS ? "Selesai ✓" : `Ronde ${cur + 1} / ${ROUNDS}`) + (rolls > 1 ? ` · acakan ke-${rolls}` : "");
     // yang boleh di-tap cuma ronde yang lagi jalan + ronde terakhir yang udah beres (buat benerin salah tap).
@@ -370,7 +369,7 @@
   const RESET_TXT = "↺ Reset ke awal";
   $("#estreset").addEventListener("click", (e) => {
     const b = e.currentTarget;
-    if (rolling || !st.rounds || done() < ROUNDS) return; // reset cuma setelah semua ronde dimainkan
+    if (rolling || !st.rounds) return;
     if (!b.classList.contains("sure")) {
       b.classList.add("sure");
       b.textContent = "Yakin? Jadwal & poin kehapus";

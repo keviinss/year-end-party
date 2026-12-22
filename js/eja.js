@@ -191,13 +191,12 @@
       n = done(),
       pt = points(),
       rem = remote();
-    // acak cuma 1x: acak lagi = reset dulu, dan reset baru bisa setelah semua ronde dimainkan
+    // acak cuma 1x: acak lagi = reset ke awal dulu (reset boleh kapan aja, pakai konfirmasi)
     $("#ejnew").classList.add("ghost");
     $("#ejnew").disabled = true;
     $("#ejnew").textContent = "🎲 Udah diacak";
-    $("#ejnew").title = "Jadwal cuma bisa diacak 1x. Acak lagi setelah semua ronde beres & di-reset.";
-    $("#ejreset").disabled = !allDone();
-    $("#ejreset").title = allDone() ? "" : `Reset baru bisa setelah ${ROUNDS} ronde beres`;
+    $("#ejnew").title = "Jadwal cuma bisa diacak 1x. Mau acak lagi? Reset ke awal dulu.";
+    $("#ejreset").disabled = false;
     $("#ejundo").disabled = !decided() || !!st.final;
     ["#ejundo", "#ejnew", "#ejreset", "#ejrelock"].forEach((s) => ($(s).hidden = rem));
     $("#ejtake").hidden = !rem;
@@ -435,7 +434,7 @@
     newPlan();
   });
   $("#ejreset").addEventListener("click", (e) => {
-    if (!st.rounds || remote() || !allDone()) return; // reset cuma setelah semua ronde dimainkan
+    if (!st.rounds || remote()) return; // HP wasit lagi pegang kendali: ambil alih monitor dulu
     sure(e.currentTarget, "Yakin? Jadwal, poin & hukuman kehapus", () => "↺ Reset ke awal", () => {
       e.currentTarget.textContent = "↺ Reset ke awal";
       st = fresh();
