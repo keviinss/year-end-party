@@ -257,7 +257,7 @@
           <small>${duel > 1 ? `<b class="ej-again">🔁 Duel ke-${duel}</b> (dua tim salah, ulang pakai kata baru) · ` : ""}Giliran Tim ${"AB"[tr.t]} · mulai dari <b>${esc(ord[0])}</b></small>
           ${
             tr.shown
-              ? `<div class="ej-big" aria-live="polite">${esc(tr.word)}</div>
+              ? `<div class="ej-big" aria-label="${esc(tr.word)}">${[...tr.word].map((c, j) => `<span${now && j === at % tr.word.length ? ' class="on"' : ""}>${esc(c)}</span>`).join("")}</div>
                  <div class="ej-cur${now ? "" : " end"}">${now ? `<b>${esc(now[0])}</b><span><i>Sekarang:</i> ${esc(now[1])} <small>· huruf ke-${at + 1} dari ${L2}</small></span>` : `<b>✓</b><span>Semua huruf udah dieja!</span>`}</div>
                  ${pass("Putaran 1 · maju", p1, 0, at)}${pass("Putaran 2 · dibalik, lanjut dari yang terakhir", p2, p1.length, at)}`
               : rem
