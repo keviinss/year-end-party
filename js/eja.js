@@ -232,6 +232,8 @@
           L2 = tr.word.length * 2,
           at = Math.min(tr.p || 0, L2),
           now = at < L2 ? [...p1, ...p2][at] : null;
+        // sorotan kuning ikut jalan: sebelum Mulai = yang mulai duluan, habis itu = yang lagi ngeja huruf sekarang
+        const who = tr.shown ? (now ? now[1] : null) : ord[0];
         const side = (t) => {
           const was = prev && prev.t === t ? prev : null;
           return `<div class="est-team t${t}${tr.t === t ? " ej-turn" : was ? (was.ok ? " won" : " lost") : " ej-wait"}">
@@ -242,7 +244,7 @@
                 ? `<span class="est-win">${was.ok ? "✅ Benar +1" : "❌ Salah 0"} · ${esc(was.word)}</span>`
                 : '<span class="ej-next">⏳ Habis ini</span>'
           }</div>
-          <div class="est-mem">${(tr.t === t ? ord : team(r, t)).map((p, j) => chip(p, tr.t === t && !j ? " ej-start" : "")).join("")}</div>
+          <div class="est-mem">${(tr.t === t ? ord : team(r, t)).map((p, j) => chip(p, tr.t === t && p === who ? " ej-start" : "")).join("")}</div>
         </div>`;
         };
         $("#ejnow").innerHTML = `
@@ -461,7 +463,26 @@
   document.body.append(ov);
   let ovT = [],
     spinning = false;
+  // lagu romantis pas pasangan maju, langsung dari reff (detik dari "paling sering diputar ulang" YouTube)
+  const LOVE = [
+    { id: "cRi-x2r88no", at: 133, t: "Here's Your Perfect", a: "Jamie Miller", loop: true },
+    { id: "syFZfO_wfMQ", at: 38, t: "Night Changes", a: "One Direction", loop: true },
+  ];
+  let loveOn = false;
+  const M = () => window.YEPMusic;
+  // pasangan ke-i dapet lagu beda; urutannya "acak" dari waktu undian (tetap sama kalau di-refresh)
+  const lovePlay = (i) => {
+    const f = st.final;
+    if (!f) return;
+    loveOn = !!M()?.jogetStart(null, LOVE[(Math.floor(f.at / 1000) + i) % LOVE.length]);
+  };
+  const loveFade = () => loveOn && M()?.jogetStop();
+  const loveEnd = () => {
+    if (loveOn) M()?.jogetEnd();
+    loveOn = false;
+  };
   const closeOv = () => {
+    loveEnd();
     ovT.forEach(clearTimeout);
     ovT = [];
     spinning = false;
@@ -533,6 +554,7 @@
       const r = row.getBoundingClientRect();
       Y.burst?.(r.left + r.width / 2, r.top + r.height / 2, 30, 120);
       $("#ejovnx").hidden = !more;
+      lovePlay(animIdx);
     });
   };
   const PAIR_MS = PUN_MS + 900;
@@ -570,6 +592,7 @@
     if (!f || f.step >= f.pairs.length - 1 || spinning || Date.now() - f.rev[f.rev.length - 1] < PAIR_MS) return false;
     f.step++;
     f.rev.push(Date.now());
+    loveFade(); // lagu pasangan tadi dipelanin, lagu baru mulai pas nama pasangan berikutnya keluar
     save();
     render();
     showPun(f.step);

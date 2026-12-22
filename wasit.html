@@ -178,9 +178,13 @@
         font-weight: 800;
         font-size: 14px;
       }
-      .ord span:first-child {
+      .ord span {
+        transition: background 0.25s, color 0.25s, transform 0.25s;
+      }
+      .ord span.cur {
         background: var(--gold);
         color: #10231c;
+        transform: scale(1.08);
       }
       .word {
         text-align: center;
@@ -557,12 +561,13 @@
           // balasan monitor yang telat jangan bikin sorotannya mundur
           if (Date.now() - localAt > 2500) ptr = v.p || 0;
           const L = v.seq.length,
+            who = !v.shown ? v.team[0] : ptr < L ? v.seq[ptr][1] : null,
             head = `<div class="card">
               <div class="top"><span>Ronde <b>${v.round}</b> / ${v.total}</span><span>🧑‍⚖️ Wasit: <b>${esc(v.w)}</b></span></div>
               <div class="turn">${v.duel > 1 ? `🔁 Duel ke-${v.duel} · ` : ""}Giliran Tim ${v.t}</div>
               ${v.duel > 1 ? `<div class="prev">Duel tadi dua tim salah, ulang pakai kata baru sampai ada yang bener.</div>` : ""}
               ${v.prev ? `<div class="prev">Tadi Tim ${v.prev.t}: ${v.prev.ok ? "✅ Benar +1" : "❌ Salah 0"} (${esc(v.prev.word)})</div>` : ""}
-              <div class="ord">${v.team.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
+              <div class="ord">${v.team.map((p) => `<span${p === who ? ' class="cur"' : ""}>${esc(p)}</span>`).join("")}</div>
             </div>${undoBar()}`;
           if (!v.shown) {
             app.innerHTML = `${head}

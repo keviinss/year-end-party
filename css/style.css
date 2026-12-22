@@ -8578,9 +8578,15 @@ dialog.tl-pw {
   font-weight: 700;
   color: var(--mute);
 }
-.ej-now .est-chip.ej-start {
-  outline: 2px solid var(--gold);
+.ej-now .est-chip {
+  transition: outline-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  outline: 2px solid transparent;
   outline-offset: 1px;
+}
+.ej-now .est-chip.ej-start {
+  outline-color: var(--gold);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(255, 200, 80, 0.25);
 }
 .ej-word {
   margin-top: 12px;

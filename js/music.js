@@ -9,6 +9,7 @@
     NY_AT = 67, // menit 1.07 pas angka 10 muncul -> menit 1.17 pas 00.00
     JOGET_VID = "st3Oo1Zf7x0", // Cita Citata - Goyang Dumang, buat hukuman joget estafet
     JOGET_SEC = 95, // diputar 0.00 - 1.35
+    JOGET = { id: JOGET_VID, at: 0, end: JOGET_SEC, t: "Goyang Dumang", a: "Cita Citata" },
     KEY = "yep-music",
     VOL = 70;
   const btn = document.getElementById("music");
@@ -26,6 +27,7 @@
     fadeT = 0,
     mode = "main", // "main" = We Like To Party, "ny" = lagu hitung mundur tahun baru, "joget" = hukuman estafet
     jogetCb = null, // dipanggil sekali pas lagu joget beneran mulai bunyi
+    jog = JOGET, // lagu hukuman yang lagi diputar (joget estafet / lagu romantis spelling kata)
     tebakCb = null, // game tebak lagu: dikabarin "play" / "pause" / "end" / "error"
     // YouTube macet (buffering terus) kalau dijeda pas lagi loading / habis loncat.
     // Jadi kalau minta jeda pas loading: dibisuin dulu, tunggu sampai muter, baru dijeda
@@ -53,8 +55,8 @@
   const render = () => {
     // mode tebak: judulnya dirahasiain, kan lagi ditebak
     title.textContent =
-      mode === "ny" ? "A Sky Full of Stars" : mode === "joget" ? "Goyang Dumang" : mode === "tebak" ? "🎵 Tebak lagu" : "We Like To Party";
-    artist.textContent = mode === "ny" ? "Coldplay" : mode === "joget" ? "Cita Citata" : mode === "tebak" ? "???" : "Keebo";
+      mode === "ny" ? "A Sky Full of Stars" : mode === "joget" ? jog.t : mode === "tebak" ? "🎵 Tebak lagu" : "We Like To Party";
+    artist.textContent = mode === "ny" ? "Coldplay" : mode === "joget" ? jog.a : mode === "tebak" ? "???" : "Keebo";
     btn.classList.toggle("on", audible());
     btn.classList.toggle("mut", playing && muted);
     btn.classList.toggle("wait", wantPlay && !playing && !failed);
@@ -233,7 +235,8 @@
     },
     // hukuman joget: "Goyang Dumang" dari 0.00 sampai 1.30, full volume.
     // onPlay dipanggil begitu lagunya beneran bunyi (biar timer di layar mulai barengan)
-    jogetStart(onPlay) {
+    // song (opsional) = { id, at, end?, t, a, loop? }: default Goyang Dumang. loop = habis, balik ke detik `at`
+    jogetStart(onPlay, song) {
       if (!ready || failed) return false;
       clearInterval(nyLoop);
       clearInterval(fadeT);
@@ -241,11 +244,12 @@
       syncMute = false;
       mode = "joget";
       jogetCb = onPlay || null;
+      jog = song || JOGET;
       muted = false;
       target = 100;
       player.unMute();
       player.setVolume(100);
-      player.loadVideoById({ videoId: JOGET_VID, startSeconds: 0, endSeconds: JOGET_SEC });
+      player.loadVideoById(jog.end ? { videoId: jog.id, startSeconds: jog.at, endSeconds: jog.end } : { videoId: jog.id, startSeconds: jog.at });
       render();
       return true;
     },
@@ -396,6 +400,10 @@
           }
           if (e.data === YT.PlayerState.ENDED) {
             if (mode === "ny") player.seekTo(NY_AT, true);
+            else if (mode === "joget" && jog.loop) {
+              player.seekTo(jog.at, true);
+              player.playVideo();
+            }
             else if (mode === "main") player.playVideo();
           }
           if (audible() !== was) emit();
