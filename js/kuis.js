@@ -439,7 +439,12 @@
   $("#kz").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || !open) return;
-    if (b.id === "kzstart") startGame();
+    if (b.id === "kzstart") {
+      // belum semua masuk: tanya dulu (yang telat tetep bisa ikut, tapi soal yang kelewat = 0)
+      const miss = PEOPLE.filter((p) => !(owner[p] && online(p)));
+      if (miss.length && !confirm(`Masih ada ${miss.length} orang yang belum masuk:\n${miss.join(", ")}\n\nKalau mereka masuk telat, soal yang kelewat dihitung 0.\nTetap mulai kuis?`)) return;
+      startGame();
+    }
     else if (b.id === "kzbrkgo") endBreak();
     else if (b.id === "kzbrk5" && st.ph === "break") {
       st.brk += 5 * 60000;

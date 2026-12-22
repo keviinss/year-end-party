@@ -185,6 +185,8 @@
     drawPlayer();
     pub();
   };
+  let loadT = 0,
+    stuck = false; // lagu tadi nggak mau mulai sendiri
   const playCur = (at = START_AT) => {
     const s = SONGS[st.order[st.cur]];
     loaded = st.order[st.cur];
@@ -196,7 +198,19 @@
       return pub();
     }
     pl = "loading";
+    stuck = false;
     drawPlayer();
+    // nggak mulai-mulai (mis. habis monitor di-refresh & lanjut otomatis, browser nolak putar bersuara
+    // sebelum layar disentuh): munculin tombol putar lagi biar host tinggal tap
+    clearTimeout(loadT);
+    const want = st.cur;
+    loadT = setTimeout(() => {
+      if (pl !== "loading" || st.cur !== want) return;
+      pl = "idle";
+      stuck = true;
+      drawPlayer();
+      pub();
+    }, 7000);
   };
   const stopCd = () => {
     clearInterval(cdT);
@@ -204,6 +218,8 @@
     drawCd();
   };
   const stopPlayer = () => {
+    clearTimeout(loadT);
+    stuck = false;
     clearTimeout(retryT);
     retryT = 0;
     stopCd();
@@ -274,7 +290,8 @@
         ? `<p class="tl-err">Lagunya nggak bisa diputar di sini 😕 (pemutar belum siap / videonya dikunci)</p><button type="button" class="btn ghost" id="tlplaybtn">🔄 Coba lagi</button
           ><a class="btn ghost" href="${yt(s)}" target="_blank" rel="noopener">▶️ Buka di YouTube</a
           ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya</button>`
-        : `<button type="button" class="btn" id="${main[0]}"${pl === "loading" || pl === "count" ? " disabled" : ""}>${main[1]}</button
+        : (stuck && pl === "idle" ? `<p class="tl-err">Lagunya belum mau muter sendiri 😕 Tekan <b>▶️ Putar lagu</b>.</p>` : "") +
+          `<button type="button" class="btn" id="${main[0]}"${pl === "loading" || pl === "count" ? " disabled" : ""}>${main[1]}</button
           ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya</button
           ><button type="button" class="btn ghost" id="tlfwd"${pl === "play" || pl === "pause" ? "" : " disabled"}>⏩ +10 dtk</button>`;
   };
@@ -498,6 +515,9 @@
     const t = e.target.closest("button");
     if (!t) return;
     if (t.id === "tlstart") {
+      // belum semua HP masuk: tanya dulu
+      const miss = PEOPLE.filter((p) => !(owner[p] && online(p)));
+      if (!buzzOn ? !confirm("Room HP belum dibuka, jadi belum ada HP yang masuk.\nTetap mulai tanpa HP? (✋ cuma bisa dari monitor)") : miss.length && !confirm(`Masih ada ${miss.length} orang yang belum masuk:\n${miss.join(", ")}\n\nMereka tetap bisa masuk nanti, tapi lagu yang udah lewat nggak bisa diulang.\nTetap mulai?`)) return;
       st = { ...blank(), order: deal(), hist: st.hist };
     } else if (t.id === "tlshow") {
       st.open = !st.open;
