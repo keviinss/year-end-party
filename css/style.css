@@ -715,6 +715,9 @@ nav .links {
 .col-9 {
   --c: #ffa3b8;
 }
+.col-10 {
+  --c: #8fb8ff;
+}
 /* pengacak tim */
 .fmt {
   margin: 4px 0 16px;

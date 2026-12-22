@@ -131,7 +131,7 @@
   st.hist = st.hist.filter((h) => PEOPLE.includes(h[0]));
   const save = () => store.set(KEY, st);
 
-  // semua 10 orang ikut nebak (juara 1 dapet hadiah), nggak ada wasit / dok
+  // semua orang ikut nebak (juara 1 dapet hadiah), nggak ada wasit / dok
   const players = () => PEOPLE.slice();
   const points = () => {
     const pt = Object.fromEntries(players().map((p) => [p, 0]));
@@ -778,7 +778,7 @@
         total: PLAY,
         cd: cdEnd ? Math.max(0, cdEnd - performance.now()) : 0,
         lock: ans
-          ? { who: ans.who, left: Math.max(0, ans.end - performance.now()), over: ans.over, order: (ans.order || []).slice(0, 10) }
+          ? { who: ans.who, left: Math.max(0, ans.end - performance.now()), over: ans.over, order: (ans.order || []).slice(0, PEOPLE.length) }
           : pend.length
             ? { pending: true, who: "", left: 0, over: false, order: [], tapped: pend.map((x) => x.who) } // langsung kunci semua HP
             : null,

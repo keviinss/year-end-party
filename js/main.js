@@ -37,8 +37,9 @@
     "Andri",
     "Resna",
     "Piyik",
+    "Fabian",
   ];
-  const NCOL = 10; // jumlah warna avatar, didefinisikan di css/style.css (.col-0 … .col-9)
+  const NCOL = 11; // jumlah warna avatar, didefinisikan di css/style.css (.col-0 … .col-10)
   // WIB = UTC+7
   const wib = (y, mo, d, h, mi) => Date.UTC(y, mo, d, h - 7, mi || 0);
   const START = wib(2026, 11, 31, 15),

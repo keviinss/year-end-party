@@ -1,4 +1,4 @@
-// Estafet sedotan 5 ronde: tim diacak tiap ronde, wasit & dokumentasi giliran (semua kebagian tepat 1x),
+// Estafet sedotan: 1 ronde per orang (11 ronde), tiap ronde 1 wasit giliran (semua kebagian tepat 1x) & sisanya 5 vs 5,
 // poin per orang (tim menang = +1 tiap anggotanya), 4 poin terendah kena hukuman joget berpasangan (2 pasang)
 // diiringi "Goyang Dumang" (lagunya diputar lewat js/music.js).
 (() => {
@@ -7,11 +7,16 @@
   if (!Y || !FX || !document.getElementById("est")) return;
   const { $, esc, store, face, NCOL } = Y;
   const KEY = "yep-estafet",
-    ROUNDS = 5,
     LOSERS = 4,
     JOGET_MS = 95000; // 1.35, sama dengan potongan lagu Goyang Dumang
   const PEOPLE = Y.PEOPLE.slice();
   const idx = (n) => PEOPLE.indexOf(n);
+  // jumlah peserta ganjil: tiap ronde 1 wasit, sisanya dibagi 2 tim sama besar.
+  // Ronde = jumlah orang, jadi semua PASTI jadi wasit tepat 1x & main jumlah ronde yang sama.
+  const N = PEOPLE.length,
+    ROUNDS = N,
+    PLAY = N - 1, // yang main tiap ronde
+    TEAM = PLAY / 2; // 5 vs 5
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // angka acak 0..n-1 yang adil: pakai crypto (bukan Math.random) + buang sisa biar nggak ada angka yang lebih sering keluar
@@ -33,20 +38,23 @@
   };
 
   // ---------- jadwal yang adil ----------
-  // 1) urutan acak -> ronde r: wasit = urutan[2r], dok = urutan[2r+1]. Jadi semua orang PASTI jadi wasit/dok tepat 1x
-  //    dan main tepat 4 ronde (poin maksimal semua orang sama: 4).
-  // 2) 8 pemain tiap ronde dibagi 4 vs 4. Dari 35 cara bagi per ronde, dicari kombinasi 5 ronde yang paling merata:
-  //    nggak ada yang setim sama orang yang sama lebih dari 2x, dan sebanyak mungkin pasangan pernah setim.
+  // 1) urutan acak -> ronde r: wasit = urutan[r]. Jadi semua orang PASTI jadi wasit tepat 1x
+  //    dan main tepat ROUNDS-1 ronde (poin maksimal semua orang sama).
+  // 2) pemain tiap ronde dibagi 2 tim sama besar. Dari semua cara bagi per ronde, dicari kombinasi yang paling merata:
+  //    seminimal mungkin setim sama orang yang sama berkali-kali, dan lawan juga ganti-ganti.
   const SPLITS = [];
-  for (let m = 0; m < 256; m++) if (m & 1 && [...Array(8)].reduce((c, _, k) => c + ((m >> k) & 1), 0) === 4) SPLITS.push(m); // 35 cara
-  const N = PEOPLE.length;
+  for (let m = 0; m < 1 << PLAY; m++) {
+    let c = 0;
+    for (let k = 0; k < PLAY; k++) c += (m >> k) & 1;
+    if (m & 1 && c === TEAM) SPLITS.push(m); // 126 cara buat 5 vs 5
+  }
   const planScore = (play, sp) => {
     const tm = new Array(N * N).fill(0),
       op = new Array(N * N).fill(0);
     sp.forEach((m, r) => {
       const pl = play[r];
-      for (let i = 0; i < 8; i++)
-        for (let j = i + 1; j < 8; j++) {
+      for (let i = 0; i < PLAY; i++)
+        for (let j = i + 1; j < PLAY; j++) {
           const a = Math.min(pl[i], pl[j]),
             b = Math.max(pl[i], pl[j]);
           if (((m >> i) & 1) === ((m >> j) & 1)) tm[a * N + b]++;
@@ -76,20 +84,29 @@
     return (
       rounds.length === ROUNDS &&
       rounds.every((r) => {
-        const all = [...r.a, ...r.b, r.w, r.d];
-        if (r.a.length !== 4 || r.b.length !== 4 || new Set(all).size !== N || !all.every((p) => p in role)) return false;
+        const all = [...r.a, ...r.b, r.w];
+        if (r.a.length !== TEAM || r.b.length !== TEAM || new Set(all).size !== N || !all.every((p) => p in role)) return false;
         role[r.w]++;
-        role[r.d]++;
         [...r.a, ...r.b].forEach((p) => plays[p]++);
         return true;
       }) &&
       PEOPLE.every((p) => role[p] === 1 && plays[p] === ROUNDS - 1)
     );
   };
+  // tiap pasangan setim minimal TM_MIN x & maksimal TM_MAX x (rata-ratanya 4x dari 10 ronde)
+  const TM_MIN = 3,
+    TM_MAX = 5;
+  const teamOK = (rounds) => {
+    const c = {};
+    rounds.forEach((r) =>
+      [r.a, r.b].forEach((t) => t.forEach((x, i) => t.slice(i + 1).forEach((y) => (c[[x, y].sort().join()] = (c[[x, y].sort().join()] || 0) + 1)))),
+    );
+    return PEOPLE.every((x, i) => PEOPLE.slice(i + 1).every((y) => (c[[x, y].sort().join()] || 0) >= TM_MIN && c[[x, y].sort().join()] <= TM_MAX));
+  };
   const makePlan = () => {
     for (;;) {
       const order = shuffle(PEOPLE),
-        play = Array.from({ length: ROUNDS }, (_, r) => shuffle(PEOPLE.filter((p) => p !== order[2 * r] && p !== order[2 * r + 1]).map(idx)));
+        play = Array.from({ length: ROUNDS }, (_, r) => shuffle(PEOPLE.filter((p) => p !== order[r]).map(idx)));
       let best = null,
         bs = Infinity;
       for (let rs = 0; rs < 24; rs++) {
@@ -126,9 +143,9 @@
         const t = [[], []];
         pl.forEach((pi, k) => t[(best[r] >> k) & 1 ? 0 : 1].push(PEOPLE[pi]));
         const [a, b] = rnd(2) ? t : [t[1], t[0]]; // tim A / B juga diacak
-        return { a, b, w: order[2 * r], d: order[2 * r + 1], win: null };
+        return { a, b, w: order[r], win: null };
       });
-      if (fairOK(rounds)) return { rounds, final: null };
+      if (fairOK(rounds) && teamOK(rounds)) return { rounds, final: null };
     }
   };
 
@@ -175,13 +192,13 @@
       (_, i) => `<li class="est-round q" style="--i:${i}">
           <div class="est-rh">
             <b>Ronde ${i + 1}</b>
-            <span class="est-roles"><span class="rw">🧑‍⚖️ Wasit: <b>???</b></span><span class="rd">📸 Dok: <b>???</b></span></span>
+            <span class="est-roles"><span class="rw">🧑‍⚖️ Wasit: <b>???</b></span></span>
           </div>
           <div class="est-vs">${[0, 1]
             .map(
               (t) => `<div class="est-team t${t}">
               <div class="est-th"><b>Tim ${"AB"[t]}</b></div>
-              <div class="est-mem">${qchip.repeat(4)}</div>
+              <div class="est-mem">${qchip.repeat(TEAM)}</div>
               <button type="button" class="est-pick" disabled>Tim ${"AB"[t]} menang</button>
             </div>`,
             )
@@ -189,11 +206,11 @@
         </li>`,
     ).join("");
     $("#estrank").innerHTML = PEOPLE.map(
-      () => `<li class="q">${QAV}<span class="est-nm">???</span><span class="est-dots">${"<i></i>".repeat(4)}</span><b class="est-pt">–</b></li>`,
+      () => `<li class="q">${QAV}<span class="est-nm">???</span><span class="est-dots">${"<i></i>".repeat(ROUNDS - 1)}</span><b class="est-pt">–</b></li>`,
     ).join("");
     $("#estgo").disabled = true;
     $("#estreset").disabled = true;
-    $("#estnew").textContent = "🎲 Acak jadwal 5 ronde";
+    $("#estnew").textContent = `🎲 Acak jadwal ${ROUNDS} ronde`;
     $("#estnew").classList.remove("ghost");
     $("#estmsg").textContent = "Semua masih rahasia 🤫 Tekan acak bareng-bareng biar adil, nanti wajahnya muncul.";
   };
@@ -223,7 +240,7 @@
         return `<li class="est-round${i === cur ? " now" : ""}${r.win !== null ? " fin" : ""}" style="--i:${i}">
           <div class="est-rh">
             <b>Ronde ${i + 1}</b>
-            <span class="est-roles"><span class="rw">🧑‍⚖️ Wasit: <b data-n="${esc(r.w)}">${esc(r.w)}</b></span><span class="rd">📸 Dok: <b data-n="${esc(r.d)}">${esc(r.d)}</b></span></span>
+            <span class="est-roles"><span class="rw">🧑‍⚖️ Wasit: <b data-n="${esc(r.w)}">${esc(r.w)}</b></span></span>
           </div>
           <div class="est-vs">${team(0, r.a)}<span class="est-x">VS</span>${team(1, r.b)}</div>
         </li>`;
@@ -240,7 +257,7 @@
           fin = st.final && st.final.includes(p);
         return `<li class="${hot ? "hot" : ""}${fin ? " out" : ""}">
           ${av(p)}<span class="est-nm">${esc(p)}</span>
-          <span class="est-dots" aria-label="${pt[p]} poin dari ${played(p)} main">${Array.from({ length: 4 }, (_, k) => `<i class="${k < pt[p] ? "on" : ""}"></i>`).join("")}</span>
+          <span class="est-dots" aria-label="${pt[p]} poin dari ${played(p)} main">${Array.from({ length: ROUNDS - 1 }, (_, k) => `<i class="${k < pt[p] ? "on" : ""}"></i>`).join("")}</span>
           <b class="est-pt">${pt[p]}</b>${hot ? '<span class="est-fire" aria-hidden="true">🔥</span>' : ""}
         </li>`;
       })
@@ -298,7 +315,7 @@
     roll();
   });
 
-  // animasi acak: nama & wajah muter cepat, lalu berhenti satu-satu dari ronde 1 sampai 5
+  // animasi acak: nama & wajah muter cepat, lalu berhenti satu-satu dari ronde pertama sampai terakhir
   const roll = () => {
     const list = $("#estrounds"),
       slots = [...list.querySelectorAll("[data-n]")];
