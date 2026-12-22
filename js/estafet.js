@@ -149,6 +149,9 @@
     }
   };
 
+  // dipakai juga sama game Spelling kata (js/eja.js): jadwal wasit & tim yang sama adilnya
+  window.YEPFair = { makePlan: () => makePlan().rounds, fairOK, teamOK, shuffle, rnd, TEAM, ROUNDS };
+
   let st = store.get(KEY, null);
   const valid = (s) => s && Array.isArray(s.rounds) && fairOK(s.rounds) && s.rounds.every((r) => r.win === null || r.win === 0 || r.win === 1);
   // default: belum diacak, semua slot masih "?" sampai tombol acak ditekan

@@ -569,7 +569,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       "Siapa yang paling heboh pas tahun baru?",
       "Siapa yang paling sering minta difotoin?",
       "Siapa yang paling jago nyanyi?",
-      "Siapa yang bakal ketahuan duluan pas werewolf?",
+      "Siapa yang paling sering keceplosan pas spelling kata?",
       "Siapa yang paling ngaret?",
       "Siapa yang paling ribet packing?",
       "Siapa yang paling nggak kuat dingin?",
@@ -647,7 +647,8 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       '<circle cx="18" cy="40" r="8" fill="#ffd166"/><circle cx="42" cy="34" r="8" fill="#ffd166"/><path d="M24 40V12l26-6v28" stroke="#ffd166" stroke-width="5" fill="none"/>',
     straw:
       '<rect x="10" y="20" width="36" height="8" rx="4" transform="rotate(-25 28 24)" fill="#ff7a45"/><rect x="14" y="34" width="36" height="8" rx="4" transform="rotate(-25 32 38)" fill="#7fe3e0"/><circle cx="46" cy="14" r="5" fill="#f3f1e8"/>',
-    wolf: '<circle cx="28" cy="28" r="22" fill="#c6a5ff"/><path d="M14 24l6-14 6 10h4l6-10 6 14-14 18z" fill="#10231c"/>',
+    spell:
+      '<rect x="4" y="14" width="22" height="28" rx="6" fill="#c6a5ff"/><rect x="30" y="14" width="22" height="28" rx="6" fill="#c6a5ff" opacity=".7"/><path d="M9 36l6-16 6 16M11 31h8M36 20v16h5a4 4 0 0 0 0-8h-5 4a4 4 0 0 0 0-8z" stroke="#10231c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     quiz: '<circle cx="28" cy="25" r="19" fill="#5fb878"/><path d="M21 20a7 7 0 1 1 10 6c-2 1-3 2-3 5" stroke="#10231c" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="38" r="3.2" fill="#10231c"/><rect x="21" y="45" width="14" height="6" rx="3" fill="#ffd166"/>',
   };
   const GAMES = [
@@ -666,11 +667,11 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       "Oper barang pakai sedotan di mulut, tim tercepat sampai ujung menang.",
     ],
     [
-      "Werewolf",
-      "Kartu",
-      "wolf",
+      "Spelling kata",
+      "TV villa",
+      "spell",
       "Indoor",
-      "Werewolf vs warga. Cocok buat malam sebelum renungan.",
+      "Duel 5 lawan 5 ngeja kata jebakan 1 huruf per orang, maju lalu balik. Tiap tim yang bener +1.",
     ],
     [
       "Siapa Pintar",
@@ -776,91 +777,6 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 3500,
     );
   });
-  // werewolf
-  const ROLES = {
-    Werewolf:
-      "Bangun tiap malam, pilih satu warga buat dimangsa. Jangan ketahuan!",
-    Peramal: "Tiap malam boleh cek satu orang: werewolf atau bukan.",
-    Pelindung: "Tiap malam pilih satu orang buat dilindungi dari werewolf.",
-    Warga: "Cari werewolf-nya lewat diskusi, voting tiap siang.",
-  };
-  let roles = {},
-    seen = new Set();
-  const RICO = { Werewolf: "🐺", Peramal: "🔮", Pelindung: "🛡️", Warga: "🧑‍🌾" };
-  const wprog = () => {
-    const n = PEOPLE.length;
-    $("#wseen").textContent =
-      seen.size >= n ? "Semua udah lihat peran. Malam dimulai... 🌕" : `${seen.size}/${n} udah lihat peran`;
-    $("#wbar").style.width = (seen.size / n) * 100 + "%";
-    $(".wpanel").classList.toggle("ready", seen.size >= n);
-  };
-  // peran disimpan biar nggak keacak ulang kalau halaman ke-refresh di tengah game
-  const saveWolf = () => store.set("yep-wolf", { roles, seen: [...seen] });
-  const redeal = (dealt, keep) => {
-    const n = PEOPLE.length,
-      w = n >= 9 ? 2 : 1,
-      list = [...Array(w).fill("Werewolf"), "Peramal", "Pelindung"];
-    while (list.length < n) list.push("Warga");
-    const old = keep && store.get("yep-wolf", null);
-    if (old && old.roles && PEOPLE.every((p) => ROLES[old.roles[p]])) {
-      roles = old.roles;
-      seen = new Set((old.seen || []).filter((p) => PEOPLE.includes(p)));
-    } else {
-      const sh = shuffle(list);
-      roles = {};
-      PEOPLE.forEach((p, i) => (roles[p] = sh[i]));
-      seen = new Set();
-    }
-    saveWolf();
-    window.dispatchEvent(new Event("yep-wolf"));
-    $("#wcomp").textContent = `Komposisi ${n} pemain. Arahin kursor / tap badge buat lihat tugas tiap peran.`;
-    $("#wroles").innerHTML = [
-      ["Werewolf", w],
-      ["Peramal", 1],
-      ["Pelindung", 1],
-      ["Warga", n - w - 2],
-    ]
-      .map(
-        ([r, c], i) =>
-          `<span class="wr" style="--i:${i}" data-tip="${esc(ROLES[r])}" tabindex="0"><b>${RICO[r]}</b>${r} ×${c}</span>`,
-      )
-      .join("");
-    drawWolf(dealt);
-    wprog();
-  };
-  const drawWolf = (dealt) => {
-    $("#wolf").innerHTML = PEOPLE.map(
-      (p, i) =>
-        `<button class="chip wc${seen.has(p) ? " seen" : ""}${dealt ? " dealt" : ""}" style="--i:${i}" data-p="${esc(p)}"><span class="wcard" aria-hidden="true">${seen.has(p) ? "✓" : "🂠"}</span>${esc(p)}</button>`,
-    ).join("");
-  };
-  $("#wolf").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b || b.classList.contains("flip")) return;
-    const p = b.dataset.p;
-    $("#dn").textContent = "Peran " + p;
-    $("#dr").textContent = roles[p];
-    $("#dd2").textContent = ROLES[roles[p]];
-    $("#dlg").dataset.role = roles[p];
-    $("#dico").textContent = RICO[roles[p]];
-    const open = () => {
-      seen.add(p);
-      saveWolf();
-      drawWolf();
-      wprog();
-      const d = $("#dlg");
-      d.showModal ? d.showModal() : d.setAttribute("open", "");
-    };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return open();
-    b.classList.add("flip");
-    setTimeout(open, 380);
-  });
-  $("#dc").addEventListener("click", () => {
-    const d = $("#dlg");
-    d.close ? d.close() : d.removeAttribute("open");
-  });
-  $("#redeal").addEventListener("click", () => redeal(true));
-  redeal(false, true);
   // budget
   const rp = (v) => "Rp" + v.toLocaleString("id-ID");
   // iuran per orang, dicicil 3x: Okt, Nov, Des

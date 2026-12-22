@@ -9,11 +9,12 @@ Website acara Year End Party di villa Rumah Pun Pun, Megamendung, Bogor (31 Des 
 - Countdown otomatis: menuju keberangkatan → menuju tahun baru 2027 → sisa acara
 - Rundown 3 hari, acara yang sedang berlangsung ditandai otomatis saat hari H
 - Daftar peserta + pembagi wasit tiap game (semua main sendiri-sendiri cari poin)
-- Daftar games, roda pemilih game, dan pembagi peran Werewolf
+- Daftar games, roda pemilih game, dan game Spelling kata (11 ronde, 5 vs 5, wasit giliran)
 - Tebak lagu: bank 75 lagu (Indonesia + barat), tiap game diacak 50 lagu selang-seling Indo/barat, judul+penyanyi +2 / judul +1 / salah -1, poin paling kecil joget sendirian
 - Buzzer HP (buzz.html): scan QR di monitor, tap ✋ dari HP, yang duluan dapet 10 detik jawab (lewat broker MQTT publik HiveMQ)
 - Estafet sedotan 11 ronde (1 wasit giliran, 5 vs 5): tim diacak tiap ronde, poin per orang, 4 terbawah kena hukuman joget berpasangan (tim dibagi serata mungkin, undian pakai crypto)
 - Siapa Pintar: kuis 50 soal campur kategori (bank 159 soal terenkripsi, kebuka pakai password host), jawab A/B/C/D dari HP (kuis.html), gampang +1 / sedang +2 / susah +4 / salah -1, pindah tab = semua dibekukan & jawaban hangus
+- Spelling kata: duel 5 vs 5 tiap ronde (11 ronde, wasit giliran), opsional 1 HP wasit (wasit.html) buat lihat kata + huruf per orang & nilai Bener / Salah dari HP
 - Mode TV (tombol 📺 di navbar): jam, acara sekarang & berikutnya, hitung mundur ke 2027, skor — buat Smart TV villa
 - Mode malam tahun baru: 10 detik sebelum 00.00 WIB layar hitung mundur + kembang api muncul otomatis. Tes kapan aja lewat `?ny` di URL atau tombol tes di Mode TV
 - Iuran Rp900rb/orang (11 orang) dicicil 3x (Oktober, November, Desember)

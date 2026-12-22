@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#07130f" />
+    <title>HP Wasit · Spelling kata · YEP Puncak</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :root {
+        --ink: #f3f1e8;
+        --mute: #a9b8ae;
+        --gold: #ffd166;
+        --vio: #c6a5ff;
+        --green: #5fb878;
+        --red: #ff6f6f;
+        --line: rgba(255, 255, 255, 0.12);
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 50% -10%, rgba(198, 165, 255, 0.2), transparent 55%),
+          linear-gradient(#06130e, #0f2e3a 60%, #1a1030);
+        background-attachment: fixed;
+        overscroll-behavior: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      main {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 12px;
+        padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+      }
+      header b {
+        color: var(--vio);
+      }
+      .conn {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--line);
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .conn.ok {
+        color: #9ad1a8;
+        border-color: rgba(95, 184, 120, 0.5);
+      }
+      .conn.bad {
+        color: #ff9a9a;
+        border-color: rgba(255, 111, 111, 0.5);
+      }
+      #app {
+        display: grid;
+        align-content: start;
+        gap: 12px;
+      }
+      .center {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        text-align: center;
+        padding-top: 12vh;
+      }
+      .big-ic {
+        font-size: 64px;
+        line-height: 1;
+      }
+      h1 {
+        margin: 0;
+        font: 400 26px/1.2 "Dela Gothic One", sans-serif;
+      }
+      p {
+        margin: 0;
+        color: var(--mute);
+        line-height: 1.45;
+      }
+      p b {
+        color: var(--ink);
+      }
+      .btn {
+        font: 800 17px/1.1 inherit;
+        font-family: inherit;
+        color: #10231c;
+        background: var(--gold);
+        border: 0;
+        border-radius: 16px;
+        padding: 16px 18px;
+        width: 100%;
+        cursor: pointer;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn.ghost {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .btn.ok {
+        background: var(--green);
+        color: #06130e;
+      }
+      .btn.no {
+        background: var(--red);
+        color: #2a0707;
+        font-size: 22px;
+        padding: 20px;
+      }
+      .btn.go {
+        background: var(--vio);
+        font-size: 20px;
+        padding: 20px;
+      }
+      .card {
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--mute);
+      }
+      .top b {
+        color: var(--ink);
+      }
+      .turn {
+        font: 400 22px/1.2 "Dela Gothic One", sans-serif;
+        color: var(--vio);
+        margin-top: 6px;
+      }
+      .prev {
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .ord {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .ord span {
+        padding: 6px 10px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.07);
+        font-weight: 800;
+        font-size: 14px;
+      }
+      .ord span:first-child {
+        background: var(--gold);
+        color: #10231c;
+      }
+      .word {
+        text-align: center;
+        font: 400 clamp(28px, 10vw, 46px)/1.1 "Dela Gothic One", sans-serif;
+        letter-spacing: 0.08em;
+        color: var(--vio);
+        word-break: break-all;
+      }
+      .wsub {
+        text-align: center;
+        font-size: 13px;
+        color: var(--mute);
+        margin-top: 4px;
+      }
+      .now {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(198, 165, 255, 0.14);
+        border: 2px solid var(--vio);
+      }
+      .now .L {
+        font: 400 64px/1 "Dela Gothic One", sans-serif;
+        min-width: 64px;
+        text-align: center;
+        color: var(--gold);
+      }
+      .now .who {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .now small {
+        display: block;
+        color: var(--mute);
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .now.end .L {
+        color: var(--green);
+      }
+      .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .tiles h4 {
+        flex-basis: 100%;
+        margin: 6px 0 0;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      .tile {
+        display: grid;
+        justify-items: center;
+        min-width: 40px;
+        padding: 4px 4px 3px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .tile b {
+        font-size: 19px;
+        line-height: 1.1;
+      }
+      .tile i {
+        font-style: normal;
+        font-size: 9.5px;
+        color: var(--mute);
+        max-width: 52px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tile.done {
+        opacity: 0.4;
+      }
+      .tile.cur {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #10231c;
+      }
+      .tile.cur i {
+        color: #10231c;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .hint {
+        font-size: 12.5px;
+        text-align: center;
+      }
+      .res {
+        text-align: center;
+        font-weight: 800;
+      }
+      .flash {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: grid;
+        place-items: center;
+        font: 400 40px/1.2 "Dela Gothic One", sans-serif;
+        text-align: center;
+        pointer-events: none;
+        white-space: pre-line;
+        animation: fl 1.1s ease-out forwards;
+      }
+      .flash.no {
+        background: rgba(255, 111, 111, 0.35);
+      }
+      .flash.ok {
+        background: rgba(95, 184, 120, 0.35);
+      }
+      @keyframes fl {
+        0% {
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      input {
+        font: 800 22px/1 inherit;
+        font-family: inherit;
+        text-align: center;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>🧑‍⚖️ <b>HP Wasit</b> · Spelling kata</span>
+        <span class="conn" id="conn">…</span>
+      </header>
+      <div id="app"></div>
+    </main>
+    <script src="https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js"></script>
+    <script>
+      // HP wasit Spelling kata: cuma 1 HP (dioper ke wasit tiap ronde). Kata & urutan huruf dikirim monitor ke topik
+      // pribadi HP ini; dari sini wasit tekan Mulai / ✅ Bener / ❌ Salah, monitor yang nyimpen & ngitung poin.
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const BROKERS = [
+          { url: "wss://broker.emqx.io:8084/mqtt" },
+          { url: "wss://broker.hivemq.com:8884/mqtt" },
+          { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" },
+        ];
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+        const qs = new URLSearchParams(location.search);
+        let room = (qs.get("r") || localStorage.getItem("yep-was-room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        let myId = localStorage.getItem("yep-was-id");
+        if (!myId) {
+          myId = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem("yep-was-id", myId);
+        }
+        const fp = (id) => {
+          let h = 0x811c9dc5;
+          for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+          return h.toString(36);
+        };
+        const myFp = fp(myId);
+        const T = (k) => `yep-eja/${room}/${k}`;
+        let racers = [],
+          pub = null, // kondisi umum (room hidup / HP siapa yang dipegang)
+          v = null, // data pribadi: ronde, kata, urutan huruf
+          kicked = false,
+          ptr = 0,
+          ptrKey = "",
+          sent = "", // aksi terakhir yang dikirim (biar tombol nggak kepencet 2x)
+          hbT = 0;
+
+        const conn = (txt, cls) => {
+          $("#conn").textContent = txt;
+          $("#conn").className = "conn " + (cls || "");
+        };
+        const send = (k, extra) => {
+          const body = JSON.stringify({ id: myId, ...extra });
+          racers.forEach((c) => c.connected && c.publish(T(k), body, { qos: 1 }));
+        };
+        const flash = (txt, cls) => {
+          const d = document.createElement("div");
+          d.className = "flash " + cls;
+          d.textContent = txt;
+          document.body.append(d);
+          setTimeout(() => d.remove(), 1200);
+        };
+
+        const draw = () => {
+          const app = $("#app");
+          if (!room) {
+            app.innerHTML = `<form class="center" id="codef"><div class="big-ic">🔤</div><h1>Masukin kode room</h1><p>Kodenya ada di monitor, di bawah QR HP wasit.</p><input id="codei" maxlength="8" autocomplete="off" /><button class="btn">Masuk</button></form>`;
+            $("#codef").onsubmit = (e) => {
+              e.preventDefault();
+              const c = $("#codei").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+              if (c.length < 4) return;
+              room = c;
+              start();
+            };
+            return;
+          }
+          if (kicked) {
+            app.innerHTML = `<div class="center"><div class="big-ic">🚫</div><h1>HP ini dilepas host</h1><p>HP wasit udah dilepas dari monitor. Kalau mau dipakai lagi, scan ulang QR-nya.</p><button class="btn" id="again">Sambung lagi</button></div>`;
+            $("#again").onclick = () => {
+              kicked = false;
+              send("claim");
+              draw();
+            };
+            return;
+          }
+          if (!pub) {
+            app.innerHTML = `<div class="center"><div class="big-ic">⏳</div><h1>Nyambung ke monitor…</h1><p>Kode room: <b>${esc(room)}</b></p></div>`;
+            return;
+          }
+          if (!pub.live) {
+            app.innerHTML = `<div class="center"><div class="big-ic">📴</div><h1>HP wasit belum dibuka</h1><p>Di monitor buka game <b>Spelling kata</b>, lalu tekan <b>📱 Pakai HP wasit</b>.</p></div>`;
+            return;
+          }
+          if (pub.taken && pub.taken !== myFp) {
+            app.innerHTML = `<div class="center"><div class="big-ic">🙅</div><h1>Udah ada HP wasit lain</h1><p>Cuma <b>1 HP</b> yang boleh jadi HP wasit. Kalau mau ganti ke HP ini, host tekan <b>✕ Lepas HP wasit</b> di monitor dulu.</p><button class="btn ghost" id="again">Coba lagi</button></div>`;
+            $("#again").onclick = () => send("claim");
+            return;
+          }
+          if (!v || pub.taken !== myFp) {
+            app.innerHTML = `<div class="center"><div class="big-ic">⏳</div><h1>Nyambung jadi HP wasit…</h1></div>`;
+            return;
+          }
+          if (!v.ready || v.wait) {
+            app.innerHTML = `<div class="center"><div class="big-ic">🎲</div><h1>Nunggu jadwal diacak</h1><p>Host tekan <b>🎲 Acak jadwal</b> di monitor dulu.</p></div>`;
+            return;
+          }
+          if (v.fin) {
+            app.innerHTML = `<div class="center"><div class="big-ic">🏆</div><h1>Semua ${v.total} ronde beres!</h1><p>Paling jago ngeja: <b>${v.champ.map(esc).join(", ")}</b> (${v.top} poin)</p></div>`;
+            return;
+          }
+          if (ptrKey !== v.key) {
+            ptrKey = v.key;
+            ptr = 0;
+            sent = "";
+          }
+          const L = v.seq.length,
+            head = `<div class="card">
+              <div class="top"><span>Ronde <b>${v.round}</b> / ${v.total}</span><span>🧑‍⚖️ Wasit: <b>${esc(v.w)}</b></span></div>
+              <div class="turn">Giliran ${v.k + 1}/2 · Tim ${v.t}</div>
+              ${v.prev ? `<div class="prev">Tadi Tim ${v.prev.t}: ${v.prev.ok ? "✅ Bener +1" : "❌ Salah 0"} (${esc(v.prev.word)})</div>` : ""}
+              <div class="ord">${v.team.map((p) => `<span>${esc(p)}</span>`).join("")}</div>
+            </div>`;
+          if (!v.shown) {
+            app.innerHTML = `${head}
+              <p class="hint">Urutan berdiri dari kiri: yang kuning mulai duluan.<br>Pastikan semua <b>membelakangi monitor</b>, baru tekan Mulai.</p>
+              <button class="btn go" id="go">👁 Mulai · lihat kata</button>`;
+            $("#go").onclick = () => {
+              if (sent === "show") return;
+              sent = "show";
+              send("act", { a: "show", key: v.key });
+            };
+            return;
+          }
+          const p = Math.min(ptr, L),
+            cur = v.seq[p],
+            nxt = v.seq[p + 1],
+            tile = (x, i) => `<button class="tile${i < p ? " done" : i === p ? " cur" : ""}" data-i="${i}"><b>${esc(x[0])}</b><i>${esc(x[1])}</i></button>`;
+          app.innerHTML = `${head}
+            <div class="card"><div class="word">${esc(v.word)}</div><div class="wsub">Bacain katanya ke Tim ${v.t} · ${v.word.length} huruf × 2 putaran</div></div>
+            ${
+              p < L
+                ? `<div class="now"><div class="L">${esc(cur[0])}</div><div><div class="who">${esc(cur[1])}</div><small>Huruf ke-${p + 1} dari ${L} · ${p < v.half ? "putaran 1 (maju)" : "putaran 2 (dibalik)"}</small><small>${nxt ? `Habis ini: <b>${esc(nxt[0])}</b> · ${esc(nxt[1])}` : "Ini huruf terakhir!"}</small></div></div>
+                   <button class="btn ghost" id="nx">✓ Bener, lanjut huruf berikutnya</button>`
+                : `<div class="now end"><div class="L">✓</div><div><div class="who">Semua huruf kelar!</div><small>Kalau nggak ada yang salah, tekan ✅ Bener.</small></div></div>`
+            }
+            <div class="row"><button class="btn no" id="no">❌ STOP · Salah</button><button class="btn ok" id="ok">✅ Bener</button></div>
+            <div class="tiles"><h4>Putaran 1 · maju</h4>${v.seq.slice(0, v.half).map(tile).join("")}<h4>Putaran 2 · dibalik</h4>${v.seq.slice(v.half).map((x, i) => tile(x, i + v.half)).join("")}</div>
+            <p class="hint">Tap huruf di atas buat lompat. Salah tekan Bener / Salah? Batalin dari monitor.</p>`;
+          if ($("#nx"))
+            $("#nx").onclick = () => {
+              ptr = Math.min(L, p + 1);
+              navigator.vibrate?.(15);
+              draw();
+            };
+          $(".tiles").onclick = (e) => {
+            const t = e.target.closest(".tile");
+            if (!t) return;
+            ptr = +t.dataset.i;
+            draw();
+          };
+          $("#no").onclick = () => {
+            if (sent === "judge") return;
+            sent = "judge";
+            navigator.vibrate?.([120, 60, 120]);
+            flash(`❌ STOP!\nTim ${v.t} salah`, "no");
+            send("act", { a: "no", key: v.key });
+          };
+          $("#ok").onclick = () => {
+            if (sent === "judge") return;
+            if (p < L && !confirm(`Masih ${L - p} huruf lagi. Yakin Tim ${v.t} udah bener semua?`)) return;
+            sent = "judge";
+            navigator.vibrate?.(60);
+            flash(`✅ Tim ${v.t} bener!`, "ok");
+            send("act", { a: "ok", key: v.key });
+          };
+        };
+
+        const onMsg = (topic, buf) => {
+          const s = buf.toString();
+          if (!s) return; // data pribadi dihapus (HP dilepas)
+          let m;
+          try {
+            m = JSON.parse(s);
+          } catch (e) {
+            return;
+          }
+          if (!m || typeof m !== "object") return;
+          if (topic === T("state")) {
+            if (m.at && pub && pub.at && m.at < pub.at) return;
+            if (m.kick && m.kick === myId && !(m.taken === myFp)) {
+              if (!kicked) navigator.vibrate?.([200, 100, 200]);
+              kicked = true;
+              v = null;
+            }
+            pub = m;
+            if (pub.live && !pub.taken && !kicked) send("claim");
+          } else if (topic === T("w/" + myId)) {
+            if (m.at && v && v.at && m.at < v.at) return;
+            if (v && v.key !== m.key) sent = "";
+            v = m;
+            if (v.shown === false && sent === "judge") sent = "";
+          }
+          draw();
+        };
+
+        const start = () => {
+          localStorage.setItem("yep-was-room", room);
+          history.replaceState(null, "", "?r=" + room);
+          draw();
+          if (!window.mqtt) return conn("Gagal muat", "bad");
+          racers.forEach((c) => c.end(true));
+          conn("Nyambung…");
+          const cid = "yepwas_" + Math.random().toString(16).slice(2, 10);
+          racers = BROKERS.map((br) => {
+            const c = mqtt.connect(br.url, { clientId: cid, username: br.username, password: br.password, reconnectPeriod: 3000, connectTimeout: 20000 });
+            c.on("connect", () => {
+              c.subscribe([T("state"), T("w/" + myId)], { qos: 1 });
+              conn("Online", "ok");
+              if (!kicked) c.publish(T("claim"), JSON.stringify({ id: myId }), { qos: 1 });
+            });
+            c.on("offline", () => !racers.some((x) => x.connected) && conn("Offline", "bad"));
+            c.on("error", () => {});
+            c.on("message", onMsg);
+            return c;
+          });
+          clearInterval(hbT);
+          // detak: monitor tau HP wasit masih nyala (kalau 15 detik diam = dianggap offline, kata balik tampil di monitor)
+          hbT = setInterval(() => {
+            if (kicked || !racers.some((c) => c.connected)) return;
+            send(pub && pub.taken === myFp ? "hb" : "claim");
+            if (!v && pub && pub.taken === myFp) send("hello");
+          }, 4000);
+        };
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && room && !kicked) send("hello");
+        });
+        if (room) start();
+        else draw();
+      })();
+    </script>
+  </body>
+</html>

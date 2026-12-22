@@ -6,7 +6,7 @@
     <title>Year End Party Puncak</title>
     <meta
       name="claude:search"
-      content="Halaman acara Year End Party di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pembagi wasit tiap game, estafet sedotan 5 ronde dengan hukuman joget, roda pemilih game, pembagi peran werewolf, iuran dan rencana cicilan, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
+      content="Halaman acara Year End Party di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pembagi wasit tiap game, estafet sedotan 11 ronde dengan hukuman joget, roda pemilih game, spelling kata 11 ronde, iuran dan rencana cicilan, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
     />
     <meta
       name="description"
@@ -270,8 +270,8 @@
       <div class="wrap">
         <h2>Peserta</h2>
         <p class="lead">
-          <span id="pc"></span> orang udah masuk list. Tebak lagu, Siapa Pintar &amp; werewolf semua
-          ikut main; wasit estafet giliran per ronde.
+          <span id="pc"></span> orang udah masuk list. Tebak lagu &amp; Siapa Pintar semua
+          ikut main; wasit estafet &amp; spelling kata giliran per ronde.
         </p>
         <div class="two">
           <div class="pcol">
@@ -301,48 +301,16 @@
           19.00–21.00, indoor 2 jam).
         </p>
         <div class="games" id="glist"></div>
-        <div class="two">
-          <div class="panel">
-            <h3>Main apa duluan?</h3>
-            <div class="wheelbox spaced">
-              <div class="wheel">
-                <svg id="wheel" viewBox="-110 -110 220 220"></svg>
-              </div>
-              <div>
-                <p class="res" id="wres">Putar rodanya</p>
-                <button class="btn" id="spin">Putar</button>
-              </div>
+        <div class="panel wheelp">
+          <h3>Main apa duluan?</h3>
+          <div class="wheelbox spaced">
+            <div class="wheel">
+              <svg id="wheel" viewBox="-110 -110 220 220"></svg>
             </div>
-          </div>
-          <div class="panel wpanel">
-            <svg class="wnight" viewBox="0 0 160 110" aria-hidden="true">
-              <circle class="wmoon-glow" cx="112" cy="36" r="30" />
-              <circle class="wmoon" cx="112" cy="36" r="20" />
-              <g class="wcloud c1"><rect x="70" y="40" width="44" height="10" rx="5" /></g>
-              <g class="wcloud c2"><rect x="110" y="54" width="36" height="8" rx="4" /></g>
-              <path class="whill" d="M0 110 L0 92 Q40 76 80 88 T160 84 V110Z" />
-              <g class="wolfsil">
-                <path d="M104 92 l4 -14 l3 -10 l-5 -6 l4 -2 l3 3 l3 -6 l2 7 l4 4 l-2 4 l-4 0 l1 8 l6 12z" />
-              </g>
-              <g class="weyes">
-                <circle cx="30" cy="96" r="1.8" /><circle cx="37" cy="96" r="1.8" />
-              </g>
-            </svg>
-            <h3>Pembagi peran Werewolf</h3>
-            <p class="note how">
-              Oper HP gantian. Tiap orang tap namanya sendiri, lihat peran, lalu
-              tutup. Peran ini nggantiin kartu kalau kartunya kurang.
-            </p>
-            <div class="wolf" id="wolf"></div>
-            <div class="wprog">
-              <span id="wseen">0/10 udah lihat peran</span>
-              <div class="bar"><i id="wbar"></i></div>
+            <div>
+              <p class="res" id="wres">Putar rodanya</p>
+              <button class="btn" id="spin">Putar</button>
             </div>
-            <button class="btn ghost" id="redeal">
-              <span class="rd" aria-hidden="true">🔄</span> Bagikan ulang peran
-            </button>
-            <div class="wroles" id="wroles"></div>
-            <p class="note" id="wcomp"></p>
           </div>
         </div>
         <div class="panel est" id="est">
@@ -379,6 +347,44 @@
             ><button class="btn ghost" id="estrelock" title="Kunci game lagi">🔒 Kunci</button>
           </div>
           <p class="note" id="estmsg" aria-live="polite"></p>
+        </div>
+        <div class="panel est ej" id="ej">
+          <div class="tl-lock" id="ejlock" hidden>
+            <div class="tl-lockc">
+              <span class="tl-lockic" aria-hidden="true">🔒</span>
+              <b>Game lagi dikunci</b>
+              <small>Biar nggak dicoba-coba dulu, sampai hari H 😉</small>
+              <button type="button" class="btn" id="ejunlock">🔓 Buka game</button>
+            </div>
+          </div>
+          <div class="est-head">
+            <div>
+              <h3>🔤 Spelling kata · 11 ronde</h3>
+              <p class="note how">
+                Eja bareng 1 huruf per orang, jangan sampai keceplosan 🤭
+                <button type="button" class="tl-rbtn" id="ejrulesbtn">📜 Aturan main</button>
+              </p>
+            </div>
+            <span class="est-prog" id="ejprog" aria-live="polite"></span>
+          </div>
+          <div class="est-grid">
+            <div class="ej-main">
+              <div class="est-round now ej-now" id="ejnow"></div>
+              <div class="tl-buzz ej-phone" id="ejphone"></div>
+              <ol class="ej-hist" id="ejhist"></ol>
+            </div>
+            <div class="est-side">
+              <h4>Klasemen</h4>
+              <ol class="est-rank" id="ejrank"></ol>
+            </div>
+          </div>
+          <div class="acts">
+            <button class="btn ghost" id="ejundo" disabled>↩ Batalin penilaian terakhir</button
+            ><button class="btn ghost" id="ejnew">🎲 Acak jadwal</button
+            ><button class="btn ghost" id="ejreset">↺ Reset ke awal</button
+            ><button class="btn ghost" id="ejrelock" title="Kunci game lagi">🔒 Kunci</button>
+          </div>
+          <p class="note" id="ejmsg" aria-live="polite"></p>
         </div>
         <div class="panel est tl" id="tl">
           <div class="tl-lock" id="tllock" hidden>
@@ -485,7 +491,7 @@
             </li>
             <li><span class="bi" aria-hidden="true">🎮</span>
               Fun games<small
-                >Tebak lagu, estafet, werewolf, Siapa Pintar. Seru-seruan, tanpa
+                >Tebak lagu, estafet, spelling kata, Siapa Pintar. Seru-seruan, tanpa
                 hadiah</small
               >
             </li>
@@ -876,6 +882,30 @@
       </ol>
       <button class="btn" id="kzrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
+    <dialog class="tl-rules tl-pw" id="ejpw" aria-labelledby="ejpwt">
+      <form id="ejpwf">
+        <h3 id="ejpwt">🔓 Buka game Spelling kata</h3>
+        <p class="tl-pwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
+        <input type="password" id="ejpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
+        <p class="tl-pwerr" id="ejpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
+        <div class="tl-pwacts">
+          <button type="button" class="btn ghost" id="ejpwx">Batal</button
+          ><button type="submit" class="btn">🔓 Buka</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="tl-rules" id="ejrules" aria-labelledby="ejrulest">
+      <h3 id="ejrulest">📜 Aturan main Spelling kata</h3>
+      <ol>
+        <li>Main <b>11 ronde</b>, 5 lawan 5. Timnya diacak ulang tiap ronde. Semua orang jadi <b>wasit tepat 1x</b> 🧑‍⚖️ dan main <b>10 ronde</b>, jadi poin maksimal semua orang sama.</li>
+        <li>Pemain <b>membelakangi layar</b>. Wasit bacain katanya, tim yang lagi giliran ngeja <b>1 huruf per orang</b> sesuai urutan di layar.</li>
+        <li>Dieja <b>2 putaran</b>: maju dari orang pertama, lalu yang ngomong huruf terakhir <b>langsung mulai lagi</b> dari huruf pertama dengan arah dibalik. Contoh RAWON: R-A-W-O-N, lalu orang ke-5 mulai lagi R, terus balik ke orang pertama.</li>
+        <li>Tiap ronde <b>duel</b>: Tim A &amp; Tim B <b>sama-sama dapet 1 giliran</b>, masing-masing dapet <b>kata baru</b> yang panjangnya mirip. Ronde ganjil Tim A duluan, ronde genap Tim B duluan.</li>
+        <li>Salah huruf, kelewat, keceplosan, atau ngeja di luar giliran = <b>salah (0 poin)</b>. Bener = <b>+1 poin</b> buat tiap anggotanya. Dua tim bener? <b>Dua-duanya +1</b>. Dua-duanya salah? Dua-duanya 0.</li>
+        <li>Ejaannya ngikutin <b>KBBI</b> (yang tampil di layar). Salah tap? Pakai <b>↩ Batalin penilaian terakhir</b>.</li>
+      </ol>
+      <button class="btn" id="ejrulesx" type="button">Siap, paham! 👍</button>
+    </dialog>
     <dialog class="tl-rules" id="estrules" aria-labelledby="estrulest">
       <h3 id="estrulest">📜 Aturan main Estafet sedotan</h3>
       <ol>
@@ -901,13 +931,6 @@
       <button class="btn" id="tlrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
 
-    <dialog id="dlg">
-      <p id="dn"></p>
-      <div class="dico" id="dico" aria-hidden="true"></div>
-      <div class="num" id="dr"></div>
-      <p id="dd2"></p>
-      <button class="btn" id="dc">Tutup &amp; oper HP</button>
-    </dialog>
 
     <button class="music" id="music" type="button" aria-pressed="false" aria-label="Putar musik">
       <span class="mu-disc" aria-hidden="true"><i class="mu-ico"></i></span>
@@ -921,6 +944,7 @@
     <script src="js/music.js"></script>
     <script src="js/live.js"></script>
     <script src="js/estafet.js"></script>
+    <script src="js/eja.js"></script>
     <script src="js/tebak.js"></script>
     <script src="js/kuis-data.js"></script>
     <script src="js/kuis.js"></script>
