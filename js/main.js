@@ -654,7 +654,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
   const GAMES = [
     [
       "Tebak lagu",
-      "Smart TV villa",
+      "Smart TV",
       "music",
       "Indoor",
       "Putar potongan lagu, yang paling cepat nebak judul dapat poin.",
@@ -668,14 +668,14 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     ],
     [
       "Spelling kata",
-      "TV villa",
+      "Smart TV",
       "spell",
       "Indoor",
       "Duel 5 lawan 5 ngeja kata jebakan 1 huruf per orang, maju lalu balik. Tiap tim yang bener +1.",
     ],
     [
       "Siapa Pintar",
-      "HP masing-masing, TV villa",
+      "Smart TV & HP",
       "quiz",
       "Indoor",
       "Kuis 50 soal campur kategori, jawab A/B/C/D dari HP. Poin terbanyak juara.",

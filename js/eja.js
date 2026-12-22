@@ -212,7 +212,7 @@
         st.final
           ? `<div class="ej-punl">${st.final.pairs
               .slice(0, st.final.step + 1)
-              .map((pr, i) => `<span><small>Pasangan ${i + 1}</small>${av(pr[0])}<b>${esc(pr[0])}</b> 💋 <b>${esc(pr[1])}</b>${av(pr[1])}</span>`)
+              .map((pr, i) => `<div class="ej-pr"><small>Pasangan ${i + 1}</small><span class="ej-pl">${av(pr[0])}<b>${esc(pr[0])}</b></span><i aria-hidden="true">💋</i><span class="ej-pr2"><b>${esc(pr[1])}</b>${av(pr[1])}</span></div>`)
               .join("")}</div>`
           : `<p class="note">${rem ? "Wasit tekan <b>💋 Umumkan hukuman</b> di HP." : "Tekan <b>💋 Umumkan hukuman</b> di bawah."} ${LOSERS} poin terendah dibagi 2 pasangan, saling cium kening 💋</p>`
       }</div>`;

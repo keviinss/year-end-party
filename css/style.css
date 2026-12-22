@@ -230,6 +230,10 @@ nav a:hover {
   gap: 8px;
   text-decoration: none;
 }
+/* tombol yang di-hidden harus beneran ilang (display: inline-flex di atas nimpa atribut hidden) */
+.btn[hidden] {
+  display: none !important;
+}
 .btn:hover {
   filter: brightness(1.08);
 }
@@ -8853,15 +8857,37 @@ dialog.tl-pw {
 }
 .ej-punl {
   display: grid;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 12px;
+  width: min(100%, 460px);
+  margin: 12px auto 0;
 }
-.ej-punl > span {
+/* tiap pasangan: label di atas, 💋 pas di tengah, nama kiri rata kanan & nama kanan rata kiri */
+.ej-pr {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  font-size: 18px;
+}
+.ej-pr > small {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: 0 0 2px;
+}
+.ej-pr i {
+  font-style: normal;
+}
+.ej-pl,
+.ej-pr2 {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  font-size: 18px;
+}
+.ej-pl {
+  justify-content: flex-end;
+}
+.ej-pr2 {
+  justify-content: flex-start;
 }
 #ejpun:not(.ghost) {
   background: #ff6f9c;
@@ -9030,5 +9056,4 @@ dialog.tl-pw {
 }
 .ej-punl small {
   color: var(--mute);
-  margin-right: 6px;
 }
