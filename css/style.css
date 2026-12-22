@@ -6850,10 +6850,41 @@ h2.ttl {
     opacity: 0;
   }
 }
+/* anggota tim: selalu 1 baris (5 orang), tiap orang kartu kecil: wajah di atas, nama di bawah */
 .est-mem {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 5px;
+}
+.est-mem .est-chip {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 3px 5px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.est-mem .est-chip .av {
+  width: 28px;
+  height: 28px;
+}
+.est-mem .est-chip > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .est-mem {
+    gap: 3px;
+  }
+  .est-mem .est-chip {
+    padding: 5px 1px 4px;
+    font-size: 10.5px;
+    letter-spacing: -0.2px;
+  }
 }
 .est-chip {
   display: inline-flex;

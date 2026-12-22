@@ -99,6 +99,51 @@
         text-align: center;
         margin: 8px 0 4px;
       }
+      /* popup: nama kamu dilepas / dipindah host */
+      .kpop {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(3px);
+      }
+      .kpop[hidden] {
+        display: none;
+      }
+      .kpop-box {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        max-width: 340px;
+        padding: 24px 20px 20px;
+        border-radius: 20px;
+        text-align: center;
+        background: #1b2b26;
+        border: 1px solid rgba(255, 111, 111, 0.45);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+      .kpop-box .ic {
+        font-size: 56px;
+        line-height: 1;
+      }
+      .kpop-box > b {
+        font: 400 22px/1.2 "Dela Gothic One", sans-serif;
+        color: #ffb0b0;
+      }
+      .kpop-box p {
+        margin: 0;
+        color: var(--mute);
+      }
+      .kpop-box p b {
+        color: var(--ink);
+      }
+      .kpop-box .btn {
+        width: 100%;
+        margin-top: 6px;
+      }
       #vkick h1,
       #vkick .sub {
         text-align: center;
@@ -335,6 +380,14 @@
         <div class="names" id="names"></div>
       </section>
 
+      <div class="kpop" id="kpop" role="alertdialog" aria-labelledby="kpopt" hidden>
+        <div class="kpop-box">
+          <div class="ic">🚫</div>
+          <b id="kpopt">Kamu dikeluarin host</b>
+          <p id="kpopm"></p>
+          <button type="button" class="btn" id="kpopok">Oke</button>
+        </div>
+      </div>
       <section id="vkick" hidden>
         <div class="kick">👋</div>
         <h1>Kamu diputus host</h1>
@@ -493,6 +546,12 @@
           }
           // nama ini dipegang HP lain / udah dilepas host dari HP ini -> balik ke pilih nama
           if (me && state && state.live && (takenByOther(me) || banned(me))) {
+            // popup: host ngelepas nama ini dari HP ini (tombol ✕ di monitor) / mindahin ke HP lain
+            $("#kpopm").innerHTML = banned(me)
+              ? `Host ngelepas nama <b>${esc(me)}</b> dari HP ini. Kalau ini salah, bilang ke host ya.`
+              : `Nama <b>${esc(me)}</b> dipindah host ke HP lain. Kalau ini salah, bilang ke host ya.`;
+            $("#kpop").hidden = false;
+            navigator.vibrate?.([200, 100, 200]);
             kicked = me;
             me = "";
             localStorage.removeItem("yep-buzz-me");
@@ -816,6 +875,7 @@
           hello();
           sync();
         });
+        $("#kpopok").addEventListener("click", () => ($("#kpop").hidden = true));
         if (room) start();
         else draw();
       })();

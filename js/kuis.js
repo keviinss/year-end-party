@@ -650,7 +650,7 @@
             return `<button type="button" class="tl-own${ol ? " on" : ""}${hasP ? " s-" + sig(o.rtt) : ""}" data-n="${esc(p)}" title="Lepas ${esc(p)} dari HP-nya">${hasP ? '<i class="tl-sig"></i>' : ""}${esc(p)}${hasP ? ` <small>${o.rtt < 1000 ? o.rtt + " ms" : (o.rtt / 1000).toFixed(1) + " dtk"}</small>` : ol ? "" : " <small>offline</small>"} ✕</button>`;
           })
           .join("")}</span>` : ""}
-        <button type="button" class="btn ghost" id="kzoff">Tutup room</button>
+        <button type="button" class="btn ghost" id="kzoff">Matikan room</button>
       </div>`;
   };
   // 1 monitor aja (kalau kebuka di 2 tab, cuma 1 yang jadi wasit)
