@@ -7,7 +7,7 @@
   const VID = "S_jo3E0D_Kg",
     NY_VID = "HRK_-LNDpcQ", // Coldplay - A Sky Full of Stars, buat 10 detik terakhir
     NY_AT = 67, // menit 1.07 pas angka 10 muncul -> menit 1.17 pas 00.00
-    JOGET_VID = "st3Oo1Zf7x0", // Cita Citata - Goyang Dumang, buat hukuman joget estafet
+    JOGET_VID = "1opp3AiTGdU", // Cita Citata - Goyang Dumang (video resmi Sani Music, ada vokalnya), buat hukuman joget estafet
     JOGET_SEC = 95, // diputar 0.00 - 1.35
     JOGET = { id: JOGET_VID, at: 0, end: JOGET_SEC, t: "Goyang Dumang", a: "Cita Citata" },
     KEY = "yep-music",
