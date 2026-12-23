@@ -694,7 +694,7 @@
         $("#buzz").addEventListener("click", () => {
           if ($("#buzz").disabled || !client) return;
           sent = Date.now();
-          client.publish(T("buzz"), JSON.stringify({ who: me, id: myId, t: now(), sync: synced }), { qos: 1 });
+          send("buzz", { who: me, id: myId, t: now(), sync: synced });
           navigator.vibrate?.(40);
           awake();
           draw();
@@ -748,6 +748,14 @@
           watchT = 0,
           pokeT = 0;
         let lastRx = 0; // terakhir kali dapet pesan apa pun dari monitor
+        // tap dikirim lewat semua server yang nyambung (monitor dengerin semuanya, dobel nggak masalah)
+        const send = (k, o) => {
+          const body = JSON.stringify(o);
+          let any = false;
+          racers.forEach((c) => c.connected && (c.publish(T(k), body, { qos: 1 }), (any = true)));
+          return any;
+        };
+        let lastGood = 0;
         const onMsg = (topic, buf) => {
           lastRx = Date.now();
           let m;
@@ -757,6 +765,11 @@
             return;
           }
           if (topic === T("pong/" + myId)) return onPong(m);
+          // status yang sama dateng dari 3 server: pakai yang paling cepet & paling baru, sisanya dibuang
+          if (m.at) {
+            if (state && state.at && m.at <= state.at) return;
+            lastGood = Date.now();
+          } else if (state && state.at && Date.now() - lastGood < 12000) return; // "monitor mati" dari 1 server aja, yang lain masih hidup
           // host nutup buzzer & mutusin semua HP (tiap tendangan punya kode sendiri, cukup sekali per kode)
           if (m.kick && m.kick !== localStorage.getItem("yep-buzz-kick")) {
             localStorage.setItem("yep-buzz-kick", m.kick);
@@ -802,24 +815,31 @@
           racers = BROKERS.map((br) => {
             const c = mqtt.connect(br.url, { clientId: cid, username: br.username, password: br.password, reconnectPeriod: 3000, connectTimeout: 20000 });
             c.on("connect", () => {
-              if (!client) {
-                // yang pertama nyambung menang, sisanya ditutup
-                client = c;
-                racers.filter((x) => x !== c).forEach((x) => x.end(true));
-                racers = [c];
-              }
-              if (c !== client) return;
+              // semua server tetap dipakai buat nerima: kalau 1 server lemot / baru nyambung lagi
+              // (misal habis monitor di-refresh), status lagu tetap nyampe lewat yang lain -> semua HP ijo barengan.
+              // yang pertama nyambung jadi jalur utama buat ping & absen
+              c.subscribe([T("state"), T("pong/" + myId)], { qos: 1 });
+              if (client && client.connected && c !== client) return;
+              client = c;
               downAt = 0;
               lastRx = Date.now();
               conn(ping ? `Online · ${ping.rtt} ms` : "Online", ping ? lvl(ping.rtt) : "ok");
-              c.subscribe([T("state"), T("pong/" + myId)], { qos: 1 });
               hello();
               sync();
             });
             c.on("reconnect", () => c === client && conn("Nyambung ulang…"));
-            c.on("offline", () => c === client && conn("Offline", "bad"));
+            c.on("offline", () => {
+              if (c !== client) return;
+              // jalur utama putus: pindah ke server lain yang masih nyambung
+              const alt = racers.find((x) => x !== c && x.connected);
+              if (alt) {
+                client = alt;
+                hello();
+                sync();
+              } else conn("Offline", "bad");
+            });
             c.on("error", () => {});
-            c.on("message", (topic, buf) => c === client && onMsg(topic, buf));
+            c.on("message", (topic, buf) => onMsg(topic, buf));
             return c;
           });
           // belum dapet status dari monitor? colek tiap 3 detik
@@ -833,6 +853,14 @@
             if (client && client.connected && state && state.live && lastRx && Date.now() - lastRx > 25000) {
               conn("Sinyal putus, nyambung ulang…", "bad");
               return start();
+            }
+            if (client && !client.connected) {
+              const alt = racers.find((x) => x.connected);
+              if (alt) {
+                client = alt;
+                hello();
+                sync();
+              }
             }
             if (!client || client.connected) return (downAt = 0);
             downAt = downAt || Date.now();
@@ -866,7 +894,7 @@
           hidDuring = false,
           backAt = 0;
         const inGame = () => !!(client && state && state.live && me && (state.players || []).includes(me) && state.song);
-        const tell = (k, extra) => client && client.publish(T(k), JSON.stringify({ who: me, id: myId, song: state.song, ...extra }), { qos: 1 });
+        const tell = (k, extra) => client && send(k, { who: me, id: myId, song: state.song, ...extra });
         document.addEventListener("visibilitychange", () => {
           if (out) return;
           if (document.hidden) {

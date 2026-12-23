@@ -850,6 +850,8 @@
     }
     if (topic === TP("ans")) {
       if (!mine || st.ph !== "go" || frozen() || !st.players.includes(m.who)) return pub();
+      // jawaban cuma dihitung buat soal yang lagi tampil di HP itu (pesan telat dari soal / game sebelumnya dibuang)
+      if (m.gid !== st.gid || m.n !== st.cur + 1) return pub();
       const a = st.ans[st.cur] || (st.ans[st.cur] = {});
       if (a[m.who] != null) return pub(); // udah jawab / hangus: nggak bisa ganti
       if (!Number.isInteger(m.o) || m.o < 0 || m.o > 3) return;

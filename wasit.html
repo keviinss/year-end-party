@@ -286,6 +286,16 @@
         display: grid;
         grid-template-columns: 1fr 1.3fr 1fr;
         gap: 8px;
+        /* nempel di bawah layar: di HP kecil / landscape tombolnya tetep kepencet tanpa scroll */
+        position: sticky;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        z-index: 5;
+        margin: -6px;
+        padding: 6px;
+        border-radius: 24px;
+        background: rgba(12, 14, 24, 0.82);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
       }
       .row3 .btn {
         display: grid;

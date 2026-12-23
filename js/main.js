@@ -770,7 +770,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       played.map((k, i) => `<li class="done" style="--c:${WC[k]}"><span>${i + 1}</span><s>${esc(GAMES[k][0])}</s><small>✓ udah kepilih</small></li>`).join("") +
       rest.map((_, i) => `<li><span>${played.length + i + 1}</span><b>???</b></li>`).join("");
     $("#wleft").innerHTML = rest.length
-      ? `Sisa di roda: ${rest.map((k) => `<i style="--c:${WC[k]}">${esc(GAMES[k][0])}</i>`).join("")}`
+      ? `<span>Sisa di roda:</span>${rest.map((k) => `<i style="--c:${WC[k]}">${esc(GAMES[k][0])}</i>`).join(" ")}`
       : "Mau main lagi dari awal? Tekan <b>↺ Ulang</b> (tap 2x).";
     $("#wreset").hidden = !played.length;
     $("#spin").disabled = !rest.length;
