@@ -9369,3 +9369,48 @@ dialog.tl-pw {
 .ej-punl small {
   color: var(--mute);
 }
+/* mode TV: tombol kunci lagi, di sebelah kiri tombol tutup */
+.ovl-x.tv-lock {
+  right: calc(14px + max(44px, 4.2vh) + 10px);
+  font-size: max(16px, 1.6vh);
+}
+/* hukuman Siapa Pintar: pelayan mijitin kaki juara 1 */
+.jg-serve {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+.jg-serve .jg-amp {
+  display: grid;
+  justify-items: center;
+  font-size: max(34px, min(5vw, 7vh));
+}
+.jg-serve .jg-amp small {
+  font-size: max(13px, min(1.5vw, 2vh));
+  color: var(--mute);
+  font-weight: 700;
+}
+.jg-p.boss {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 26%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+/* pas mijit: pelayan goyang pelan, juara santai kayak raja */
+.jogo.serve.dancing .jg-p {
+  animation-duration: 1.3s;
+}
+.jogo.serve.dancing .jg-p.boss {
+  animation: jg-king 2.4s ease-in-out infinite alternate;
+}
+@keyframes jg-king {
+  to {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jogo.serve.dancing .jg-p.boss {
+    animation: none;
+  }
+}

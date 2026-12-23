@@ -416,6 +416,15 @@
   };
   const showWho = (list) => {
     const one = (p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>${src.pt()[p]} poin</small></span>`;
+    // siapa pintar: yang kalah jadi pelayan, mijitin kaki juara 1
+    const boss = src.boss?.();
+    if (boss)
+      return ($("#jgwho").innerHTML = list
+        .map(
+          (p, i) =>
+            `<div class="jg-serve" style="--i:${i}"><span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>🧎 Pelayan · ${src.pt()[p]} poin</small></span><span class="jg-amp">💆<small>mijitin kaki</small></span><span class="jg-p boss" style="--i:${i + 1}">${av(boss)}<b>${esc(boss)}</b><small>👑 Juara 1 · ${src.pt()[boss]} poin</small></span></div>`,
+        )
+        .join(""));
     // estafet: joget berpasangan (urutan final udah diacak: [0,1] pasangan 1, [2,3] pasangan 2)
     $("#jgwho").innerHTML = src.pairs
       ? Array.from({ length: Math.ceil(list.length / 2) }, (_, k) => `<div class="jg-pair" style="--i:${k * 2}"><small>Pasangan ${k + 1}</small><div>${one(list[2 * k], 2 * k)}${list[2 * k + 1] ? `<span class="jg-amp">&amp;</span>${one(list[2 * k + 1], 2 * k + 1)}` : ""}</div></div>`).join("")
@@ -428,16 +437,16 @@
   const resetTimer = () => {
     clearInterval(tick);
     t0 = 0;
-    $("#jgclock").textContent = fmt(JOGET_MS);
+    $("#jgclock").textContent = fmt(src.ms || JOGET_MS);
     $("#jgbar").style.width = "100%";
-    $("#jgstart").textContent = "▶️ Mulai joget!";
+    $("#jgstart").textContent = src.txt?.start || "▶️ Mulai joget!";
     $("#jgstart").disabled = false;
     jgO.classList.remove("dancing", "over");
     jgFx.rate(0);
   };
   const reveal = () => {
     jgO.classList.add("reveal");
-    $("#jglbl").textContent = src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!";
+    $("#jglbl").textContent = src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!");
     showWho(src.final());
     $("#jgtimer").hidden = false;
     resetTimer();
@@ -450,7 +459,8 @@
     $("#jgwho").innerHTML = "";
     $("#jgtimer").hidden = true;
     $("#jgdraw").hidden = true;
-    $("#jglbl").textContent = "Yang kena hukuman joget...";
+    $("#jglbl").textContent = src.txt?.wait || "Yang kena hukuman joget...";
+    jgO.classList.toggle("serve", !!src.boss);
     FX.openOv(jgO, jgFx);
     jgFx.rate(0);
     if (src.final()) return reveal();
@@ -499,13 +509,14 @@
     if (t0) return;
     t0 = performance.now();
     jgO.classList.add("dancing");
-    $("#jgstart").textContent = "Joget! 💃🕺";
+    $("#jgstart").textContent = src.txt?.go || "Joget! 💃🕺";
     jgFx.rate(1400);
     clearInterval(tick);
     tick = setInterval(() => {
-      const left = Math.max(0, JOGET_MS - (performance.now() - t0));
+      const ms = src.ms || JOGET_MS,
+        left = Math.max(0, ms - (performance.now() - t0));
       $("#jgclock").textContent = fmt(left);
-      $("#jgbar").style.width = (left / JOGET_MS) * 100 + "%";
+      $("#jgbar").style.width = (left / ms) * 100 + "%";
       jgO.classList.toggle("last", left <= 10000 && left > 0);
       if (left <= 0) {
         clearInterval(tick);
@@ -523,7 +534,7 @@
   $("#jgstart").addEventListener("click", () => {
     if (t0 || $("#jgstart").disabled) return;
     $("#jgstart").disabled = true;
-    const ok = M()?.jogetStart(begin);
+    const ok = M()?.jogetStart(begin, src.song);
     if (!ok) return begin();
     $("#jgstart").textContent = "⏳ Muter lagu…";
     T.push(setTimeout(begin, 4000));

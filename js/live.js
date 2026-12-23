@@ -509,7 +509,43 @@
     window.YEPMusic?.tvExit();
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   };
-  $("#tvbtn").addEventListener("click", openTv);
+  // kunci mode TV: perlu password host (yang disimpen cuma SHA-256-nya), sekali kebuka diinget di perangkat itu
+  const TV_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e",
+    TV_K = "yep-tv-open";
+  const tvPw = $("#tvpw");
+  const closeTvPw = () => (tvPw.close ? tvPw.close() : tvPw.removeAttribute("open"));
+  $("#tvbtn").addEventListener("click", () => {
+    if (store.get(TV_K, "") === TV_H) return openTv();
+    $("#tvpwi").value = "";
+    $("#tvpwerr").hidden = true;
+    tvPw.showModal ? tvPw.showModal() : tvPw.setAttribute("open", "");
+    setTimeout(() => $("#tvpwi").focus(), 50);
+  });
+  $("#tvpwx").addEventListener("click", closeTvPw);
+  tvPw.addEventListener("click", (e) => e.target === tvPw && closeTvPw());
+  $("#tvpwf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let ok = false;
+    try {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode($("#tvpwi").value.trim()));
+      ok = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("") === TV_H;
+    } catch (err) {}
+    if (!ok) {
+      $("#tvpwerr").hidden = false;
+      const f = $("#tvpwf");
+      f.classList.remove("shake");
+      void f.offsetWidth;
+      f.classList.add("shake");
+      return $("#tvpwi").select();
+    }
+    store.set(TV_K, TV_H);
+    closeTvPw();
+    openTv();
+  });
+  $("#tvlock").addEventListener("click", () => {
+    store.set(TV_K, "");
+    closeTv();
+  });
   $("#tvx").addEventListener("click", closeTv);
   $("#tvtest").addEventListener("click", nyTest);
   document.addEventListener("fullscreenchange", () => {

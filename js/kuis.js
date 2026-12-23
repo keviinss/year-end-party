@@ -1,5 +1,5 @@
 // Siapa Pintar: kuis 50 soal campur kategori, semua main sendiri-sendiri, jawab A/B/C/D dari HP (kuis.html).
-// Gampang +1, sedang +2, susah +4, salah -1, nggak jawab 0. Poin terbanyak juara, paling bawah joget sendirian.
+// Gampang +1, sedang +2, susah +4, salah -1, nggak jawab 0. Poin terbanyak juara, paling bawah jadi pelayan: mijitin kaki juara 1.
 // Monitor ini wasitnya: ngirim soal, nunggu semua HP siap, buka soal serentak, nutup pas waktu habis, ngitung poin.
 // Anti curang:
 // - bank soal terenkripsi (js/kuis-data.js), cuma kebuka pakai password host -> jawaban nggak bisa diintip dari source
@@ -110,10 +110,10 @@
   };
   const streaks = () => (BANK ? Object.fromEntries(st.players.map((p) => [p, streakAt(revealed(), p)])) : {});
   const fire = (k) => (k >= STREAK ? `<span class="kz-fire" title="${k}x bener beruntun">🔥${k}</span>` : "");
-  // paling bawah (buat layar joget, format sama kayak estafet)
+  // paling bawah (buat layar hukuman, format sama kayak estafet). Juara 1 nggak mungkin jadi pelayannya sendiri
   const bottom = () => {
     const pt = points(),
-      asc = st.players.slice().sort((x, y) => pt[x] - pt[y]),
+      asc = st.players.filter((p) => p !== st.champ).sort((x, y) => pt[x] - pt[y]),
       cut = pt[asc[0]],
       sure = asc.filter((p) => pt[p] < cut),
       tied = asc.filter((p) => pt[p] === cut);
@@ -315,7 +315,7 @@
         const d = st.ph === "reveal" && lastMove ? lastMove[p] : null,
           champ = st.champ === p,
           fin = st.final && st.final.includes(p);
-        return `<li data-n="${esc(p)}" class="${any && pt[p] === top ? "top" : ""}${any && desc.length > 1 && pt[p] === low ? " hot" : ""}${champ ? " champ" : ""}${fin ? " out" : ""}${sk[p] >= STREAK ? " streak" : ""}">${av(p)}<span class="est-nm">${esc(p)}${fire(sk[p])}${gone.has(p) ? " 🚪" : got.has(p) ? " ✓" : !online(p) && owner[p] ? " 📵" : ""}</span>${d != null && d !== 0 ? `<span class="kz-d ${d > 0 ? "up" : "down"}">${sgn(d)}</span>` : "<span></span>"}<b class="est-pt">${pt[p] || 0}</b><span>${champ ? "🏆" : fin ? "🕺" : ""}</span></li>`;
+        return `<li data-n="${esc(p)}" class="${any && pt[p] === top ? "top" : ""}${any && desc.length > 1 && pt[p] === low ? " hot" : ""}${champ ? " champ" : ""}${fin ? " out" : ""}${sk[p] >= STREAK ? " streak" : ""}">${av(p)}<span class="est-nm">${esc(p)}${fire(sk[p])}${gone.has(p) ? " 🚪" : got.has(p) ? " ✓" : !online(p) && owner[p] ? " 📵" : ""}</span>${d != null && d !== 0 ? `<span class="kz-d ${d > 0 ? "up" : "down"}">${sgn(d)}</span>` : "<span></span>"}<b class="est-pt">${pt[p] || 0}</b><span>${champ ? "🏆" : fin ? "🧎" : ""}</span></li>`;
       })
       .join("");
     if (anim && !RM)
@@ -332,7 +332,8 @@
     const s = $("#kzstage");
     $("#kzprog").textContent =
       st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai ✓" : st.ph === "break" ? "☕ Coffee break" : `Soal ${st.cur + 1} / ${PLAY}`;
-    $("#kzgo").disabled = st.ph !== "done";
+    $("#kzgo").disabled = st.ph !== "done" || !st.champ || st.players.length < 2;
+    $("#kzgo").title = st.ph === "done" && !st.champ ? "Umumkan juara dulu: pelayannya mijitin kaki juara 1" : "";
     $("#kzchamp").disabled = st.ph !== "done";
     $("#kzhold").textContent = st.hold ? "▶ Lanjut otomatis" : "⏸ Tahan di soal ini";
     $("#kzhold").disabled = st.ph === "lobby" || st.ph === "done";
@@ -539,9 +540,15 @@
     Y.burst(r.left + r.width / 2, r.top + r.height / 2, 40, 140);
     beep(1046, 0.2);
   };
+  // hukuman: paling bawah jadi pelayan, mijitin kaki juara 1 selama 2 menit diiringi musik spa
+  const SPA = { id: "cljv53Wvnx4", at: 0, t: "Musik Spa 💆", a: "Relaxing Music" };
   $("#kzgo").addEventListener("click", () => {
-    if (st.ph !== "done") return;
+    if (st.ph !== "done" || !st.champ) return;
     window.YEPJoget?.open({
+      boss: () => st.champ,
+      ms: 120000,
+      song: SPA,
+      txt: { wait: "Yang jadi pelayan juara...", title: "PIJAT KAKI SANG JUARA", start: "▶️ Mulai mijit!", go: "Pijit yang enak ya 💆" },
       pt: points,
       bottom,
       final: () => st.final,
