@@ -558,7 +558,7 @@
       boss: () => st.champ,
       ms: 120000,
       song: SPA,
-      txt: { wait: "Yang jadi pelayan juara...", title: "PIJAT KAKI SANG JUARA", start: "▶️ Mulai mijit!", go: "Pijit yang enak ya 💆" },
+      txt: { wait: "Yang jadi pelayan juara...", title: "👑 PIJAT KAKI SANG JUARA 👑", start: "▶️ Mulai mijit!", go: "Pijit yang enak ya 💆" },
       pt: points,
       bottom,
       final: () => st.final,

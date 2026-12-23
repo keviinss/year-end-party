@@ -446,7 +446,8 @@
   };
   const reveal = () => {
     jgO.classList.add("reveal");
-    $("#jglbl").textContent = src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!");
+    // emoji dibungkus biar tetap berwarna (judulnya pakai teks gradasi, emoji polos jadi siluet)
+    $("#jglbl").innerHTML = esc(src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!")).replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="jg-emo">$&</span>');
     showWho(src.final());
     $("#jgtimer").hidden = false;
     resetTimer();

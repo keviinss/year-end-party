@@ -7342,6 +7342,10 @@ h2.ttl {
 .jogo.reveal .jg-lbl {
   font-size: max(30px, min(8vw, 10vh));
 }
+.jg-lbl .jg-emo {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
 .jg-who {
   gap: max(8px, 1.4vh);
 }
