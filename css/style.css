@@ -6114,7 +6114,9 @@ body:has(#tvo:not([hidden])) .music {
 /* layar besar (2K / 4K): kolom isi + navbar ikut membesar, background udah full dari awal */
 @media (min-width: 2000px) {
   .wrap,
-  .music {
+  .music,
+  dialog,
+  .ej-ovb {
     zoom: 1.15;
   }
   html {
@@ -6129,7 +6131,9 @@ body:has(#tvo:not([hidden])) .music {
 }
 @media (min-width: 2400px) {
   .wrap,
-  .music {
+  .music,
+  dialog,
+  .ej-ovb {
     zoom: 1.3;
   }
   html {
@@ -6138,7 +6142,9 @@ body:has(#tvo:not([hidden])) .music {
 }
 @media (min-width: 3000px) {
   .wrap,
-  .music {
+  .music,
+  dialog,
+  .ej-ovb {
     zoom: 1.6;
   }
   html {
@@ -6147,7 +6153,9 @@ body:has(#tvo:not([hidden])) .music {
 }
 @media (min-width: 3600px) {
   .wrap,
-  .music {
+  .music,
+  dialog,
+  .ej-ovb {
     zoom: 1.85;
   }
   html {
@@ -6156,7 +6164,9 @@ body:has(#tvo:not([hidden])) .music {
 }
 @media (min-width: 4400px) {
   .wrap,
-  .music {
+  .music,
+  dialog,
+  .ej-ovb {
     zoom: 2.2;
   }
   html {
@@ -6165,7 +6175,9 @@ body:has(#tvo:not([hidden])) .music {
 }
 @media (min-width: 5200px) {
   .wrap,
-  .music {
+  .music,
+  dialog,
+  .ej-ovb {
     zoom: 2.6;
   }
   html {
@@ -9007,8 +9019,9 @@ dialog.tl-pw {
   position: fixed;
   inset: 0;
   z-index: 90;
-  display: grid;
-  place-items: center;
+  display: flex;
+  overflow-y: auto; /* layar pendek (TV 720p / HP): isinya bisa digeser, nggak kepotong */
+  overscroll-behavior: contain;
   padding: 20px;
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 111, 156, 0.28), transparent 60%),
@@ -9019,6 +9032,7 @@ dialog.tl-pw {
   display: none;
 }
 .ej-ovb {
+  margin: auto;
   width: min(860px, 100%);
   display: grid;
   justify-items: center;
@@ -9154,6 +9168,34 @@ dialog.tl-pw {
   opacity: 0.55;
   border-style: dashed;
 }
+/* TV pendek (720p, 24–32 inci): dirapetin biar 2 pasangan + tombol muat 1 layar */
+@media (max-height: 800px) and (min-width: 561px) {
+  .ej-ov {
+    padding: 12px 20px;
+  }
+  .ej-ovb {
+    gap: 8px;
+  }
+  .ej-ovh {
+    font-size: clamp(28px, 4vw, 44px);
+  }
+  .ej-ovl {
+    gap: 10px;
+    margin: 4px 0;
+  }
+  .ej-pun {
+    padding: 10px 16px;
+    gap: 4px 16px;
+  }
+  .ej-pp .av {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+  .ej-pq {
+    padding: 4px 0;
+  }
+}
 .ej-ovb .acts {
   display: flex;
   gap: 10px;
@@ -9165,30 +9207,4 @@ dialog.tl-pw {
 }
 .ej-punl small {
   color: var(--mute);
-}
-/* layar super lebar (TV 4K tanpa scaling / zoom out browser): isi halaman ikut membesar biar nggak kecil di tengah */
-@media (min-width: 2200px) {
-  .wrap {
-    zoom: 1.3;
-  }
-}
-@media (min-width: 2800px) {
-  .wrap {
-    zoom: 1.6;
-  }
-}
-@media (min-width: 3400px) {
-  .wrap {
-    zoom: 2;
-  }
-}
-@media (min-width: 4600px) {
-  .wrap {
-    zoom: 2.6;
-  }
-}
-@media (min-width: 6000px) {
-  .wrap {
-    zoom: 3.4;
-  }
 }
