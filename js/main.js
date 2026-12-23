@@ -654,7 +654,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
   const GAMES = [
     [
       "Tebak lagu",
-      "Smart TV",
+      "Smart TV & HP",
       "music",
       "Indoor",
       "Putar potongan lagu, yang paling cepat nebak judul dapat poin.",
@@ -744,45 +744,97 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
   const left = () => GAMES.map((_, k) => k).filter((k) => !played.includes(k));
   const pt = (a, r) => [Math.sin((a * Math.PI) / 180) * r, -Math.cos((a * Math.PI) / 180) * r];
   // reveal = index game yang namanya dibuka (yang barusan kena), sisanya "???"
+  // kalau semua udah kepilih: roda isinya semua game, ditandain nomor urut mainnya
   const drawWheel = (reveal = -1) => {
-    const n = onWheel.length,
+    const done = !left().length,
+      list = done ? played : onWheel,
+      n = list.length,
       seg = 360 / Math.max(n, 1);
     $("#wheel").innerHTML =
-      (n === 1
-        ? `<circle r="100" fill="${WC[onWheel[0]]}" stroke="#0c231d" stroke-width="3"/>`
-        : !n
-          ? `<circle r="100" fill="#1f3a31" stroke="#0c231d" stroke-width="3"/><text y="-46" fill="#ffd166" font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="middle" transform="rotate(${-rot})">Udah semua 🎉</text>`
-          : "") +
-      onWheel
+      (n === 1 ? `<circle r="100" fill="${WC[list[0]]}" stroke="#0c231d" stroke-width="3"/>` : "") +
+      list
         .map((k, i) => {
           const [a1, b1] = pt(i * seg, 100),
             [a2, b2] = pt((i + 1) * seg, 100),
-            [tx, ty] = pt((i + 0.5) * seg, n === 1 ? 50 : 58),
-            on = k === reveal;
-          return `${n > 1 ? `<path d="M0 0L${a1} ${b1}A100 100 0 0 1 ${a2} ${b2}Z" fill="${WC[k]}" stroke="#0c231d" stroke-width="3"/>` : ""}<text x="${tx}" y="${ty}" fill="#10231c" font-size="${on ? 13 : 18}" font-weight="800" text-anchor="middle" dominant-baseline="middle" class="${on ? "wl on" : "wl"}" transform="rotate(${(i + 0.5) * seg} ${tx} ${ty})">${on ? GAMES[k][0] : "???"}</text>`;
+            [tx, ty] = pt((i + 0.5) * seg, n === 1 ? 50 : done ? 62 : 58),
+            on = k === reveal,
+            txt = done && n > 1 ? i + 1 : on ? esc(GAMES[k][0]) : "???",
+            fs = done && n > 1 ? 34 : on ? 13 : 18;
+          return `${n > 1 ? `<path d="M0 0L${a1} ${b1}A100 100 0 0 1 ${a2} ${b2}Z" fill="${WC[k]}" stroke="#0c231d" stroke-width="3"/>` : ""}<text x="${tx}" y="${ty}" fill="#10231c" font-size="${fs}" font-weight="800" text-anchor="middle" dominant-baseline="middle" class="${on || done ? "wl on" : "wl"}" transform="rotate(${done && n > 1 ? -rot : (i + 0.5) * seg} ${tx} ${ty})">${txt}</text>`;
         })
         .join("") +
       '<circle r="14" fill="#0c231d" stroke="#ffd166" stroke-width="3"/>';
   };
-  const drawOrder = () => {
-    const rest = left();
+  const meta = (k) => `<span>${GAMES[k][3] === "Outdoor" ? "🌤️" : "🏠"} ${GAMES[k][3]}</span><span>🧰 ${esc(GAMES[k][1])}</span>`;
+  // kolom tengah: game yang barusan kepilih (atau keadaan awal)
+  const showPick = (k, kick) => {
+    const r = $("#wres");
+    $("#wpick").style.setProperty("--c", k < 0 ? "var(--gold)" : WC[k]);
+    $("#wkick").textContent = kick;
+    r.textContent = k < 0 ? "Putar rodanya" : GAMES[k][0];
+    $("#wmeta").innerHTML = k < 0 ? "" : meta(k);
+    r.classList.remove("pop");
+    if (k >= 0) {
+      void r.offsetWidth;
+      r.classList.add("pop");
+    }
+  };
+  const drawOrder = (fresh = -1) => {
+    const rest = left(),
+      auto = !rest.length && GAMES.length > 1;
     $("#word").innerHTML =
-      played.map((k, i) => `<li class="done" style="--c:${WC[k]}"><span>${i + 1}</span><s>${esc(GAMES[k][0])}</s><small>✓ udah kepilih</small></li>`).join("") +
-      rest.map((_, i) => `<li><span>${played.length + i + 1}</span><b>???</b></li>`).join("");
+      played
+        .map(
+          (k, i) =>
+            `<li class="done${k === fresh ? " new" : ""}" style="--c:${WC[k]}"><span>${i + 1}</span><b>${esc(GAMES[k][0])}</b>${i === 0 ? '<em class="first">Pertama</em>' : auto && i === played.length - 1 ? '<em>Otomatis</em>' : ""}<small>${meta(k)}</small></li>`,
+        )
+        .join("") + rest.map((_, i) => `<li class="wait"><span>${played.length + i + 1}</span><b>???</b></li>`).join("");
+    $("#wcount").textContent = `${played.length}/${GAMES.length}`;
+    $("#wbar").style.width = (played.length / GAMES.length) * 100 + "%";
     $("#wleft").innerHTML = rest.length
       ? `<span>Sisa di roda:</span>${rest.map((k) => `<i style="--c:${WC[k]}">${esc(GAMES[k][0])}</i>`).join(" ")}`
-      : "Mau main lagi dari awal? Tekan <b>↺ Ulang</b> (tap 2x).";
+      : "Mau ngacak lagi dari awal? Tekan <b>↺ Ulang</b> (tap 2x).";
     $("#wreset").hidden = !played.length;
+    $("#spin").hidden = !rest.length;
     $("#spin").disabled = !rest.length;
-    $("#spin").textContent = !rest.length ? "Udah semua" : rest.length === 1 ? "Putar (sisa 1)" : "Putar";
+    $("#spin").textContent = "🎡 Putar";
+    $("#wpick").classList.toggle("all", !rest.length);
   };
   const rebuild = () => {
     onWheel = left();
     drawWheel();
   };
+  const markCard = (k) => {
+    document.querySelectorAll("#glist .g.pick").forEach((g) => g.classList.remove("pick"));
+    const gc = $(`#glist .g[data-k="${k}"]`);
+    if (gc) gc.classList.add("pick");
+  };
+  const RMW = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // sisa 1 game: nggak usah diputer, langsung masuk urutan
+  const autoLast = (anim) => {
+    const rest = left();
+    if (rest.length !== 1 || GAMES.length < 2) return false;
+    played.push(rest[0]);
+    store.set(WK, played);
+    drawWheel();
+    drawOrder(anim ? rest[0] : -1);
+    showPick(rest[0], "✨ Sisa 1, otomatis kepilih");
+    if (anim) {
+      markCard(rest[0]);
+      const r = $("#wres").getBoundingClientRect();
+      burst(r.left + 40, r.top + r.height / 2, 34, 140);
+    }
+    return true;
+  };
   rebuild();
-  drawOrder();
-  if (!left().length) $("#wres").textContent = "Semua game udah kepilih 🎉";
+  if (!autoLast(false)) drawOrder();
+  if (played.length) {
+    const k = played[played.length - 1];
+    if (left().length) showPick(k, `🎯 Game ke-${played.length}`);
+    else if (!$("#wkick").textContent.startsWith("✨")) showPick(k, "✨ Sisa 1, otomatis kepilih");
+    $("#wres").classList.remove("pop");
+    drawWheel();
+  }
   $("#wheel").addEventListener("click", () => $("#spin").click());
   $("#spin").addEventListener("click", () => {
     if (spinning || !left().length) return;
@@ -796,8 +848,12 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     const want = 360 - (i + 0.5) * seg + (Math.random() - 0.5) * seg * (n === 1 ? 1.6 : 0.6);
     rot += 1440 + ((want - (rot % 360) + 360) % 360);
     $("#wheel").style.transform = `rotate(${rot}deg)`;
-    $("#wres").textContent = "Muter...";
+    $("#wkick").textContent = "🎡 Muter...";
+    $("#wres").textContent = "???";
+    $("#wmeta").innerHTML = "";
     $("#wres").classList.remove("pop");
+    $("#wpick").style.setProperty("--c", "var(--gold)");
+    $("#wpick").classList.add("rolling");
     $(".wheel").classList.add("spinning");
     $("#spin").disabled = true;
     document.querySelectorAll("#glist .g.pick").forEach((g) => g.classList.remove("pick"));
@@ -806,17 +862,30 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
         drawWheel(k); // nama game yang kena baru kebuka
         played.push(k);
         store.set(WK, played);
-        drawOrder();
-        $("#wres").textContent = GAMES[k][0];
-        $("#wres").classList.add("pop");
+        $("#wpick").classList.remove("rolling");
         $(".wheel").classList.remove("spinning");
-        const gc = $(`#glist .g[data-k="${k}"]`);
-        if (gc) gc.classList.add("pick");
+        showPick(k, `🎯 Game ke-${played.length}`);
+        markCard(k);
         const r = $("#wres").getBoundingClientRect();
         burst(r.left + 40, r.top + r.height / 2, 26, 110);
+        if (left().length === 1) {
+          // tinggal 1: tampilin dulu yang barusan kena, terus sisanya masuk sendiri
+          drawOrder(k);
+          $("#spin").disabled = true;
+          setTimeout(
+            () => {
+              autoLast(true);
+              spinning = false;
+            },
+            RMW ? 50 : 1800,
+          );
+          return;
+        }
+        drawOrder(k);
+        if (!left().length) drawWheel();
         spinning = false;
       },
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 3500,
+      RMW ? 50 : 3500,
     );
   });
   // ulang dari awal: tap 2x biar nggak kepencet
@@ -841,8 +910,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     store.set(WK, played);
     rebuild();
     drawOrder();
-    $("#wres").textContent = "Putar rodanya";
-    $("#wres").classList.remove("pop");
+    showPick(-1, "🎲 Siap-siap");
     document.querySelectorAll("#glist .g.pick").forEach((g) => g.classList.remove("pick"));
   });
   // budget

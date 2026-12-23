@@ -302,18 +302,23 @@
         </p>
         <div class="games" id="glist"></div>
         <div class="panel wheelp">
-          <h3>Main apa duluan?</h3>
+          <div class="whead">
+            <h3>Main apa duluan?</h3>
+          </div>
           <div class="wheelbox spaced">
             <div class="wheel">
               <svg id="wheel" viewBox="-110 -110 220 220"></svg>
             </div>
-            <div>
+            <div class="wpick" id="wpick">
+              <p class="wkick" id="wkick">🎲 Siap-siap</p>
               <p class="res" id="wres">Putar rodanya</p>
+              <p class="wmeta" id="wmeta"></p>
               <button class="btn" id="spin">Putar</button>
               <p class="wleft" id="wleft"></p>
             </div>
             <div class="worder">
-              <h4>📋 Urutan main</h4>
+              <h4>📋 Urutan main <em id="wcount"></em></h4>
+              <div class="wbar"><i id="wbar"></i></div>
               <ol id="word"></ol>
               <button class="btn ghost" id="wreset" hidden>↺ Ulang</button>
             </div>

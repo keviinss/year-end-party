@@ -649,7 +649,18 @@
       mqs.forEach((c) => c.connected && c.publish(TP("state"), body, { retain: true, qos: 1 }));
     }, Math.max(30, 320 - (Date.now() - lastPub)));
   }
+  // lobby: daftar pemain & tombol Mulai ikut update tiap ada HP masuk / keluar / dilepas
+  let lobbyKey = "";
+  const syncLobby = () => {
+    if (st.ph !== "lobby") return (lobbyKey = "");
+    const k = PEOPLE.filter((p) => owner[p] && online(p)).join(",");
+    if (k !== lobbyKey) {
+      lobbyKey = k;
+      render();
+    }
+  };
   const drawRoom = () => {
+    syncLobby();
     const box = $("#kzroom");
     if (!open) {
       box.innerHTML = `<button type="button" class="btn ghost" disabled>📱 Buka room HP</button><small>QR muncul setelah game dibuka.</small>`;

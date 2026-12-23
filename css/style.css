@@ -284,7 +284,8 @@ input:focus-visible {
   gap: 20px;
 }
 .day {
-  background: var(--bg2);
+  background: rgba(6, 18, 16, 0.45);
+  backdrop-filter: blur(3px);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 20px;
@@ -391,7 +392,8 @@ input:focus-visible {
   align-items: start;
 }
 .panel {
-  background: var(--bg2);
+  background: rgba(6, 18, 16, 0.45);
+  backdrop-filter: blur(3px);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 22px;
@@ -406,7 +408,7 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--card);
+  background: rgba(22, 58, 48, 0.55);
   border: 1px solid transparent;
   border-radius: 14px;
   padding: 10px;
@@ -590,7 +592,8 @@ dialog .num {
   align-items: stretch;
 }
 .route {
-  background: var(--bg2);
+  background: rgba(6, 18, 16, 0.45);
+  backdrop-filter: blur(3px);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 22px;
@@ -648,7 +651,7 @@ nav .links {
   );
 }
 .panel.inset {
-  background: var(--bg);
+  background: rgba(4, 14, 12, 0.5);
 }
 .panel.stack {
   display: flex;
@@ -1248,7 +1251,7 @@ nav .links {
   gap: 12px;
   align-items: center;
   min-height: 52px;
-  background: var(--card);
+  background: rgba(22, 58, 48, 0.55);
   border: 1px solid transparent;
   border-radius: 14px;
   padding: 10px 14px;
@@ -8758,7 +8761,7 @@ dialog.tl-pw {
 }
 @media (min-width: 701px) {
   .panel.wheelp .wheelbox {
-    grid-template-columns: minmax(0, 260px) minmax(0, 300px) minmax(0, 260px);
+    grid-template-columns: minmax(0, 260px) minmax(0, 300px) minmax(0, 310px);
     justify-content: center;
     gap: 40px;
   }
@@ -8808,18 +8811,129 @@ dialog.tl-pw {
   padding: 2px 10px;
   white-space: nowrap;
 }
-/* urutan main: yang udah kepilih dicoret, sisanya ??? */
+/* urutan main: yang udah kepilih tampil berwarna, sisanya ??? */
+.whead h3 {
+  margin: 0;
+}
+.panel.wheelp {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 55%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 42%),
+    radial-gradient(circle at 92% 0%, rgba(198, 165, 255, 0.1), transparent 40%),
+    rgba(6, 18, 16, 0.45);
+  backdrop-filter: blur(3px);
+}
+.wheel {
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
+}
+.wpick {
+  --c: var(--gold);
+}
+.wkick {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #10231c;
+  background: var(--c);
+  transition: background 0.3s;
+}
+.wpick .res {
+  color: var(--c);
+  margin: 10px 0 8px;
+  line-height: 1.1;
+  text-shadow: 0 0 28px color-mix(in srgb, var(--c) 45%, transparent);
+  transition: color 0.3s;
+}
+.wpick.rolling .res {
+  color: var(--mute);
+  letter-spacing: 0.2em;
+  animation: wroll 0.5s ease-in-out infinite alternate;
+}
+@keyframes wroll {
+  to {
+    opacity: 0.4;
+  }
+}
+.wmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  min-height: 1px;
+}
+.wmeta:empty {
+  margin: 0 0 8px;
+}
+.wmeta span,
+.worder li small span {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+#spin {
+  font-size: 18px;
+  padding-inline: 26px;
+}
+.wpick.all .wleft {
+  margin-top: 4px;
+}
+@media (max-width: 700px) {
+  .wpick {
+    text-align: center;
+  }
+  .wmeta {
+    justify-content: center;
+  }
+}
 .worder {
   align-self: stretch;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(0, 0, 0, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 16px 18px;
+  border-radius: 18px;
+  padding: 16px 16px 14px;
   text-align: left;
 }
 .worder h4 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.worder h4 em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+.wbar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.wbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c6a5ff, #ffd166, #ff7a45, #5fb878);
+  background-size: 260px 100%;
+  transition: width 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .worder ol {
   list-style: none;
@@ -8829,42 +8943,89 @@ dialog.tl-pw {
   gap: 8px;
 }
 .worder li {
+  position: relative;
   display: grid;
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 30px 1fr auto;
   align-items: center;
   column-gap: 10px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  row-gap: 4px;
+  padding: 9px 12px 9px 10px;
+  border-radius: 14px;
   font-weight: 700;
 }
 .worder li > span {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 13px;
-  background: rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+  font-weight: 800;
+  grid-row: span 2;
 }
-.worder li b {
-  color: var(--mute);
-  letter-spacing: 0.15em;
+.worder li.done {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 6%, transparent) 70%);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
 }
 .worder li.done > span {
   background: var(--c);
   color: #10231c;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
 }
-.worder li.done s {
-  color: var(--mute);
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--c);
+.worder li.done b {
+  color: #fff;
+}
+.worder li em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: #10231c;
+  background: var(--c);
+}
+.worder li em.first {
+  background: var(--gold);
 }
 .worder li small {
-  grid-column: 2;
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.worder li small span {
   font-size: 11px;
-  font-weight: 600;
+  padding: 1px 8px;
+}
+.worder li.wait {
+  grid-template-columns: 30px 1fr;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+}
+.worder li.wait > span {
+  grid-row: auto;
+  background: rgba(255, 255, 255, 0.08);
   color: var(--mute);
+}
+.worder li.wait b {
+  color: var(--mute);
+  letter-spacing: 0.2em;
+  animation: wroll 1.2s ease-in-out infinite alternate;
+}
+.worder li.new {
+  animation: wnew 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes wnew {
+  from {
+    transform: translateX(24px) scale(0.92);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .worder li.new,
+  .worder li.wait b,
+  .wpick.rolling .res {
+    animation: none;
+  }
 }
 .worder #wreset {
   margin-top: 12px;
@@ -9025,8 +9186,8 @@ dialog.tl-pw {
   padding: 20px;
   background:
     radial-gradient(circle at 50% 30%, rgba(255, 111, 156, 0.28), transparent 60%),
-    rgba(6, 12, 10, 0.86);
-  backdrop-filter: blur(6px);
+    rgba(6, 12, 10, 0.9);
+  backdrop-filter: blur(16px);
 }
 .ej-ov[hidden] {
   display: none;
@@ -9067,7 +9228,7 @@ dialog.tl-pw {
   gap: 16px;
   padding: 16px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(24, 14, 20, 0.6);
   border: 1px solid rgba(255, 143, 179, 0.35);
   transition: opacity 0.4s, transform 0.4s;
 }
