@@ -332,9 +332,10 @@
     const s = $("#kzstage");
     $("#kzprog").textContent =
       st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai ✓" : st.ph === "break" ? "☕ Coffee break" : `Soal ${st.cur + 1} / ${PLAY}`;
-    $("#kzgo").disabled = st.ph !== "done" || !st.champ || st.players.length < 2;
-    $("#kzgo").title = st.ph === "done" && !st.champ ? "Umumkan juara dulu: pelayannya mijitin kaki juara 1" : "";
-    $("#kzchamp").disabled = st.ph !== "done";
+    $("#kzgo").disabled = !st.champ || st.players.length < 2;
+    $("#kzgo").title = !st.champ ? "Umumkan juara dulu: yang kalah mijitin kaki juara 1" : "";
+    $("#kzchamp").disabled = st.ph === "lobby" || !st.players.length;
+    $("#kzchamp").title = st.ph !== "done" && st.ph !== "lobby" ? "Bisa sebelum soal habis: kuis disetop di sini, poin dihitung dari soal yang udah kebuka jawabannya" : "";
     $("#kzhold").textContent = st.hold ? "▶ Lanjut otomatis" : "⏸ Tahan di soal ini";
     $("#kzhold").disabled = st.ph === "lobby" || st.ph === "done";
     $("#kzreset").disabled = st.ph === "lobby";
@@ -501,7 +502,16 @@
   });
   // juara: poin tertinggi, kalau seri diundi (hasil disimpen duluan, baru animasinya)
   $("#kzchamp").addEventListener("click", () => {
-    if (st.ph !== "done") return;
+    if (st.ph === "lobby" || !st.players.length) return;
+    // belum sampai soal terakhir: setop kuisnya di sini (soal yang lagi jalan nggak dihitung)
+    if (st.ph !== "done") {
+      const n = revealed();
+      if (!confirm(`Kuis belum selesai (${n}/${PLAY} soal udah dijawab).\nSetop sekarang & umumkan juara? Poin dihitung dari ${n} soal itu.`)) return;
+      if (st.ph === "wait" || st.ph === "go") st.cur--;
+      st.ph = "done";
+      st.hold = false;
+      st.brk = 0;
+    }
     if (!st.champ) {
       const pt = points(),
         hi = Math.max(...st.players.map((p) => pt[p])),
@@ -543,7 +553,7 @@
   // hukuman: paling bawah jadi pelayan, mijitin kaki juara 1 selama 2 menit diiringi musik spa
   const SPA = { id: "cljv53Wvnx4", at: 0, t: "Musik Spa 💆", a: "Relaxing Music" };
   $("#kzgo").addEventListener("click", () => {
-    if (st.ph !== "done" || !st.champ) return;
+    if (!st.champ) return;
     window.YEPJoget?.open({
       boss: () => st.champ,
       ms: 120000,
