@@ -25,6 +25,7 @@
     failed = false,
     target = VOL,
     fadeT = 0,
+    fadeUntil = 0, // kapan fade terakhir selesai (buat penjaga volume di bawah)
     mode = "main", // "main" = We Like To Party, "ny" = lagu hitung mundur tahun baru, "joget" = hukuman estafet
     jogetCb = null, // dipanggil sekali pas lagu joget beneran mulai bunyi
     jog = JOGET, // lagu hukuman yang lagi diputar (joget estafet / lagu romantis spelling kata)
@@ -85,6 +86,7 @@
     target = v;
     if (!ready || muted) return;
     clearInterval(fadeT);
+    fadeUntil = performance.now() + ms;
     const from = player.getVolume(),
       t0 = performance.now();
     fadeT = setInterval(() => {
@@ -200,7 +202,8 @@
         player.unMute();
         player.setVolume(0);
         player.loadVideoById({ videoId: VID });
-      } else if (!playing) {
+      } else if (player.getPlayerState() !== YT.PlayerState.PLAYING) {
+        // dicek ke pemutarnya langsung: status "lagi main" di sini bisa ketinggalan dari lagu tebakan
         player.setVolume(0);
         player.playVideo();
       }
@@ -403,6 +406,70 @@
     }, 1200);
   };
 
+  const onStateChange = (e) => {
+    // preload lagu tahun baru: begitu udah ke-buffer langsung dijeda, nggak dianggap "main"
+    if (pre) {
+      if (e.data === YT.PlayerState.PLAYING) player.pauseVideo();
+      return;
+    }
+    const was = audible();
+    playing = e.data === YT.PlayerState.PLAYING;
+    if (playing && !syncMute) muted = player.isMuted();
+    if (audible() && !was) fadeTo(target, 1500);
+    if (playing && mode === "joget" && jogetCb) {
+      const cb = jogetCb;
+      jogetCb = null;
+      cb();
+    }
+    if (mode === "tebak" && wantPause) {
+      if (e.data === YT.PlayerState.PLAYING) {
+        player.pauseVideo(); // yang tadi minta jeda pas loading
+        return;
+      }
+      if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+        wantPause = false;
+        syncMute = false;
+        player.unMute();
+      }
+    }
+    if (mode === "tebak" && tebakCb) {
+      if (e.data === YT.PlayerState.PLAYING) tebakCb("play");
+      else if (e.data === YT.PlayerState.PAUSED) tebakCb("pause");
+      else if (e.data === YT.PlayerState.ENDED) tebakCb("end");
+    }
+    if (e.data === YT.PlayerState.ENDED) {
+      if (mode === "ny") player.seekTo(NY_AT, true);
+      else if (mode === "joget" && jog.loop) {
+        player.seekTo(jog.at, true);
+        player.playVideo();
+      }
+      else if (mode === "main") player.playVideo();
+    }
+    if (audible() !== was) emit();
+    render();
+  };
+  // penjaga: kabar status dari YouTube kadang telat / kelewat (mis. habis ganti video),
+  // padahal volume baru dinaikin pas kabar "mulai muter" nyampe -> musik latar muter tapi bisu.
+  // Jadi tiap 0.7 detik dicek langsung ke pemutarnya (cuma musik latar, game nggak diganggu)
+  let stillSince = 0;
+  setInterval(() => {
+    if (!ready || pre || failed || mode !== "main" || !player.getPlayerState) return;
+    const st = player.getPlayerState(),
+      on = st === YT.PlayerState.PLAYING,
+      now = performance.now();
+    if (on !== playing && st !== YT.PlayerState.BUFFERING) onStateChange({ data: st });
+    else if (on && wantPlay && !muted && !syncMute && now > fadeUntil + 1500 && player.getVolume() < target - 1) fadeTo(target, 1500);
+    // harusnya muter (mis. coffee break) tapi pemutarnya diam (cuma siap / kejeda) lebih dari 2 detik: puter
+    const idle = st === YT.PlayerState.UNSTARTED || st === YT.PlayerState.CUED || st === YT.PlayerState.PAUSED || st === YT.PlayerState.ENDED;
+    if (!(idle && wantPlay && !tvHold && !document.hidden)) stillSince = 0;
+    else if (!stillSince) stillSince = now;
+    else if (now - stillSince > 2000) {
+      stillSince = 0;
+      player.setVolume(0);
+      player.playVideo();
+    }
+  }, 700);
+
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player("ytp", {
       width: 200,
@@ -414,48 +481,7 @@
           ready = true;
           autostart();
         },
-        onStateChange: (e) => {
-          // preload lagu tahun baru: begitu udah ke-buffer langsung dijeda, nggak dianggap "main"
-          if (pre) {
-            if (e.data === YT.PlayerState.PLAYING) player.pauseVideo();
-            return;
-          }
-          const was = audible();
-          playing = e.data === YT.PlayerState.PLAYING;
-          if (playing && !syncMute) muted = player.isMuted();
-          if (audible() && !was) fadeTo(target, 1500);
-          if (playing && mode === "joget" && jogetCb) {
-            const cb = jogetCb;
-            jogetCb = null;
-            cb();
-          }
-          if (mode === "tebak" && wantPause) {
-            if (e.data === YT.PlayerState.PLAYING) {
-              player.pauseVideo(); // yang tadi minta jeda pas loading
-              return;
-            }
-            if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
-              wantPause = false;
-              syncMute = false;
-              player.unMute();
-            }
-          }
-          if (mode === "tebak" && tebakCb) {
-            if (e.data === YT.PlayerState.PLAYING) tebakCb("play");
-            else if (e.data === YT.PlayerState.PAUSED) tebakCb("pause");
-            else if (e.data === YT.PlayerState.ENDED) tebakCb("end");
-          }
-          if (e.data === YT.PlayerState.ENDED) {
-            if (mode === "ny") player.seekTo(NY_AT, true);
-            else if (mode === "joget" && jog.loop) {
-              player.seekTo(jog.at, true);
-              player.playVideo();
-            }
-            else if (mode === "main") player.playVideo();
-          }
-          if (audible() !== was) emit();
-          render();
-        },
+        onStateChange: (e) => onStateChange(e),
         onError: () => {
           // video tebak lagu nggak bisa diputar di sini: kabarin game-nya, pemutar tetep dipakai
           if (mode === "tebak") {
