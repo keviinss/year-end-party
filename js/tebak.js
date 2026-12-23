@@ -504,7 +504,12 @@
     return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
   };
   setInterval(() => {
-    if (!st.brk) return;
+    // coffee break: musik latar nyala sendiri (walau tadinya dimatiin), selesai break balik kayak semula
+    if (!st.brk) {
+      if (M()?.breakOn("tebak")) M().breakEnd("tebak");
+      return;
+    }
+    if (M() && !M().breakOn("tebak")) M().breakStart("tebak");
     if (Date.now() >= st.brk) return endBreak();
     const el = $("#tlbrkt");
     if (el) el.textContent = brkClock(st.brk - Date.now());

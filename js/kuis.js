@@ -241,6 +241,12 @@
       if (now >= endAt + graceMs() || (now >= goAt && !left.length && need().length && settled())) reveal();
     } else if (st.ph === "reveal" && !st.hold && now - revAt >= REVEAL_MS) next();
     else if (st.ph === "break" && now >= st.brk) endBreak();
+    // coffee break: musik latar nyala sendiri, selesai break balik kayak semula
+    const M = window.YEPMusic;
+    if (M) {
+      if (st.ph === "break") !M.breakOn("kuis") && M.breakStart("kuis");
+      else if (M.breakOn("kuis")) M.breakEnd("kuis");
+    }
     tickUI();
   }, 100);
 

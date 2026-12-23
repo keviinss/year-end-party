@@ -37,7 +37,12 @@
     nyPos = 0,
     nyLoop = 0,
     syncMute = false, // dibisuin sebentar selama posisi lagu belum pas sama hitungan
-    pre = false; // lagu tahun baru lagi di-preload diam-diam (mode TV)
+    pre = false, // lagu tahun baru lagi di-preload diam-diam (mode TV)
+    // coffee break game (Siapa Pintar / Tebak lagu): musik latar nyala sendiri walau tadinya dimatiin.
+    // 0 = nggak lagi break, 1 = break & musik dinyalain, 2 = break tapi host matiin musiknya
+    brk = 0,
+    brkBy = "", // game yang lagi coffee break ("kuis" / "tebak")
+    brkWas = true; // musik nyala nggak sebelum break (buat dibalikin pas break selesai)
   const vidNow = () => (player.getVideoData ? player.getVideoData().video_id : "");
   const nyExp = () => nyPos + (performance.now() - nyT0) / 1000;
   const preload = () => {
@@ -100,6 +105,7 @@
     render();
   };
   const play = () => {
+    if (brk) brkWas = true; // host nyalain sendiri: habis break tetap nyala
     wantPlay = true;
     localStorage.setItem(KEY, "on");
     if (failed) return window.open("https://www.youtube.com/watch?v=" + VID, "_blank", "noopener");
@@ -111,6 +117,8 @@
     render();
   };
   const pause = () => {
+    if (brk) brk = 2; // host matiin pas break: jangan dinyalain lagi sampai break selesai
+    brkWas = false;
     wantPlay = false;
     localStorage.setItem(KEY, "off");
     if (ready) player.pauseVideo();
@@ -176,6 +184,45 @@
         } else if (wantPlay) player.playVideo();
       }
       render();
+    },
+    // coffee break mulai: We Like To Party diputar (walau tadinya dimatiin / lagi mode TV)
+    breakStart(by) {
+      if (brk || !ready || failed || mode !== "main") return;
+      brk = 1;
+      brkBy = by;
+      brkWas = wantPlay && !tvHold;
+      wantPlay = true; // nggak disimpan: pilihan "mati" host tetap diinget
+      clearInterval(fadeT);
+      target = VOL;
+      if (muted) return unmute();
+      if (pre || vidNow() !== VID) {
+        pre = false;
+        player.unMute();
+        player.setVolume(0);
+        player.loadVideoById({ videoId: VID });
+      } else if (!playing) {
+        player.setVolume(0);
+        player.playVideo();
+      }
+      render();
+    },
+    // coffee break selesai: musik balik kayak sebelum break (kalau tadinya mati: dipelanin lalu dijeda)
+    breakEnd(by) {
+      if (!brk || by !== brkBy) return;
+      brk = 0;
+      brkBy = "";
+      wantPlay = localStorage.getItem(KEY) !== "off";
+      if (!ready || mode !== "main" || brkWas) return render();
+      fadeTo(0, 900);
+      setTimeout(() => {
+        if (brk || mode !== "main" || brkWas) return;
+        if (tvHold) preload();
+        else player.pauseVideo();
+        render();
+      }, 950);
+    },
+    breakOn(by) {
+      return brk !== 0 && brkBy === by;
     },
     // 10 detik terakhir: ganti ke "A Sky Full of Stars", menit 1.07 pas di angka 10
     // (left = sisa milidetik ke 00.00; kalau layar muncul telat dikit, lagunya ikut maju)
