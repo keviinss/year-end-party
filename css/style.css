@@ -7683,6 +7683,17 @@ h2.ttl {
   color: #ff9a9a;
   font-weight: 700;
 }
+.tl-auto {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gold);
+  font-weight: 700;
+}
 @media (prefers-reduced-motion: reduce) {
   .tl-song.playing .tl-eq i {
     animation: none;

@@ -217,7 +217,41 @@
     cdEnd = 0;
     drawCd();
   };
+  // udah ada yang bener: jawabannya ditampilin bentar, lalu otomatis lanjut ke lagu berikutnya
+  // (host bisa tahan kalau mau ngulang lagunya dulu)
+  const NEXT_MS = 5000;
+  let autoEnd = 0,
+    autoT = 0;
+  const stopAuto = () => {
+    clearInterval(autoT);
+    autoT = 0;
+    if (!autoEnd) return;
+    autoEnd = 0;
+    drawPlayer();
+  };
+  const startAuto = () => {
+    stopAuto();
+    if (!st.order || st.cur >= PLAY - 1 || st.brk) return;
+    const song = st.cur;
+    autoEnd = performance.now() + NEXT_MS;
+    let last = 0;
+    autoT = setInterval(() => {
+      if (!solved() || st.cur !== song || ans) return stopAuto();
+      const left = autoEnd - performance.now();
+      if (left <= 0) {
+        stopAuto();
+        return $("#tlnext")?.click();
+      }
+      const sec = Math.ceil(left / 1000);
+      if (sec !== last) {
+        last = sec;
+        drawPlayer();
+      }
+    }, 100);
+    drawPlayer();
+  };
   const stopPlayer = () => {
+    stopAuto();
     clearTimeout(loadT);
     stuck = false;
     clearTimeout(retryT);
@@ -292,8 +326,9 @@
           ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya</button>`
         : (stuck && pl === "idle" ? `<p class="tl-err">Lagunya belum mau muter sendiri 😕 Tekan <b>▶️ Putar lagu</b>.</p>` : "") +
           `<button type="button" class="btn" id="${main[0]}"${pl === "loading" || pl === "count" ? " disabled" : ""}>${main[1]}</button
-          ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya</button
-          ><button type="button" class="btn ghost" id="tlfwd"${pl === "play" || pl === "pause" ? "" : " disabled"}>⏩ +10 dtk</button>`;
+          ><button type="button" class="btn" id="tlnext"${st.cur < PLAY - 1 ? "" : " disabled"}>⏭ Lagu berikutnya${autoEnd ? ` (${Math.max(1, Math.ceil((autoEnd - performance.now()) / 1000))})` : ""}</button
+          ><button type="button" class="btn ghost" id="tlfwd"${pl === "play" || pl === "pause" ? "" : " disabled"}>⏩ +10 dtk</button>` +
+          (autoEnd ? `<p class="tl-auto">Udah ketebak 🎉 Lagu berikutnya otomatis muter… <button type="button" class="btn ghost" id="tlhold">✋ Tahan dulu</button></p>` : "");
   };
 
   // ---------- waktu jawab 10 detik ----------
@@ -534,6 +569,8 @@
       // cuma lanjutin kalau yang di pemutar memang lagu ini; kalau beda, putar lagu ini dari awal
       if (!M()?.tebakOn || loaded !== st.order[st.cur]) return playCur();
       return M()?.tebakResume();
+    } else if (t.id === "tlhold") {
+      return stopAuto();
     } else if (t.id === "tlfwd") {
       return M()?.tebakSeek(10);
     } else if (t.classList.contains("tl-go")) {
@@ -594,6 +631,7 @@
       if (d > 0) st.open = true; // bener -> jawaban langsung dibuka, lagu ditutup
       save();
       render();
+      if (d > 0) startAuto();
       // salah / cuma penyanyi -> lagunya lanjut muter sendiri, yang lain langsung bisa rebutan
       if (d <= 0) {
         openAt = Math.max(openAt, Date.now() + RETRY_MS);
@@ -634,6 +672,7 @@
   $("#tlundo").addEventListener("click", () => {
     if (!st.hist.length) return;
     const h = st.hist.pop();
+    stopAuto();
     if (h[1] > 0 && h[2] === st.cur && !solved()) st.open = false; // jawaban benernya dibatalin -> judul ditutup lagi
     st.final = null;
     save();
