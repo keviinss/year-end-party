@@ -1,0 +1,349 @@
+// Doa 2027: tiap orang scan QR, nulis doa / harapan buat dirinya di 2027 dari HP (doa.html), cuma 1x.
+// Di monitor masuk jadi kartu tersegel TANPA nama (urutannya diacak), baru kebuka bareng-bareng
+// pas 1 Jan 2027 00.00 WIB, atau lebih cepet kalau Kevin buka pakai password.
+// Disimpan di laptop monitor (localStorage), jadi aman walau halamannya di-refresh.
+// Yang dicatat cuma SIAPA yang udah kirim (buat daftar nama) & doa-doanya, tapi nggak dicatat doa yang mana punya siapa.
+// Isi doa dikunci (dienkripsi) di HP sebelum lewat server publik; cuma monitor ini yang bisa buka.
+(() => {
+  const Y = window.YEP;
+  if (!Y || !document.getElementById("doa")) return;
+  const { $, esc, store, face, NCOL } = Y;
+  const PEOPLE = Y.PEOPLE.slice(),
+    idx = (n) => PEOPLE.indexOf(n),
+    NY = Y.NY,
+    MAX = 300,
+    KEY = "yep-doa",
+    OK = "yep-doa-open",
+    LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e";
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const blank = () => ({ list: [], who: [] });
+  // dibaca ulang tiap mau diubah (kalau web kebuka di 2 tab, nggak saling nimpa)
+  const read = () => {
+    const s = store.get(KEY, null);
+    return s && Array.isArray(s.list) && Array.isArray(s.who) ? s : blank();
+  };
+  let st = read();
+  const save = () => store.set(KEY, st);
+  const fp = (id) => {
+    let h = 0x811c9dc5;
+    for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+    return h.toString(36);
+  };
+  const sha = async (t) =>
+    [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const isOpen = () => Date.now() >= NY || store.get(OK, "") === LOCK_H;
+
+  // ---------- kunci enkripsi monitor (ECDH P-256, disimpan di laptop ini) ----------
+  let priv = null,
+    pubJwk = null;
+  const keyReady = (async () => {
+    if (!window.crypto?.subtle) return;
+    const E = { name: "ECDH", namedCurve: "P-256" };
+    const k = store.get("yep-doa-key", null);
+    if (k && k.priv && k.pub) {
+      try {
+        priv = await crypto.subtle.importKey("jwk", k.priv, E, false, ["deriveKey"]);
+        pubJwk = k.pub;
+        return;
+      } catch (e) {}
+    }
+    const kp = await crypto.subtle.generateKey(E, true, ["deriveKey"]);
+    const pj = await crypto.subtle.exportKey("jwk", kp.publicKey),
+      sj = await crypto.subtle.exportKey("jwk", kp.privateKey);
+    pubJwk = { kty: pj.kty, crv: pj.crv, x: pj.x, y: pj.y };
+    store.set("yep-doa-key", { priv: sj, pub: pubJwk });
+    priv = kp.privateKey;
+  })();
+  const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const decrypt = async (m) => {
+    await keyReady;
+    const epk = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: m.epk.x, y: m.epk.y }, { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const aes = await crypto.subtle.deriveKey({ name: "ECDH", public: epk }, priv, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(m.iv) }, aes, b64d(m.ct));
+    return new TextDecoder().decode(pt);
+  };
+
+  // ---------- tampilan ----------
+  const av = (n) => `<span class="av col-${idx(n) % NCOL}">${face(idx(n))}</span>`;
+  let shown = isOpen(),
+    fresh = ""; // kartu yang barusan masuk (animasi muncul)
+  const render = (flip) => {
+    const opened = isOpen(),
+      n = st.who.length;
+    $("#doacount").innerHTML = `<b>${n}</b>/${PEOPLE.length} udah kirim${n === PEOPLE.length ? " 🎉" : ""}`;
+    $("#doawho").innerHTML = PEOPLE.map(
+      (p) => `<span class="doa-who${st.who.includes(p) ? " in" : ""}">${av(p)}<span>${esc(p)}</span>${st.who.includes(p) ? "<i>✓</i>" : ""}</span>`,
+    ).join("");
+    const wait = Math.max(0, PEOPLE.length - st.list.length);
+    $("#doacards").innerHTML =
+      st.list
+        .map(
+          (d, i) => `<div class="doa-card${opened ? " open" : ""}${flip ? " flip" : ""}${d.k === fresh ? " new" : ""}" style="--i:${i}">
+          <div class="doa-in">
+            <div class="doa-face doa-front"><span class="doa-seal" aria-hidden="true">💌</span><b>Doa #${i + 1}</b><small>🔒 Tersegel sampai<br />1 Jan 2027 · 00.00</small></div>
+            <div class="doa-face doa-back"><span class="doa-q" aria-hidden="true">“</span><p>${opened ? esc(d.t) : ""}</p><small>🙏 Doa #${i + 1}</small></div>
+          </div>
+        </div>`,
+        )
+        .join("") + Array.from({ length: wait }, () => `<div class="doa-card ghost"><span>⏳</span><small>Nunggu doa…</small></div>`).join("");
+    fresh = "";
+    $("#doaopen").hidden = opened;
+    $("#doaclose").hidden = !opened || Date.now() >= NY;
+    $("#doastat").textContent = opened
+      ? Date.now() >= NY
+        ? "🎆 Udah 2027! Semua doa kebuka. Aamiin 🤲"
+        : "🔓 Dibuka Kevin lebih awal"
+      : "🔒 Semua doa tersegel, kebuka otomatis 1 Jan 2027 · 00.00 WIB";
+    $("#doa").classList.toggle("opened", opened);
+    shown = opened;
+  };
+  // kebuka: kartunya dibalik satu-satu + kembang api kecil
+  const reveal = () => {
+    render(true);
+    const box = $("#doacards");
+    if (!st.list.length || !box) return;
+    const r = box.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) Y.burst(r.left + r.width / 2, Math.max(80, r.top + 60), 50, 160);
+  };
+  setInterval(() => {
+    if (isOpen() !== shown) isOpen() ? reveal() : render();
+  }, 1000);
+  addEventListener("storage", (e) => {
+    if (e.key === KEY || e.key === OK) {
+      st = read();
+      isOpen() && !shown ? reveal() : render();
+    }
+  });
+
+  // ---------- room HP (MQTT, sama kayak game) ----------
+  const BROKERS = [
+      { url: "wss://broker.emqx.io:8084/mqtt" },
+      { url: "wss://broker.hivemq.com:8884/mqtt" },
+      { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" },
+    ],
+    LIBS = ["https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js", "https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"];
+  let room = store.get("yep-doa-room", null);
+  if (!room) {
+    room = Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[rnd(32)]).join("");
+    store.set("yep-doa-room", room);
+  }
+  const TP = (k) => `yep-doa/${room}/${k}`;
+  const link = () => new URL("doa.html?r=" + room, location.href).href;
+  let mqs = [],
+    on = store.get("yep-doa-on", false),
+    pubT = 0;
+  const load = (src) =>
+    new Promise((ok, no) => {
+      const sc = document.createElement("script");
+      sc.src = src;
+      sc.onload = ok;
+      sc.onerror = no;
+      document.head.append(sc);
+    });
+  const pub = () => {
+    if (!mqs.some((c) => c.connected) || pubT) return;
+    pubT = setTimeout(() => {
+      pubT = 0;
+      const body = JSON.stringify({
+        live: on && !!pubJwk,
+        people: PEOPLE,
+        who: st.who,
+        // tanda terima: sidik jari (token HP + isi doa), bukan nama. Ikut isi doa biar pas ganti doa,
+        // HP tau doa yang BARU udah nyampe
+        acks: st.list.map((d) => fp(d.k + "|" + d.t)),
+        key: pubJwk,
+        open: isOpen(),
+        max: MAX,
+        at: Date.now(),
+      });
+      mqs.forEach((c) => c.connected && c.publish(TP("state"), body, { retain: true, qos: 1 }));
+    }, 250);
+  };
+  const drawRoom = () => {
+    const box = $("#doaroom");
+    if (!on) {
+      box.innerHTML = `<button type="button" class="btn" id="doaon">📱 Buka room HP</button><small>Muncul QR, semua scan &amp; nulis doanya dari HP masing-masing.</small>`;
+      return;
+    }
+    const nOn = mqs.filter((c) => c.connected).length;
+    let qr = "";
+    try {
+      const q = window.qrcode(0, "M");
+      q.addData(link());
+      q.make();
+      qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (e) {}
+    box.innerHTML = `<div class="tl-qr">${qr || "⏳"}</div>
+      <div class="tl-bi">
+        <b>📱 Scan buat nulis doa</b>
+        <span>Kode room: <code>${room}</code> · <span class="tl-conn${nOn ? " ok" : ""}">${nOn ? `online · ${nOn}/${mqs.length} server` : "nyambung…"}</span></span>
+        <a href="${esc(link())}" target="_blank" rel="noopener">${esc(link())}</a>
+        <button type="button" class="btn ghost" id="doaoff">Matikan room</button>
+      </div>`;
+  };
+  const connect = async () => {
+    try {
+      if (!window.mqtt || !window.qrcode) await Promise.all(LIBS.map(load));
+      await keyReady;
+    } catch (e) {
+      $("#doaroom").innerHTML = `<span class="tl-err">Gagal muat, cek internetnya ya.</span> <button type="button" class="btn ghost" id="doaon">Coba lagi</button>`;
+      return;
+    }
+    if (mqs.length) return drawRoom();
+    const cid = "yepdoa_" + Math.random().toString(16).slice(2, 10);
+    mqs = BROKERS.map((b) => {
+      const c = window.mqtt.connect(b.url, {
+        clientId: cid,
+        username: b.username,
+        password: b.password,
+        reconnectPeriod: 3000,
+        connectTimeout: 20000,
+        will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, who: [] }), retain: true, qos: 1 },
+      });
+      c.on("connect", () => {
+        c.subscribe([TP("send"), TP("hello")], { qos: 1 });
+        pub();
+        drawRoom();
+      });
+      c.on("offline", drawRoom);
+      c.on("error", () => {});
+      c.on("message", (topic, buf) => onMsg(topic, buf));
+      return c;
+    });
+    drawRoom();
+  };
+  const disconnect = () => {
+    mqs.forEach((c) => {
+      if (c.connected) c.publish(TP("state"), JSON.stringify({ live: false, people: PEOPLE, who: st.who }), { retain: true, qos: 1 });
+      setTimeout(() => c.end(false), 300);
+    });
+    mqs = [];
+  };
+  const onMsg = async (topic, buf) => {
+    let m;
+    try {
+      m = JSON.parse(buf.toString());
+    } catch (e) {
+      return;
+    }
+    if (!m || typeof m !== "object") return;
+    if (topic === TP("hello")) return pub();
+    if (topic !== TP("send")) return;
+    if (!PEOPLE.includes(m.who) || typeof m.tok !== "string" || m.tok.length < 8 || m.tok.length > 64) return;
+    if (!m.epk || typeof m.iv !== "string" || typeof m.ct !== "string" || m.ct.length > 4000) return;
+    let text;
+    try {
+      text = (await decrypt(m)).trim().slice(0, MAX);
+    } catch (e) {
+      return;
+    }
+    if (!text) return;
+    st = read();
+    const k = fp(m.tok),
+      had = st.list.findIndex((d) => d.k === k);
+    if (had >= 0) {
+      // HP yang sama kirim ulang: cuma boleh kalau udah dibukain Kevin (password di HP-nya)
+      if (m.re && st.list[had].t !== text) {
+        st.list[had].t = text;
+        save();
+        render();
+      }
+      return pub();
+    }
+    if (st.who.includes(m.who) && !m.re) return pub(); // udah pernah kirim
+    // posisi kartu diacak, biar nggak ketebak dari urutan masuknya
+    st.list.splice(rnd(st.list.length + 1), 0, { k, t: text });
+    if (!st.who.includes(m.who)) st.who.push(m.who);
+    save();
+    fresh = k;
+    render();
+    pub();
+  };
+  $("#doaroom").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "doaon") {
+      on = true;
+      store.set("yep-doa-on", true);
+      drawRoom();
+      connect();
+    } else if (b.id === "doaoff") {
+      if (!confirm("Matikan room doa? HP nggak bisa kirim doa lagi sampai room dibuka lagi.\n(Doa yang udah masuk tetap aman.)")) return;
+      on = false;
+      store.set("yep-doa-on", false);
+      disconnect();
+      drawRoom();
+    }
+  });
+  setInterval(() => on && drawRoom(), 15000);
+  setInterval(() => on && pub(), 10000);
+
+  // ---------- password (buka lebih awal / reset) ----------
+  const pw = $("#doapw");
+  let pwDo = null;
+  const closePw = () => (pw.close ? pw.close() : pw.removeAttribute("open"));
+  const askPw = (title, note, go) => {
+    pwDo = go;
+    $("#doapwt").textContent = title;
+    $("#doapwnote").innerHTML = note;
+    $("#doapwi").value = "";
+    $("#doapwerr").hidden = true;
+    pw.showModal ? pw.showModal() : pw.setAttribute("open", "");
+    setTimeout(() => $("#doapwi").focus(), 50);
+  };
+  $("#doapwx").addEventListener("click", closePw);
+  pw.addEventListener("click", (e) => e.target === pw && closePw());
+  $("#doapwf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ((await sha($("#doapwi").value.trim())) !== LOCK_H) {
+      $("#doapwerr").hidden = false;
+      const f = $("#doapwf");
+      f.classList.remove("shake");
+      void f.offsetWidth;
+      f.classList.add("shake");
+      return $("#doapwi").select();
+    }
+    closePw();
+    pwDo && pwDo();
+  });
+  $("#doaopen").addEventListener("click", () =>
+    askPw("🔓 Buka semua doa sekarang?", "Kalau nggak, doanya kebuka sendiri pas <b>1 Jan 2027 · 00.00</b>.<br />Cuma Kevin yang tau passwordnya 😉", () => {
+      store.set(OK, LOCK_H);
+      reveal();
+      pub();
+    }),
+  );
+  $("#doaclose").addEventListener("click", () => {
+    store.set(OK, "");
+    render();
+    pub();
+  });
+  $("#doareset").addEventListener("click", () =>
+    askPw("↺ Hapus semua doa?", "Semua doa yang udah masuk <b>kehapus permanen</b> &amp; semua orang bisa kirim lagi.<br />Mending download backup dulu.", () => {
+      if (!confirm(`Yakin hapus ${st.list.length} doa? Nggak bisa dibalikin.`)) return;
+      st = blank();
+      save();
+      store.set(OK, "");
+      render();
+      pub();
+    }),
+  );
+  // backup: file .json berisi doa-doanya (tanpa nama), buat jaga-jaga laptopnya bermasalah
+  // (isinya kebaca, jadi pakai password juga)
+  $("#doabak").addEventListener("click", () =>
+    askPw("⬇️ Download backup doa", "File backup berisi semua doa (tanpa nama).<br />Cuma Kevin yang tau passwordnya 😉", () => {
+    const blob = new Blob([JSON.stringify({ doa: st.list.map((d) => d.t), sudah_kirim: st.who, dibuat: new Date().toISOString() }, null, 2)], {
+      type: "application/json",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "doa-2027-backup.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }),
+  );
+
+  render();
+  drawRoom();
+  if (on) connect();
+})();

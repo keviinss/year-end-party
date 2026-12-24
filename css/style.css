@@ -9429,3 +9429,223 @@ dialog.tl-pw {
     animation: none;
   }
 }
+
+/* ---------- Doa 2027: kartu tersegel, kebuka 1 Jan 2027 ---------- */
+.doa-p {
+  --c: #ffb3c7;
+  display: grid;
+  gap: 16px;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(255, 179, 199, 0.14), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(255, 209, 102, 0.12), transparent 55%),
+    rgba(6, 18, 16, 0.45);
+  border-color: rgba(255, 179, 199, 0.3);
+}
+.doa-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+.doa-stat {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+.doa-count {
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(255, 179, 199, 0.12);
+  border: 1px solid rgba(255, 179, 199, 0.35);
+  color: var(--mute);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.doa-count b {
+  color: #ffb3c7;
+  font-size: 1.15em;
+}
+.doa-whos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.doa-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0.55;
+  transition: opacity 0.4s, background 0.4s, border-color 0.4s;
+}
+.doa-who .av {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+.doa-who.in {
+  opacity: 1;
+  color: var(--ink);
+  background: rgba(95, 184, 120, 0.14);
+  border-color: rgba(95, 184, 120, 0.5);
+}
+.doa-who i {
+  font-style: normal;
+  color: #7fe3a0;
+}
+.doa-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+.doa-card {
+  position: relative;
+  min-height: 190px;
+  perspective: 900px;
+}
+/* depan & belakang ditumpuk di 1 sel grid: tinggi kartu ikut doa yang paling panjang */
+.doa-in {
+  display: grid;
+  height: 100%;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.doa-card.open .doa-in {
+  transform: rotateY(180deg);
+}
+.doa-card.open.flip .doa-in {
+  animation: doa-flip 1s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--i) * 0.28s) backwards;
+}
+@keyframes doa-flip {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+.doa-face {
+  grid-area: 1 / 1;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+}
+.doa-front {
+  background:
+    linear-gradient(160deg, rgba(255, 179, 199, 0.22), rgba(255, 209, 102, 0.1) 60%, rgba(255, 179, 199, 0.06)),
+    rgba(20, 30, 40, 0.55);
+  border: 1px solid rgba(255, 179, 199, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.doa-front b {
+  font-family: "Dela Gothic One", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--ink);
+}
+.doa-front small {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.doa-seal {
+  font-size: 46px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(255, 120, 160, 0.35));
+  animation: doa-bob 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.4s);
+}
+@keyframes doa-bob {
+  50% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+}
+.doa-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 209, 102, 0.25), transparent 70%),
+    linear-gradient(160deg, #fff6e4, #ffe6ee);
+  color: #2b1b24;
+  border: 1px solid rgba(255, 209, 102, 0.7);
+  box-shadow: 0 10px 30px rgba(255, 209, 102, 0.18);
+  place-content: stretch;
+  align-content: center;
+}
+.doa-back p {
+  margin: 0;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.doa-back small {
+  color: #9a6a7d;
+  font-weight: 700;
+  font-size: 12px;
+}
+.doa-q {
+  font-family: "Dela Gothic One", sans-serif;
+  font-size: 40px;
+  line-height: 0.6;
+  color: #e7a0b5;
+  justify-self: start;
+}
+.doa-card.new .doa-in {
+  animation: doa-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes doa-in {
+  from {
+    transform: scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+}
+.doa-card.ghost {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  color: var(--mute);
+  opacity: 0.6;
+}
+.doa-card.ghost span {
+  font-size: 24px;
+}
+.doa-p .doa-room {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .doa-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .doa-card {
+    min-height: 160px;
+  }
+  .doa-back p {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doa-seal,
+  .doa-card.new .doa-in,
+  .doa-card.open.flip .doa-in {
+    animation: none !important;
+  }
+}

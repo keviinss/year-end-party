@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07130f" />
+    <title>Doa 2027 · YEP Puncak</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :root {
+        --ink: #f3f1e8;
+        --mute: #a9b8ae;
+        --gold: #ffd166;
+        --pink: #ffb3c7;
+        --green: #5fb878;
+        --red: #ff6f6f;
+        --line: rgba(255, 255, 255, 0.12);
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 50% -10%, rgba(255, 179, 199, 0.2), transparent 55%),
+          radial-gradient(ellipse at 50% 110%, rgba(255, 209, 102, 0.18), transparent 55%),
+          linear-gradient(#06130e, #0f2e3a 55%, #1a1030);
+        background-attachment: fixed;
+      }
+      main {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 14px;
+        padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+      }
+      header b {
+        color: var(--pink);
+      }
+      .conn {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--line);
+        color: var(--mute);
+        white-space: nowrap;
+      }
+      .conn.ok {
+        color: #9ad1a8;
+        border-color: rgba(95, 184, 120, 0.5);
+      }
+      .conn.bad {
+        color: #ff9a9a;
+        border-color: rgba(255, 111, 111, 0.5);
+      }
+      #view {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .big {
+        font-size: 64px;
+        line-height: 1;
+      }
+      h1 {
+        margin: 0;
+        font: 400 clamp(24px, 7vw, 32px) / 1.15 "Dela Gothic One", sans-serif;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--pink);
+      }
+      p {
+        margin: 0;
+        color: var(--mute);
+        line-height: 1.5;
+      }
+      p b {
+        color: var(--ink);
+      }
+      .names {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+      }
+      .names button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+        font: 800 17px "Plus Jakarta Sans", sans-serif;
+        text-align: left;
+        cursor: pointer;
+      }
+      .names button:disabled {
+        opacity: 0.45;
+      }
+      .names small {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--mute);
+      }
+      .prompt {
+        width: 100%;
+        padding: 16px;
+        border-radius: 18px;
+        background: linear-gradient(160deg, rgba(255, 179, 199, 0.16), rgba(255, 209, 102, 0.08));
+        border: 1px solid rgba(255, 179, 199, 0.35);
+        color: var(--ink);
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 179, 199, 0.4);
+        background: rgba(255, 255, 255, 0.95);
+        color: #2b1b24;
+        font: 600 17px/1.5 "Plus Jakarta Sans", sans-serif;
+        resize: vertical;
+      }
+      textarea:focus {
+        outline: 3px solid rgba(255, 179, 199, 0.55);
+      }
+      .row {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .btn {
+        appearance: none;
+        border: 0;
+        border-radius: 14px;
+        padding: 14px 22px;
+        font: 800 17px "Plus Jakarta Sans", sans-serif;
+        color: #2b1b24;
+        background: linear-gradient(135deg, var(--pink), var(--gold));
+        cursor: pointer;
+        width: 100%;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+      }
+      .btn.ghost {
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        font-size: 15px;
+        padding: 11px 16px;
+      }
+      .link {
+        appearance: none;
+        border: 0;
+        background: none;
+        color: var(--mute);
+        font: 600 14px "Plus Jakarta Sans", sans-serif;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .mine {
+        width: 100%;
+        padding: 18px;
+        border-radius: 18px;
+        background: linear-gradient(160deg, #fff6e4, #ffe6ee);
+        color: #2b1b24;
+        font-weight: 600;
+        line-height: 1.5;
+        text-align: left;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .mine small {
+        display: block;
+        margin-top: 8px;
+        color: #9a6a7d;
+        font-weight: 700;
+      }
+      .pw {
+        width: 100%;
+        display: grid;
+        gap: 8px;
+      }
+      .pw input {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--ink);
+        font: 600 16px "Plus Jakarta Sans", sans-serif;
+      }
+      .err {
+        color: #ff9a9a;
+        font-weight: 700;
+      }
+      dialog {
+        border: 1px solid rgba(255, 179, 199, 0.4);
+        border-radius: 20px;
+        background: #12202a;
+        color: var(--ink);
+        padding: 20px;
+        width: min(92vw, 420px);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+      }
+      dialog h2 {
+        margin: 0 0 8px;
+        font: 400 22px "Dela Gothic One", sans-serif;
+      }
+      dialog .acts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .spin {
+        animation: spin 1.2s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><span>🤲 <b>Doa 2027</b></span><span class="conn" id="conn">Nyambung…</span></header>
+      <section id="view" aria-live="polite"></section>
+    </main>
+    <dialog id="sure" aria-labelledby="suret">
+      <h2 id="suret">Kirim doanya? 🙏</h2>
+      <p>Doa cuma bisa dikirim <b>1x</b>. Tetap anonim: di layar nggak ada namanya, dan kebuka bareng-bareng pas <b>1 Jan 2027 · 00.00</b>.</p>
+      <div class="acts">
+        <button type="button" class="btn ghost" id="surex">Cek lagi</button><button type="button" class="btn" id="surego">Kirim</button>
+      </div>
+    </dialog>
+    <script src="https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js"></script>
+    <script>
+      // HP peserta: pilih nama, tulis doa buat 2027, kirim 1x. Isinya dikunci (ECDH + AES-GCM) pakai kunci monitor,
+      // jadi server publik yang dilewatin nggak bisa baca. Monitor (index.html, bagian Doa) yang nyimpen.
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+        const BROKERS = [
+          { url: "wss://broker.emqx.io:8084/mqtt" },
+          { url: "wss://broker.hivemq.com:8884/mqtt" },
+          { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" },
+        ];
+        const LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e";
+        const COLS = ["#ffd166", "#ff7a45", "#5fb878", "#7fe3e0", "#ff6f9c", "#c6a5ff", "#f3f1e8", "#ffb46b", "#9ad1a8", "#ffa3b8", "#8ec5ff"];
+        const qs = new URLSearchParams(location.search);
+        const room = (qs.get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const T = (k) => `yep-doa/${room}/${k}`;
+        // data HP ini per room: nama, token (tanda pengenal kiriman HP ini), doa yang ditulis, udah nyampe atau belum
+        const LK = "yep-doa-me-" + room;
+        const loadMe = () => {
+          try {
+            return JSON.parse(localStorage.getItem(LK)) || {};
+          } catch (e) {
+            return {};
+          }
+        };
+        let me = loadMe();
+        if (!me.tok) me.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        const saveMe = () => localStorage.setItem(LK, JSON.stringify(me));
+        saveMe();
+        const fp = (id) => {
+          let h = 0x811c9dc5;
+          for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+          return h.toString(36);
+        };
+        const myK = fp(me.tok);
+        let state = null,
+          mqs = [],
+          draft = me.text || "",
+          view = "", // "" otomatis | "write" | "pw"
+          pwErr = false,
+          sendT = 0;
+        const conn = (t, c) => {
+          const el = $("#conn");
+          el.textContent = t;
+          el.className = "conn" + (c ? " " + c : "");
+        };
+        const acked = () => !!state && !!me.text && (state.acks || []).includes(fp(myK + "|" + me.text));
+        const MAX = () => (state && state.max) || 300;
+
+        const draw = () => {
+          const v = $("#view");
+          if (!room) {
+            v.innerHTML = `<div class="big">🤔</div><h1>Kode room nggak ada</h1><p>Scan ulang QR yang ada di layar monitor ya.</p>`;
+            return;
+          }
+          if (!window.crypto?.subtle) {
+            v.innerHTML = `<div class="big">😕</div><h1>Browser nggak didukung</h1><p>Buka link ini di Chrome / Safari versi terbaru ya.</p>`;
+            return;
+          }
+          // udah kirim (atau lagi ngirim): tampilin doanya sendiri
+          if (me.sent && view !== "write" && view !== "pw") {
+            const ok = me.done || acked();
+            v.innerHTML = `<div class="big">${ok ? "🙏" : '<span class="spin">⏳</span>'}</div>
+              <h1>${ok ? "Doa kamu udah <em>sampai</em>" : "Lagi ngirim…"}</h1>
+              <p>${ok ? "Tersegel &amp; anonim di layar. Kebuka bareng-bareng pas <b>1 Jan 2027 · 00.00</b>. Aamiin 🤲" : "Jangan tutup halaman ini dulu ya, nunggu monitor nerima."}</p>
+              <div class="mine">${esc(me.text)}<small>— doa kamu, cuma kelihatan di HP ini</small></div>
+              ${ok ? `<button type="button" class="link" id="again">Mau ganti doa? (minta Kevin)</button>` : ""}`;
+            return;
+          }
+          if (view === "pw") {
+            v.innerHTML = `<div class="big">🔐</div><h1>Ganti doa</h1>
+              <p>Doa cuma bisa dikirim 1x. Mau ganti? <b>Minta Kevin</b> masukin password di HP ini.</p>
+              <form class="pw" id="pwf"><input type="password" id="pwi" autocomplete="off" placeholder="Password (Kevin)" aria-label="Password" />
+              ${pwErr ? `<span class="err">Password salah 🙅</span>` : ""}
+              <button type="submit" class="btn">🔓 Buka</button><button type="button" class="btn ghost" id="pwx">Batal</button></form>`;
+            setTimeout(() => $("#pwi")?.focus(), 50);
+            return;
+          }
+          if (!state) {
+            v.innerHTML = `<div class="big"><span class="spin">⏳</span></div><h1>Nyambung ke monitor…</h1><p>Pastikan internetnya nyala ya.</p>`;
+            return;
+          }
+          if (!state.live) {
+            v.innerHTML = `<div class="big">💤</div><h1>Room doa belum dibuka</h1><p>Tunggu host buka room doanya di monitor ya.</p>`;
+            return;
+          }
+          const ppl = state.people || [];
+          if (!me.who || !ppl.includes(me.who)) {
+            v.innerHTML = `<h1>Kamu siapa? 👋</h1><p>Pilih nama kamu. Nama cuma buat nandain udah kirim, <b>doanya tetap anonim</b>.</p>
+              <div class="names">${ppl
+                .map((p, i) => {
+                  const done = (state.who || []).includes(p);
+                  return `<button type="button" data-n="${esc(p)}"${done ? " disabled" : ""}><i style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:${COLS[i % COLS.length]};color:#10231c;font:normal 15px 'Dela Gothic One',sans-serif">${esc(p[0])}</i><span>${esc(p)}${done ? "<small>✓ udah kirim</small>" : ""}</span></button>`;
+                })
+                .join("")}</div>`;
+            return;
+          }
+          // nama ini udah kirim dari HP lain
+          if ((state.who || []).includes(me.who) && !me.re) {
+            v.innerHTML = `<div class="big">✅</div><h1>${esc(me.who)} udah kirim doa</h1>
+              <p>Doa atas nama ini udah masuk. Kalau ini HP baru &amp; mau kirim ulang, <b>minta Kevin</b> buka pakai password.</p>
+              <button type="button" class="btn ghost" id="again">🔐 Minta Kevin buka</button><button type="button" class="link" id="notme">Bukan ${esc(me.who)}? Ganti nama</button>`;
+            return;
+          }
+          const n = draft.length;
+          v.innerHTML = `<p>Halo <b>${esc(me.who)}</b> 👋 <button type="button" class="link" id="notme">bukan kamu?</button></p>
+            <div class="prompt">✍️ Tuliskan doa terbaik kamu di 2027, agar didengar oleh Sang Maha Pencipta dan terkabul 🙏</div>
+            <textarea id="txt" maxlength="${MAX()}" placeholder="Ya Allah / Ya Tuhan, di 2027 aku pengen…" aria-label="Doa kamu buat 2027">${esc(draft)}</textarea>
+            <div class="row"><span>🔒 Anonim · cuma bisa kirim 1x</span><span id="cnt">${n}/${MAX()}</span></div>
+            <button type="button" class="btn" id="send"${draft.trim() ? "" : " disabled"}>🙏 Kirim doa</button>`;
+        };
+
+        // kunci isi doa pakai kunci publik monitor
+        const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+        const seal = async (text, key) => {
+          const E = { name: "ECDH", namedCurve: "P-256" };
+          const mon = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: key.x, y: key.y }, E, false, []);
+          const eph = await crypto.subtle.generateKey(E, true, ["deriveKey"]);
+          const aes = await crypto.subtle.deriveKey({ name: "ECDH", public: mon }, eph.privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(text));
+          const ej = await crypto.subtle.exportKey("jwk", eph.publicKey);
+          return { epk: { x: ej.x, y: ej.y }, iv: b64(iv), ct: b64(ct) };
+        };
+        // kirim lewat semua server, diulang tiap 4 detik sampai monitor bales "udah masuk"
+        const push = async () => {
+          clearTimeout(sendT);
+          if (!me.sent || me.done) return;
+          if (acked()) {
+            me.done = true;
+            me.re = false;
+            saveMe();
+            return draw();
+          }
+          if (state && state.live && state.key) {
+            try {
+              const box = await seal(me.text, state.key);
+              const body = JSON.stringify({ who: me.who, tok: me.tok, re: !!me.re, ...box });
+              mqs.forEach((c) => c.connected && c.publish(T("send"), body, { qos: 1 }));
+            } catch (e) {}
+          }
+          sendT = setTimeout(push, 4000);
+        };
+
+        const onMsg = (topic, buf) => {
+          if (topic !== T("state")) return;
+          let m;
+          try {
+            m = JSON.parse(buf.toString());
+          } catch (e) {
+            return;
+          }
+          if (!m || typeof m !== "object") return;
+          if (state && m.at && state.at && m.at < state.at && m.live === state.live) return; // pesan lama dari server lain
+          state = m;
+          if (me.sent && !me.done && acked()) {
+            me.done = true;
+            me.re = false;
+            saveMe();
+          }
+          // jangan gambar ulang pas lagi ngetik (biar keyboard nggak ketutup)
+          if (document.activeElement && document.activeElement.id === "txt") return;
+          draw();
+        };
+        const start = () => {
+          if (!room || !window.mqtt) return conn(window.mqtt ? "No room" : "Gagal muat", "bad");
+          const cid = "yepdoap_" + Math.random().toString(16).slice(2, 10);
+          mqs = BROKERS.map((br) => {
+            const c = mqtt.connect(br.url, { clientId: cid, username: br.username, password: br.password, reconnectPeriod: 3000, connectTimeout: 20000 });
+            c.on("connect", () => {
+              c.subscribe([T("state")], { qos: 1 });
+              conn("Online", "ok");
+              if (me.sent && !me.done) push();
+            });
+            c.on("offline", () => !mqs.some((x) => x.connected) && conn("Offline", "bad"));
+            c.on("error", () => {});
+            c.on("message", onMsg);
+            return c;
+          });
+          setInterval(() => !state && mqs.forEach((c) => c.connected && c.publish(T("hello"), "{}", { qos: 1 })), 3000);
+        };
+
+        const sha = async (t) =>
+          [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+        const sure = $("#sure");
+        $("#view").addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          if (b.dataset.n) {
+            me.who = b.dataset.n;
+            saveMe();
+            draw();
+          } else if (b.id === "notme") {
+            me.who = "";
+            me.re = false;
+            saveMe();
+            draw();
+          } else if (b.id === "send") {
+            if (!draft.trim()) return;
+            sure.showModal ? sure.showModal() : sure.setAttribute("open", "");
+          } else if (b.id === "again") {
+            view = "pw";
+            pwErr = false;
+            draw();
+          } else if (b.id === "pwx") {
+            view = "";
+            draw();
+          }
+        });
+        $("#view").addEventListener("input", (e) => {
+          if (e.target.id !== "txt") return;
+          draft = e.target.value.slice(0, MAX());
+          $("#cnt").textContent = `${draft.length}/${MAX()}`;
+          $("#send").disabled = !draft.trim();
+        });
+        $("#view").addEventListener("focusout", (e) => e.target.id === "txt" && setTimeout(() => document.activeElement?.id !== "txt" && draw(), 200));
+        $("#view").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if ((await sha($("#pwi").value.trim())) !== LOCK_H) {
+            pwErr = true;
+            return draw();
+          }
+          // dibukain Kevin: boleh nulis & kirim ulang (doa lama dari HP ini diganti)
+          me.re = true;
+          me.sent = false;
+          me.done = false;
+          draft = me.text || "";
+          view = "write";
+          saveMe();
+          draw();
+        });
+        $("#surex").addEventListener("click", () => sure.close());
+        $("#surego").addEventListener("click", () => {
+          sure.close();
+          me.text = draft.trim().slice(0, MAX()).trim();
+          me.sent = true;
+          me.done = false;
+          view = "";
+          saveMe();
+          draw();
+          push();
+        });
+        draw();
+        start();
+      })();
+    </script>
+  </body>
+</html>

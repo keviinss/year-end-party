@@ -45,6 +45,7 @@
         <span class="hchip" id="hchip"><i aria-hidden="true"></i><span id="hdays"></span></span>
         <span class="links" id="navlinks"
           ><a href="#rundown">Rundown</a><a href="#peserta">Peserta</a
+          ><a href="#doa">Doa</a
           ><a href="#games">Games</a><a href="#budget">Budget</a
           ><a href="#lokasi">Lokasi</a
           ><span class="pill" id="pill" aria-hidden="true"></span
@@ -288,6 +289,31 @@
                 <button class="btn" id="mgo">Tunjuk!</button
                 ><button class="btn ghost" id="mnext">Ganti pertanyaan</button>
               </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="doa">
+      <div class="wrap">
+        <h2>Doa 2027 🤲</h2>
+        <p class="lead">
+          Scan QR, tulis doa terbaik kamu buat 2027 dari HP sendiri. Anonim, tersegel, kebuka bareng-bareng pas
+          <b>1 Jan 2027 · 00.00</b>.
+        </p>
+        <div class="panel doa-p">
+          <div class="doa-head">
+            <p class="doa-stat" id="doastat" aria-live="polite"></p>
+            <span class="doa-count" id="doacount" aria-live="polite"></span>
+          </div>
+          <div class="tl-buzz doa-room" id="doaroom"></div>
+          <div class="doa-whos" id="doawho"></div>
+          <div class="doa-cards" id="doacards"></div>
+          <div class="acts">
+            <button class="btn" id="doaopen">🔓 Buka sekarang</button
+            ><button class="btn ghost" id="doaclose" hidden>🙈 Segel lagi</button
+            ><button class="btn ghost" id="doabak">⬇️ Backup</button
+            ><button class="btn ghost" id="doareset">↺ Hapus semua</button>
           </div>
         </div>
       </div>
@@ -858,6 +884,18 @@
         </div>
       </form>
     </dialog>
+    <dialog class="tl-rules tl-pw" id="doapw" aria-labelledby="doapwt">
+      <form id="doapwf">
+        <h3 id="doapwt">🔓 Buka semua doa</h3>
+        <p class="tl-pwnote" id="doapwnote"></p>
+        <input type="password" id="doapwi" autocomplete="off" placeholder="Password" aria-label="Password" />
+        <p class="tl-pwerr" id="doapwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
+        <div class="tl-pwacts">
+          <button type="button" class="btn ghost" id="doapwx">Batal</button
+          ><button type="submit" class="btn">🔓 Lanjut</button>
+        </div>
+      </form>
+    </dialog>
     <dialog class="tl-rules tl-pw" id="tvpw" aria-labelledby="tvpwt">
       <form id="tvpwf">
         <h3 id="tvpwt">📺 Buka Mode TV</h3>
@@ -981,5 +1019,6 @@
     <script src="js/tebak.js"></script>
     <script src="js/kuis-data.js"></script>
     <script src="js/kuis.js"></script>
+    <script src="js/doa.js"></script>
   </body>
 </html>
