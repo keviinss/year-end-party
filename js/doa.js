@@ -66,7 +66,41 @@
   // ---------- tampilan ----------
   const av = (n) => `<span class="av col-${idx(n) % NCOL}">${face(idx(n))}</span>`;
   let shown = isOpen(),
-    fresh = ""; // kartu yang barusan masuk (animasi muncul)
+    fresh = false; // barusan ada doa masuk: semua kartu dikocok & animasi bareng
+  // tiap doa dapet "kotak" acak di grid (d.s), jadi kartu yang baru masuk nggak selalu nongol di kiri
+  const slots = () => Math.max(PEOPLE.length, st.list.length);
+  const freeSlot = () => {
+    const used = new Set(st.list.map((d) => d.s)),
+      n = Math.max(PEOPLE.length, st.list.length + 1),
+      free = [];
+    for (let i = 0; i < n; i++) if (!used.has(i)) free.push(i);
+    return free[rnd(free.length)];
+  };
+  // tiap ada doa baru, SEMUA kartu dikocok ulang posisinya. Jadi pas nama X dapet ✓, nggak ketahuan
+  // kartu yang mana yang baru (kalau cuma 1 kartu yang nongol, orang bisa nyocokin sama namanya)
+  const shuffle = () => {
+    const a = Array.from({ length: slots() }, (_, i) => i);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = rnd(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    st.list.forEach((d, i) => (d.s = a[i]));
+  };
+  // data lama / dobel: kasih kotak yang masih kosong
+  const fix = () => {
+    const seen = new Set();
+    let ch = false;
+    st.list.forEach((d) => {
+      if (!Number.isInteger(d.s) || d.s < 0 || seen.has(d.s)) {
+        d.s = undefined;
+        ch = true;
+      } else seen.add(d.s);
+    });
+    st.list.forEach((d) => {
+      if (d.s === undefined) d.s = freeSlot();
+    });
+    if (ch) save();
+  };
   const render = (flip) => {
     const opened = isOpen(),
       n = st.who.length;
@@ -74,19 +108,20 @@
     $("#doawho").innerHTML = PEOPLE.map(
       (p) => `<span class="doa-who${st.who.includes(p) ? " in" : ""}">${av(p)}<span>${esc(p)}</span>${st.who.includes(p) ? "<i>✓</i>" : ""}</span>`,
     ).join("");
-    const wait = Math.max(0, PEOPLE.length - st.list.length);
-    $("#doacards").innerHTML =
-      st.list
-        .map(
-          (d, i) => `<div class="doa-card${opened ? " open" : ""}${flip ? " flip" : ""}${d.k === fresh ? " new" : ""}" style="--i:${i}">
+    fix();
+    const at = {};
+    st.list.forEach((d) => (at[d.s] = d));
+    $("#doacards").innerHTML = Array.from({ length: slots() }, (_, i) => {
+      const d = at[i];
+      if (!d) return `<div class="doa-card ghost"><span>⏳</span><small>Nunggu doa…</small></div>`;
+      return `<div class="doa-card${opened ? " open" : ""}${flip ? " flip" : ""}${fresh ? " new" : ""}" style="--i:${i}">
           <div class="doa-in">
             <div class="doa-face doa-front"><span class="doa-seal" aria-hidden="true">💌</span><b>Doa #${i + 1}</b><small>🔒 Tersegel sampai<br />1 Jan 2027 · 00.00</small></div>
             <div class="doa-face doa-back"><span class="doa-q" aria-hidden="true">“</span><p>${opened ? esc(d.t) : ""}</p><small>🙏 Doa #${i + 1}</small></div>
           </div>
-        </div>`,
-        )
-        .join("") + Array.from({ length: wait }, () => `<div class="doa-card ghost"><span>⏳</span><small>Nunggu doa…</small></div>`).join("");
-    fresh = "";
+        </div>`;
+    }).join("");
+    fresh = false;
     $("#doaopen").hidden = opened;
     $("#doaclose").hidden = !opened || Date.now() >= NY;
     $("#doastat").textContent = opened
@@ -123,10 +158,11 @@
     ],
     LIBS = ["https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js", "https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"];
   let room = store.get("yep-doa-room", null);
-  if (!room) {
+  const newRoom = () => {
     room = Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[rnd(32)]).join("");
     store.set("yep-doa-room", room);
-  }
+  };
+  if (!room) newRoom();
   const TP = (k) => `yep-doa/${room}/${k}`;
   const link = () => new URL("doa.html?r=" + room, location.href).href;
   let mqs = [],
@@ -239,23 +275,30 @@
     }
     if (!text) return;
     st = read();
+    // n = penanda nama (hash), cuma dipakai buat nimpa doa lama kalau orangnya ganti doa dari HP lain.
+    // Nggak pernah ditampilin / ikut backup.
     const k = fp(m.tok),
-      had = st.list.findIndex((d) => d.k === k);
+      nk = fp("n|" + m.who);
+    let had = st.list.findIndex((d) => d.k === k);
+    if (had < 0 && m.re) had = st.list.findIndex((d) => d.n === nk);
     if (had >= 0) {
-      // HP yang sama kirim ulang: cuma boleh kalau udah dibukain Kevin (password di HP-nya)
-      if (m.re && st.list[had].t !== text) {
-        st.list[had].t = text;
+      // kirim ulang: cuma boleh kalau udah dibukain Kevin (password di HP-nya). Kartunya tetap di tempat.
+      const d = st.list[had];
+      if (m.re && (d.t !== text || d.k !== k)) {
+        Object.assign(d, { k, t: text, n: nk });
+        if (!st.who.includes(m.who)) st.who.push(m.who);
         save();
         render();
       }
       return pub();
     }
     if (st.who.includes(m.who) && !m.re) return pub(); // udah pernah kirim
-    // posisi kartu diacak, biar nggak ketebak dari urutan masuknya
-    st.list.splice(rnd(st.list.length + 1), 0, { k, t: text });
+    fix();
+    st.list.push({ k, t: text, n: nk });
+    shuffle();
     if (!st.who.includes(m.who)) st.who.push(m.who);
     save();
-    fresh = k;
+    fresh = true;
     render();
     pub();
   };
@@ -325,14 +368,19 @@
       save();
       store.set(OK, "");
       render();
-      pub();
+      // kode room diganti: HP yang dulu udah kirim (catatannya nyimpen di HP) mulai dari awal lagi pas scan QR baru
+      const was = mqs.length > 0;
+      if (was) disconnect();
+      newRoom();
+      drawRoom();
+      if (on) connect();
     }),
   );
   // backup: file .json berisi doa-doanya (tanpa nama), buat jaga-jaga laptopnya bermasalah
   // (isinya kebaca, jadi pakai password juga)
   $("#doabak").addEventListener("click", () =>
     askPw("⬇️ Download backup doa", "File backup berisi semua doa (tanpa nama).<br />Cuma Kevin yang tau passwordnya 😉", () => {
-    const blob = new Blob([JSON.stringify({ doa: st.list.map((d) => d.t), sudah_kirim: st.who, dibuat: new Date().toISOString() }, null, 2)], {
+    const blob = new Blob([JSON.stringify({ doa: [...st.list].sort((a, b) => a.s - b.s).map((d) => d.t), sudah_kirim: st.who, dibuat: new Date().toISOString() }, null, 2)], {
       type: "application/json",
     });
     const a = document.createElement("a");

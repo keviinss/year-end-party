@@ -325,6 +325,14 @@
         };
         const acked = () => !!state && !!me.text && (state.acks || []).includes(fp(myK + "|" + me.text));
         const MAX = () => (state && state.max) || 300;
+        // monitor nolak (nama ini udah kirim duluan dari HP lain): balik ke layar "udah kirim", jangan muter terus
+        const rejected = () => me.sent && !me.done && !me.re && !!state && (state.who || []).includes(me.who) && !acked();
+        const unsend = () => {
+          me.sent = false;
+          saveMe();
+        };
+        // buang setengah emoji yang kepotong (bikin isi yang nyampe beda & tanda terimanya nggak pernah cocok)
+        const clean = (t) => t.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
 
         const draw = () => {
           const v = $("#view");
@@ -382,7 +390,7 @@
             return;
           }
           const n = draft.length;
-          v.innerHTML = `<p>Halo <b>${esc(me.who)}</b> 👋 <button type="button" class="link" id="notme">bukan kamu?</button></p>
+          v.innerHTML = `<p>Halo <b>${esc(me.who)}</b> 👋 ${me.re ? "" : `<button type="button" class="link" id="notme">bukan kamu?</button>`}</p>
             <div class="prompt">✍️ Tuliskan doa terbaik kamu di 2027, agar didengar oleh Sang Maha Pencipta dan terkabul 🙏</div>
             <textarea id="txt" maxlength="${MAX()}" placeholder="Ya Allah / Ya Tuhan, di 2027 aku pengen…" aria-label="Doa kamu buat 2027">${esc(draft)}</textarea>
             <div class="row"><span>🔒 Anonim · cuma bisa kirim 1x</span><span id="cnt">${n}/${MAX()}</span></div>
@@ -411,6 +419,10 @@
             saveMe();
             return draw();
           }
+          if (rejected()) {
+            unsend();
+            return draw();
+          }
           if (state && state.live && state.key) {
             try {
               const box = await seal(me.text, state.key);
@@ -436,7 +448,7 @@
             me.done = true;
             me.re = false;
             saveMe();
-          }
+          } else if (rejected()) unsend();
           // jangan gambar ulang pas lagi ngetik (biar keyboard nggak ketutup)
           if (document.activeElement && document.activeElement.id === "txt") return;
           draw();
@@ -511,7 +523,9 @@
         $("#surex").addEventListener("click", () => sure.close());
         $("#surego").addEventListener("click", () => {
           sure.close();
-          me.text = draft.trim().slice(0, MAX()).trim();
+          const t = clean(draft.trim().slice(0, MAX())).trim();
+          if (!t || !me.who) return;
+          me.text = t;
           me.sent = true;
           me.done = false;
           view = "";
