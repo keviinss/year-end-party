@@ -9189,44 +9189,26 @@ dialog.tl-pw {
   color: var(--gold);
   font-weight: 700;
 }
-.jg-prize {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5em 0.8em;
-  padding: 0.7em 1.2em;
-  border-radius: 1em;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 24%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--gold) 22%, transparent);
-  font-size: max(15px, min(1.8vw, 2.6vh));
-  animation: jg-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
-  animation-delay: calc(var(--i) * 180ms + 0.4s);
-}
-.jg-prize .av {
-  width: 2.2em;
-  height: 2.2em;
-}
-.jg-prize > span {
-  display: grid;
-  text-align: left;
-}
-.jg-prize small {
-  color: var(--gold);
-  font-weight: 700;
-  font-size: 0.72em;
-}
-.jg-prize em {
-  font-style: normal;
-  font-weight: 800;
-  color: var(--gold);
-}
 @media (prefers-reduced-motion: reduce) {
-  .jg-rules li,
-  .jg-prize {
+  .jg-rules li {
     animation: none;
   }
+}
+/* layar hukuman pakai backsound: hitung mundur nutup otomatis + tombol tutup */
+.jg-auto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: max(10px, 1.6vh);
+  color: var(--mute);
+  font-weight: 700;
+  font-size: max(14px, min(1.4vw, 2vh));
+  font-variant-numeric: tabular-nums;
+}
+.jg-auto[hidden] {
+  display: none;
 }
 
 /* ---------- Doa 2027: kartu tersegel, kebuka 1 Jan 2027 ---------- */

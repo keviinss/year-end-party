@@ -416,15 +416,13 @@
   };
   const showWho = (list) => {
     const one = (p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>${src.pt()[p]} poin</small></span>`;
-    // siapa pintar: kartu yang kalah + daftar hukumannya, di bawahnya juara 1 + hadiahnya (nggak pakai timer)
+    // siapa pintar: kartu yang kalah + daftar hukumannya aja (juara nggak ditampilin, nggak pakai timer)
     const v = src.verdict;
     if (v) {
-      const champ = v.champ();
       return ($("#jgwho").innerHTML = `<div class="jg-verdict">
           <div class="jg-vlose">${list.map((p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>😵 Kalah · ${src.pt()[p]} poin</small></span>`).join("")}
             <ol class="jg-rules">${v.rules.map((r, i) => `<li style="--i:${i + 1}">${r}</li>`).join("")}</ol>
           </div>
-          ${champ ? `<div class="jg-prize" style="--i:${v.rules.length + 1}">${av(champ)}<span><small>👑 Juara 1 · ${src.pt()[champ]} poin</small><b>${esc(champ)}</b></span><em>${v.prize}</em></div>` : ""}
         </div>`);
     }
     // estafet: joget berpasangan (urutan final udah diacak: [0,1] pasangan 1, [2,3] pasangan 2)
@@ -455,6 +453,29 @@
     resetTimer();
     jgFx.burst(6);
   };
+  // src.auto = { song, ms }: musik langsung muter pas layar dibuka (klik tombolnya = izin bunyi dari browser),
+  // layar nutup sendiri setelah ms. Bisa ditutup duluan pakai ✕ / Tutup.
+  let autoT = 0;
+  const stopAuto = () => {
+    clearInterval(autoT);
+    autoT = 0;
+    $("#jgauto").hidden = true;
+  };
+  const startAuto = () => {
+    stopAuto();
+    const a = src.auto;
+    if (!a) return;
+    M()?.jogetStart(null, a.song);
+    const end = performance.now() + a.ms;
+    $("#jgauto").hidden = false;
+    const step = () => {
+      const left = Math.max(0, end - performance.now());
+      $("#jgautot").textContent = `🎵 Nutup otomatis ${fmt(left)}`;
+      if (left <= 0) closeJoget();
+    };
+    step();
+    autoT = setInterval(step, 250);
+  };
   const openJoget = (from) => {
     src = from || EST;
     clearAll();
@@ -466,6 +487,7 @@
     jgO.classList.toggle("verdict", !!src.verdict);
     FX.openOv(jgO, jgFx);
     jgFx.rate(0);
+    startAuto();
     if (src.final()) return reveal();
     const b = src.bottom();
     // yang kena + pasangannya ditentuin & DISIMPEN duluan, baru animasinya jalan.
@@ -549,12 +571,14 @@
     resetTimer();
   });
   const closeJoget = () => {
+    stopAuto();
     clearAll();
     jgO.classList.remove("last");
     M()?.jogetEnd();
     FX.closeOv(jgO, jgFx);
   };
   $("#jogx").addEventListener("click", closeJoget);
+  $("#jgclose").addEventListener("click", closeJoget);
 
   // ---------- kunci game (sama kayak Tebak lagu: password host, yang disimpen cuma SHA-256-nya) ----------
   const LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e",

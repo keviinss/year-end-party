@@ -557,11 +557,14 @@
     beep(1046, 0.2);
   };
   // hukuman: poin paling bawah dandan (daster, kerudung, lipstik) sampai game #4 selesai + wajib story IG.
-  // Juara 1 dapet uang tunai. Kalau yang paling bawah seri, diundi di layar hukuman.
+  // Juara 1 dapet uang tunai (ditampilin pas umumin juara). Kalau yang paling bawah seri, diundi di layar hukuman.
+  // backsound layar hukuman: "boba date" mulai jam 4:10:00 videonya, 5 menit (habis itu layarnya nutup sendiri)
+  const BOBA = { id: "JOXUEZloyZE", at: 4 * 3600 + 10 * 60, end: 4 * 3600 + 15 * 60, t: "Boba Date ♥", a: "stream cafe" };
   $("#kzgo").addEventListener("click", () => {
     if (!st.champ || st.players.length < 2) return;
     window.YEPJoget?.open({
-      verdict: { champ: () => st.champ, rules: RULES, prize: PRIZE },
+      verdict: { rules: RULES },
+      auto: { song: BOBA, ms: 5 * 60000 },
       txt: { wait: "Yang kalah di Siapa Pintar...", title: "HUKUMAN YANG KALAH\u00a0💄" },
       pt: points,
       bottom,
