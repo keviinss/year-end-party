@@ -9246,30 +9246,6 @@ dialog.tl-pw {
     animation: none;
   }
 }
-/* layar hukuman pakai backsound: hitung mundur nutup otomatis + tombol tutup */
-.jg-auto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  margin-top: max(10px, 1.6vh);
-  color: var(--mute);
-  font-weight: 700;
-  font-size: max(14px, min(1.4vw, 2vh));
-  font-variant-numeric: tabular-nums;
-}
-.jg-auto[hidden] {
-  display: none;
-}
-/* tombol Tutup ikut ukuran layar (di TV 4K / zoom kecil nggak jadi mini) */
-.jg-auto .btn {
-  font-size: max(15px, min(1.5vw, 2.2vh));
-  padding: 0.6em 1.5em;
-  min-height: 0;
-  border-radius: 0.8em;
-}
-
 /* ---------- Doa 2027: kartu tersegel, kebuka 1 Jan 2027 ---------- */
 .doa-p {
   --c: #ffb3c7;

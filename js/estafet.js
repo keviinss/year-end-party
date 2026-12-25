@@ -454,12 +454,11 @@
     jgFx.burst(6);
   };
   // src.auto = { song, ms }: musik langsung muter pas layar dibuka (klik tombolnya = izin bunyi dari browser),
-  // layar nutup sendiri setelah ms. Bisa ditutup duluan pakai ✕ / Tutup.
+  // layar nutup sendiri setelah ms. Bisa ditutup duluan pakai ✕ (hitung mundurnya jalan di belakang, nggak ditampilin).
   let autoT = 0;
   const stopAuto = () => {
     clearInterval(autoT);
     autoT = 0;
-    $("#jgauto").hidden = true;
   };
   const startAuto = () => {
     stopAuto();
@@ -467,11 +466,8 @@
     if (!a) return;
     M()?.jogetStart(null, a.song);
     const end = performance.now() + a.ms;
-    $("#jgauto").hidden = false;
     const step = () => {
-      const left = Math.max(0, end - performance.now());
-      $("#jgautot").textContent = `🎵 Nutup otomatis ${fmt(left)}`;
-      if (left <= 0) closeJoget();
+      if (performance.now() >= end) closeJoget();
     };
     step();
     autoT = setInterval(step, 250);
@@ -578,7 +574,6 @@
     FX.closeOv(jgO, jgFx);
   };
   $("#jogx").addEventListener("click", closeJoget);
-  $("#jgclose").addEventListener("click", closeJoget);
 
   // ---------- kunci game (sama kayak Tebak lagu: password host, yang disimpen cuma SHA-256-nya) ----------
   const LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e",
