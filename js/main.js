@@ -70,7 +70,7 @@
         ["11.30", "13.00", "Sholat Jum'at"],
         ["13.00", "14.00", "Makan siang", "MBG III"],
         ["14.00", "17.00", "Acara outdoor / spare time", "", "out"],
-        ["17.00", "19.00", "Ishoma (istirahat, sholat, makan)", "MBG IV", "rest"],
+        ["17.00", "19.00", "Ishoma", "MBG IV", "rest"],
         ["19.00", "21.00", "Fun game", "4 game"],
         ["21.00", "23.00", "Makan malam & santai", "MBG V", "rest"],
         ["23.00", "2.00", "Renungan malam (tanpa HP)", "Deeptalk curhat", "", 1],
@@ -87,6 +87,20 @@
       ],
     },
   ];
+  // menu tiap jatah makan: muncul pas kursor di label MBG (HP: pas acaranya di-tap)
+  const MENU = {
+    "MBG I": ["Nasi", "Telor", "Sosis", "Nugget"],
+    "MBG II": ["Roti tawar + selai"],
+    "MBG III": ["Nasi putih", "Ayam suwir kemangi", "Tahu lada garam", "Pakcoy", "Sambal", "Lalapan"],
+    "MBG IV": ["Mie goreng bakso", "Scramble egg", "Pangsit goreng", "Saus ABC stick"],
+    "MBG V": ["Mie bakso & tahu"],
+    "MBG VI": ["Nasi", "Telor", "Sosis", "Nugget"],
+  };
+  const tagHtml = (t) => {
+    const m = MENU[t];
+    if (!m) return ` <span class="tag">${esc(t)}</span>`;
+    return ` <span class="tag mbg">${esc(t)} <i aria-hidden="true">🍽️</i><span class="mtip" role="tooltip"><b>🍽️ Menu ${esc(t)}</b><span>${m.map((x) => `<em>${esc(x)}</em>`).join("")}</span></span></span><span class="ev-menu">🍽️ ${m.map(esc).join(" · ")}</span>`;
+  };
   const pm = (t) => {
     const [h, m] = t.split(".").map(Number);
     return h * 60 + m;
@@ -113,7 +127,7 @@
   );
   $("#days").innerHTML = DAYS.map(
     (D, i) =>
-      `<article class="day"><header><h3>${D.n}</h3><small>${D.d} ${i ? 2027 : 2026}</small></header><div class="evs">${D.ev.map((e, j) => `<div class="ev ${e[4] || ""}${/^(MBG|BBQ)/.test(e[3] || "") ? " meal" : ""}" id="e${i}-${j}" tabindex="0" role="button" aria-expanded="false"><time>${fmt(e[0])}<em>s.d.${e[5] ? "<br />selesai" : " " + fmt(e[1])}</em></time><div><b>${esc(e[2])}</b>${e[5] ? "" : `<span class="dur">${dur(e.len)}</span>`}${e[3] ? ` <span class="tag">${esc(e[3])}</span>` : ""}<span class="ev-info" aria-live="polite"></span></div></div>`).join("")}</div></article>`,
+      `<article class="day"><header><h3>${D.n}</h3><small>${D.d} ${i ? 2027 : 2026}</small></header><div class="evs">${D.ev.map((e, j) => `<div class="ev ${e[4] || ""}${/^(MBG|BBQ)/.test(e[3] || "") ? " meal" : ""}" id="e${i}-${j}" tabindex="0" role="button" aria-expanded="false"><time>${fmt(e[0])}<em>s.d.${e[5] ? "<br />selesai" : " " + fmt(e[1])}</em></time><div><b>${esc(e[2])}</b>${e[5] ? "" : `<span class="dur">${dur(e.len)}</span>`}${e[3] ? tagHtml(e[3]) : ""}<span class="ev-info" aria-live="polite"></span></div></div>`).join("")}</div></article>`,
   ).join("");
   // rundown hidup: muncul bertahap, tap acara buat lihat hitung mundurnya
   {
@@ -660,7 +674,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       "Estafet sedotan",
       "Sedotan",
       "straw",
-      "Outdoor",
+      "Indoor",
       "Oper barang pakai sedotan di mulut, tim tercepat menang.",
     ],
   ];

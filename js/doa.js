@@ -175,6 +175,7 @@
   // kebuka: kartu kosong ilang, kartu doa dikocok di depan semua orang, lalu dibuka satu-satu dari kiri
   const reveal = async () => {
     if (anim) return;
+    if (!unlocked) unlock(); // jam 00.00 masih kekunci: dibuka sendiri biar semua bisa lihat
     st = read();
     shown = true;
     anim = true;
@@ -239,6 +240,21 @@
       render();
     }
   });
+
+  // ---------- kunci bagian doa (sama kayak game: password host, diinget di laptop ini) ----------
+  const UNLOCK_K = "yep-doa-unlock";
+  let unlocked = store.get(UNLOCK_K, "") === LOCK_H;
+  const applyLock = () => {
+    const box = $("#doap");
+    box.classList.toggle("locked", !unlocked);
+    $("#doalock").hidden = unlocked;
+    [...box.children].forEach((c) => c.id !== "doalock" && (c.inert = !unlocked));
+  };
+  const unlock = () => {
+    unlocked = true;
+    store.set(UNLOCK_K, LOCK_H);
+    applyLock();
+  };
 
   // ---------- room HP (MQTT, sama kayak game) ----------
   const BROKERS = [
@@ -525,6 +541,17 @@
     });
   });
 
+  $("#doaunlock").addEventListener("click", () =>
+    askPw("🔓 Buka bagian doa", "Masukin password buat buka bagian doa.<br />Nggak tau passwordnya? <b>Tanya Kevin</b> 😉", unlock),
+  );
+  $("#doarelock").addEventListener("click", () => {
+    if (anim) return;
+    unlocked = false;
+    store.set(UNLOCK_K, "");
+    applyLock();
+  });
+
+  applyLock();
   render();
   drawRoom();
   if (on) connect();

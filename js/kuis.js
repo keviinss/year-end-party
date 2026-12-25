@@ -1,5 +1,5 @@
 // Siapa Pintar: kuis 50 soal campur kategori, semua main sendiri-sendiri, jawab A/B/C/D dari HP (kuis.html).
-// Gampang +1, sedang +2, susah +4, salah -1, nggak jawab 0. Poin terbanyak juara, paling bawah jadi pelayan: mijitin kaki juara 1.
+// Gampang +1, sedang +2, susah +4, salah -1, nggak jawab 0. Poin terbanyak juara (dapet Rp50.000), paling bawah kena hukuman dandan + story IG.
 // Monitor ini wasitnya: ngirim soal, nunggu semua HP siap, buka soal serentak, nutup pas waktu habis, ngitung poin.
 // Anti curang:
 // - bank soal terenkripsi (js/kuis-data.js), cuma kebuka pakai password host -> jawaban nggak bisa diintip dari source
@@ -61,6 +61,12 @@
   const KK = "yep-kz-key";
 
   // ---------- state ----------
+  const PRIZE = "Hadiah uang tunai Rp50.000 💸";
+  const RULES = [
+    "<i>👗</i><span>Pakai <b>daster, kerudung &amp; lipstik</b> di bibir sampai <b>game #4 selesai</b></span>",
+    "<i>📱</i><span>Wajib <b>story IG</b>: video sambil bilang <q>Aku kalah game Siapa Pintar</q></span>",
+    "<i>🚫</i><span><b>Bukan Close Friends</b> &amp; <b>nggak boleh dihapus</b>, biarin hilang sendiri 24 jam</span>",
+  ];
   const blank = () => ({ gid: "", ids: [], perm: [], cur: -1, ph: "lobby", players: [], ans: [], secs: SECS, champ: null, final: null, hold: false, rem: 0, seen: false, go: 0, end: 0 });
   let st = Object.assign(blank(), store.get(KEY, {}) || {});
   st.secs = SECS;
@@ -110,7 +116,7 @@
   };
   const streaks = () => (BANK ? Object.fromEntries(st.players.map((p) => [p, streakAt(revealed(), p)])) : {});
   const fire = (k) => (k >= STREAK ? `<span class="kz-fire" title="${k}x bener beruntun">🔥${k}</span>` : "");
-  // paling bawah (buat layar hukuman, format sama kayak estafet). Juara 1 nggak mungkin jadi pelayannya sendiri
+  // paling bawah (buat layar hukuman, format sama kayak estafet). Juara 1 nggak mungkin kena hukuman
   const bottom = () => {
     const pt = points(),
       asc = st.players.filter((p) => p !== st.champ).sort((x, y) => pt[x] - pt[y]),
@@ -315,7 +321,7 @@
         const d = st.ph === "reveal" && lastMove ? lastMove[p] : null,
           champ = st.champ === p,
           fin = st.final && st.final.includes(p);
-        return `<li data-n="${esc(p)}" class="${any && pt[p] === top ? "top" : ""}${any && desc.length > 1 && pt[p] === low ? " hot" : ""}${champ ? " champ" : ""}${fin ? " out" : ""}${sk[p] >= STREAK ? " streak" : ""}">${av(p)}<span class="est-nm">${esc(p)}${fire(sk[p])}${gone.has(p) ? " 🚪" : got.has(p) ? " ✓" : !online(p) && owner[p] ? " 📵" : ""}</span>${d != null && d !== 0 ? `<span class="kz-d ${d > 0 ? "up" : "down"}">${sgn(d)}</span>` : "<span></span>"}<b class="est-pt">${pt[p] || 0}</b><span>${champ ? "🏆" : fin ? "🧎" : ""}</span></li>`;
+        return `<li data-n="${esc(p)}" class="${any && pt[p] === top ? "top" : ""}${any && desc.length > 1 && pt[p] === low ? " hot" : ""}${champ ? " champ" : ""}${fin ? " out" : ""}${sk[p] >= STREAK ? " streak" : ""}">${av(p)}<span class="est-nm">${esc(p)}${fire(sk[p])}${gone.has(p) ? " 🚪" : got.has(p) ? " ✓" : !online(p) && owner[p] ? " 📵" : ""}</span>${d != null && d !== 0 ? `<span class="kz-d ${d > 0 ? "up" : "down"}">${sgn(d)}</span>` : "<span></span>"}<b class="est-pt">${pt[p] || 0}</b><span>${champ ? "🏆" : fin ? "💄" : ""}</span></li>`;
       })
       .join("");
     if (anim && !RM)
@@ -333,7 +339,7 @@
     $("#kzprog").textContent =
       st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai ✓" : st.ph === "break" ? "☕ Coffee break" : `Soal ${st.cur + 1} / ${PLAY}`;
     $("#kzgo").disabled = !st.champ || st.players.length < 2;
-    $("#kzgo").title = !st.champ ? "Umumkan juara dulu: yang kalah mijitin kaki juara 1" : "";
+    $("#kzgo").title = !st.champ ? "Umumkan juara dulu, baru yang kalah" : "";
     $("#kzchamp").disabled = st.ph === "lobby" || !st.players.length;
     $("#kzchamp").title = st.ph !== "done" && st.ph !== "lobby" ? "Bisa sebelum soal habis: kuis disetop di sini, poin dihitung dari soal yang udah kebuka jawabannya" : "";
     $("#kzhold").textContent = st.hold ? "▶ Lanjut otomatis" : "⏸ Tahan di soal ini";
@@ -358,7 +364,7 @@
       const pt = points(),
         desc = st.players.slice().sort((a, b) => pt[b] - pt[a]);
       s.innerHTML = `<div class="kz-lobby"><b class="kz-big">🎉 Kuis selesai!</b>
-        ${st.champ ? `<div class="kz-champ">${av(st.champ)}<b>${esc(st.champ)}</b><small>Juara 1 · ${pt[st.champ]} poin 🏆</small></div>` : `<p>Poin tertinggi: <b>${desc.filter((p) => pt[p] === pt[desc[0]]).map(esc).join(", ")}</b> (${pt[desc[0]]} poin). Tekan <b>🏆 Umumkan juara</b>.</p>`}
+        ${st.champ ? `<div class="kz-champ">${av(st.champ)}<b>${esc(st.champ)}</b><small>Juara 1 · ${pt[st.champ]} poin 🏆</small><em class="kz-prize">${PRIZE}</em></div>` : `<p>Poin tertinggi: <b>${desc.filter((p) => pt[p] === pt[desc[0]]).map(esc).join(", ")}</b> (${pt[desc[0]]} poin). Tekan <b>🏆 Umumkan juara</b>.</p>`}
         </div>`;
       return;
     }
@@ -550,15 +556,13 @@
     Y.burst(r.left + r.width / 2, r.top + r.height / 2, 40, 140);
     beep(1046, 0.2);
   };
-  // hukuman: paling bawah jadi pelayan, mijitin kaki juara 1 selama 2 menit diiringi musik spa
-  const SPA = { id: "cljv53Wvnx4", at: 0, t: "Musik Spa 💆", a: "Relaxing Music" };
+  // hukuman: poin paling bawah dandan (daster, kerudung, lipstik) sampai game #4 selesai + wajib story IG.
+  // Juara 1 dapet uang tunai. Kalau yang paling bawah seri, diundi di layar hukuman.
   $("#kzgo").addEventListener("click", () => {
-    if (!st.champ) return;
+    if (!st.champ || st.players.length < 2) return;
     window.YEPJoget?.open({
-      boss: () => st.champ,
-      ms: 120000,
-      song: SPA,
-      txt: { wait: "Yang jadi pelayan juara...", title: "PIJAT KAKI SANG JUARA\u00a0👑", start: "▶️ Mulai mijit!", go: "Pijit yang enak ya 💆" },
+      verdict: { champ: () => st.champ, rules: RULES, prize: PRIZE },
+      txt: { wait: "Yang kalah di Siapa Pintar...", title: "HUKUMAN YANG KALAH\u00a0💄" },
       pt: points,
       bottom,
       final: () => st.final,
@@ -566,6 +570,7 @@
         st.final = l;
         save();
         render();
+        pub();
       },
       n: 1,
     });
@@ -661,6 +666,7 @@
         pts: points(),
         streak: streaks(),
         champ: st.champ,
+        final: st.final || [],
         boot: TAB,
         taken: Object.fromEntries(Object.entries(owner).map(([p, o]) => [p, fp(o.id)])),
         reqs: reqs.map((r) => ({ who: r.who, fp: fp(r.id) })),

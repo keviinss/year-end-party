@@ -763,7 +763,15 @@
             drawOpts(null, "hide");
           } else if (state.ph === "done") {
             html = `<div class="big">🎉</div><h2 class="q">Kuis selesai!</h2>`;
-            msg = state.champ ? (state.champ === me ? "Kamu JUARA 1! 🏆" : `Juara 1: <b>${esc(state.champ)}</b> 🏆`) : `Kamu peringkat <b>#${rank}</b> dengan <b>${mine}</b> poin.`;
+            const lose = (state.final || []).includes(me);
+            msg = !state.champ
+              ? `Kamu peringkat <b>#${rank}</b> dengan <b>${mine}</b> poin.`
+              : state.champ === me
+                ? "Kamu JUARA 1! 🏆 Dapet <b>uang tunai Rp50.000</b> 💸"
+                : lose
+                  ? `Juara 1: <b>${esc(state.champ)}</b> 🏆<br />Kamu <b>kalah</b> 😵 Hukuman: pakai <b>daster, kerudung &amp; lipstik</b> sampai game #4 selesai + wajib <b>story IG</b> (bukan Close Friends, nggak boleh dihapus) 💄`
+                  : `Juara 1: <b>${esc(state.champ)}</b> 🏆`;
+            if (lose) html = `<div class="big">💄</div><h2 class="q">Kuis selesai!</h2>`;
             drawOpts(null, "hide");
           } else if (state.ph === "break") {
             const t = Math.max(0, Math.ceil(((state.brk || 0) - mon()) / 1000));

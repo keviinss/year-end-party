@@ -301,7 +301,15 @@
           Scan QR, tulis doa terbaik kamu buat 2027 dari HP sendiri. Anonim, tersegel, kebuka bareng-bareng pas
           <b>1 Jan 2027 · 00.00</b>.
         </p>
-        <div class="panel doa-p">
+        <div class="panel doa-p" id="doap">
+          <div class="tl-lock" id="doalock" hidden>
+            <div class="tl-lockc">
+              <span class="tl-lockic" aria-hidden="true">🔒</span>
+              <b>Doa lagi dikunci</b>
+              <small>Biar nggak dicoba-coba dulu, sampai hari H 😉</small>
+              <button type="button" class="btn" id="doaunlock">🔓 Buka doa</button>
+            </div>
+          </div>
           <div class="doa-head">
             <p class="doa-stat" id="doastat" aria-live="polite"></p>
             <span class="doa-count" id="doacount" aria-live="polite"></span>
@@ -315,7 +323,8 @@
             ><button class="btn ghost" id="doabak">⬇️ Backup</button
             ><button class="btn ghost" id="doarest">⬆️ Pulihkan dari backup</button
             ><input type="file" id="doafile" accept=".json,application/json" hidden /
-            ><button class="btn ghost" id="doareset">↺ Hapus semua</button>
+            ><button class="btn ghost" id="doareset">↺ Hapus semua</button
+            ><button class="btn ghost" id="doarelock" title="Kunci bagian doa lagi">🔒 Kunci</button>
           </div>
         </div>
       </div>
@@ -341,7 +350,7 @@
             <div>
               <h3>🧠 Siapa Pintar · 50 soal</h3>
               <p class="note how">
-                Jawab A/B/C/D dari HP, juara 1 dapet hadiah 🏆
+                Jawab A/B/C/D dari HP, juara 1 dapet Rp50.000 💸
                 <button type="button" class="tl-rbtn" id="kzrulesbtn">📜 Aturan main</button>
               </p>
             </div>
@@ -355,12 +364,12 @@
             <div class="est-side">
               <h4>Klasemen live</h4>
               <ol class="est-rank kz-rank" id="kzrank"></ol>
-              <p class="est-zone">🏆 = paling atas · 🔥 = 5x bener beruntun · ✓ = udah jawab · paling bawah = jadi pelayan juara 🧎</p>
+              <p class="est-zone">🏆 = paling atas · 🔥 = 5x bener beruntun · ✓ = udah jawab · paling bawah = kena hukuman 💄</p>
             </div>
           </div>
           <div class="acts">
             <button class="btn" id="kzchamp" disabled>🏆 Umumkan juara</button
-            ><button class="btn" id="kzgo" disabled>🧎 Umumkan kalah</button
+            ><button class="btn" id="kzgo" disabled>💄 Umumkan kalah</button
             ><button class="btn ghost" id="kzhold" disabled>⏸ Tahan di soal ini</button
             ><button class="btn ghost" id="kzreset">↺ Reset ke awal</button
             ><button class="btn ghost" id="kzrelock" title="Kunci game lagi">🔒 Kunci</button>
@@ -504,7 +513,7 @@
             <li><span class="bi" aria-hidden="true">🍽️</span>Makan 6x<small>MBG I–VI di rundown</small></li>
             <li><span class="bi" aria-hidden="true">🍿</span>Snack<small>Buat break santai &amp; ngemil</small></li>
             <li><span class="bi" aria-hidden="true">🍖</span>
-              BBQ malam tahun baru<small>Kamis 22.30 sampai selesai</small>
+              BBQ &amp; steamboat<small>Kamis 22.30 sampai selesai</small>
             </li>
             <li><span class="bi" aria-hidden="true">🎮</span>
               Fun games<small
@@ -913,14 +922,14 @@
     <dialog class="tl-rules" id="kzrules" aria-labelledby="kzrulest">
       <h3 id="kzrulest">📜 Aturan main Siapa Pintar</h3>
       <ol>
-        <li>Semua main <b>sendiri-sendiri</b>. Scan QR di monitor, pilih nama, tunggu semua masuk, baru kuis dimulai. <b>Juara 1 dapet hadiah 🏆</b></li>
+        <li>Semua main <b>sendiri-sendiri</b>. Scan QR di monitor, pilih nama, tunggu semua masuk, baru kuis dimulai. <b>Juara 1 dapet uang tunai Rp50.000 💸</b></li>
         <li><b>50 soal</b> campur kategori (bendera, matematika, IPA, sejarah, kesehatan, dll), diacak tiap game. Matematikanya bisa dihitung di kepala, nggak perlu kertas.</li>
         <li>Poin: <b>Gampang +1</b>, <b>Sedang +2</b>, <b>Susah +4</b>. Salah <b>−1</b>, nggak jawab <b>0</b>. Jawaban nggak bisa diganti.</li>
         <li>Soal kebuka <b>barengan</b> di semua HP setelah semua HP siap. Waktunya <b>10 detik</b> per soal, habis itu soal lanjut sendiri.</li>
         <li><b>Streak 🔥</b>: bener <b>5x beruntun</b>, nama kamu nyala merah + ada apinya di klasemen. Salah / nggak jawab = streak putus.</li>
         <li>Urutan A/B/C/D <b>beda di tiap HP</b>, jadi nggak bisa nyontek huruf temen 😉</li>
         <li><b>Jangan pindah tab / aplikasi!</b> Kalau keluar, semua HP dibekukan, monitor kasih tau siapa yang keluar, dan jawaban dia di soal itu <b>hangus</b>.</li>
-        <li>Poin paling kecil di akhir kuis <b>jadi pelayan: mijitin kaki juara 1 selama 2 menit</b> 🧎💆 (diiringi musik spa). Kalau seri (juara / pelayan), diundi 🎲.</li>
+        <li>Poin paling kecil di akhir kuis <b>kena hukuman</b> 💄: pakai <b>daster, kerudung &amp; lipstik</b> sampai game #4 selesai, plus wajib <b>story IG</b> (video sambil bilang <i>“Aku kalah game Siapa Pintar”</i>), bukan Close Friends &amp; nggak boleh dihapus, biarin hilang sendiri 24 jam. Kalau seri (juara / yang kalah), diundi 🎲.</li>
       </ol>
       <button class="btn" id="kzrulesx" type="button">Siap, paham! 👍</button>
     </dialog>

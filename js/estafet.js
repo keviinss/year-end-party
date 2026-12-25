@@ -416,15 +416,17 @@
   };
   const showWho = (list) => {
     const one = (p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>${src.pt()[p]} poin</small></span>`;
-    // siapa pintar: yang kalah jadi pelayan, mijitin kaki juara 1
-    const boss = src.boss?.();
-    if (boss)
-      return ($("#jgwho").innerHTML = list
-        .map(
-          (p, i) =>
-            `<div class="jg-serve" style="--i:${i}"><span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>🧎 Pelayan · ${src.pt()[p]} poin</small></span><span class="jg-amp">💆<small>mijitin kaki</small></span><span class="jg-p boss" style="--i:${i + 1}">${av(boss)}<b>${esc(boss)}</b><small>👑 Juara 1 · ${src.pt()[boss]} poin</small></span></div>`,
-        )
-        .join(""));
+    // siapa pintar: kartu yang kalah + daftar hukumannya, di bawahnya juara 1 + hadiahnya (nggak pakai timer)
+    const v = src.verdict;
+    if (v) {
+      const champ = v.champ();
+      return ($("#jgwho").innerHTML = `<div class="jg-verdict">
+          <div class="jg-vlose">${list.map((p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>😵 Kalah · ${src.pt()[p]} poin</small></span>`).join("")}
+            <ol class="jg-rules">${v.rules.map((r, i) => `<li style="--i:${i + 1}">${r}</li>`).join("")}</ol>
+          </div>
+          ${champ ? `<div class="jg-prize" style="--i:${v.rules.length + 1}">${av(champ)}<span><small>👑 Juara 1 · ${src.pt()[champ]} poin</small><b>${esc(champ)}</b></span><em>${v.prize}</em></div>` : ""}
+        </div>`);
+    }
     // estafet: joget berpasangan (urutan final udah diacak: [0,1] pasangan 1, [2,3] pasangan 2)
     $("#jgwho").innerHTML = src.pairs
       ? Array.from({ length: Math.ceil(list.length / 2) }, (_, k) => `<div class="jg-pair" style="--i:${k * 2}"><small>Pasangan ${k + 1}</small><div>${one(list[2 * k], 2 * k)}${list[2 * k + 1] ? `<span class="jg-amp">&amp;</span>${one(list[2 * k + 1], 2 * k + 1)}` : ""}</div></div>`).join("")
@@ -449,7 +451,7 @@
     // emoji dibungkus biar tetap berwarna (judulnya pakai teks gradasi, emoji polos jadi siluet)
     $("#jglbl").innerHTML = esc(src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!")).replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="jg-emo">$&</span>');
     showWho(src.final());
-    $("#jgtimer").hidden = false;
+    $("#jgtimer").hidden = !!src.verdict; // hukuman siapa pintar nggak pakai timer
     resetTimer();
     jgFx.burst(6);
   };
@@ -461,7 +463,7 @@
     $("#jgtimer").hidden = true;
     $("#jgdraw").hidden = true;
     $("#jglbl").textContent = src.txt?.wait || "Yang kena hukuman joget...";
-    jgO.classList.toggle("serve", !!src.boss);
+    jgO.classList.toggle("verdict", !!src.verdict);
     FX.openOv(jgO, jgFx);
     jgFx.rate(0);
     if (src.final()) return reveal();
