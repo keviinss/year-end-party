@@ -3,7 +3,7 @@
 // maju dari orang pertama, lalu yang ngomong huruf terakhir langsung mulai lagi dari huruf pertama dengan arah dibalik.
 // Tiap ronde DUEL: Tim A & Tim B sama-sama dapet 1 giliran, masing-masing kata baru (panjangnya mirip).
 // Tim yang bener: +1 poin tiap anggotanya (bisa dua-duanya). Dua-duanya salah = duel ulang pakai kata baru,
-// terus sampai ronde itu ada pemenangnya. Akhir game: 2 poin terendah cium kening teman (temannya diundi).
+// terus sampai ronde itu ada pemenangnya. Akhir game: 4 poin terendah dibedakin full muka + lipstik + story IG 30 detik.
 // Pakai HP wasit (wasit.html) = mode remote: semua kendali dari HP, tombol di monitor dikunci (ambil alih pakai password).
 (() => {
   const Y = window.YEP,
@@ -14,9 +14,8 @@
     PEOPLE = Y.PEOPLE.slice(),
     idx = (n) => PEOPLE.indexOf(n),
     { ROUNDS, TEAM, rnd, shuffle } = F,
-    LOSERS = 4, // yang kena hukuman: 4 terbawah, jadi 2 pasangan saling cium kening
-    UNDO_MS = 60000, // HP wasit cuma boleh batalin penilaian yang barusan (maks 1 menit)
-    PUN_MS = 2600; // lama animasi undian per orang
+    LOSERS = 4, // yang kena hukuman: 4 terbawah
+    UNDO_MS = 60000; // HP wasit cuma boleh batalin penilaian yang barusan (maks 1 menit)
 
   // kata-kata jebakan: ejaan baku yang sering salah, huruf dobel / berulang, huruf yang gampang kelewat
   const WORDS = `PRAKTIK APOTEK IJAZAH SILAKAN KUITANSI RISIKO KARIER NASIHAT KHAWATIR IKHLAS KHUSYUK SAKSOFON KWETIAU
@@ -34,7 +33,7 @@
   // st.rounds[r] = { a, b, w, tries: [{ t: 0|1, word, ok: null|true|false, shown, p }] }
   // tries berpasangan (A,B / B,A): 1 pasang = 1 duel. p = huruf yang lagi dieja (buat sorotan di TV)
   // st.final = hukuman yang udah diundi: { pairs: [[a,b],[c,d]], tie, at, step, rev } (disimpen sebelum animasi, nggak bisa diundi ulang)
-  //   step = pasangan yang lagi maju, rev[i] = jam pasangan i mulai diputer
+  //   (4 orangnya disimpen di pairs biar format simpanan lama tetap kebaca; step & rev udah nggak dipakai)
   const fresh = () => ({ rounds: null, used: [], final: null });
   const valid = (s) =>
     s &&
@@ -108,7 +107,7 @@
   };
   const decided = () => (st.rounds || []).some((r) => r.tries.some((x) => x.ok !== null));
 
-  // ---------- hukuman: 2 poin terendah cium kening teman ----------
+  // ---------- hukuman: 4 poin terendah ----------
   // yang pasti kena = poinnya di bawah batas; yang seri di batas diundi
   const bottom = () => {
     const pt = points(),
@@ -203,18 +202,15 @@
     $("#ejprog").textContent = n === ROUNDS ? "Selesai ✓" : `Ronde ${cur + 1} / ${ROUNDS}`;
     // hukuman: diumumkan dari HP wasit (mode remote) / monitor. Kalau udah diundi, siapa aja boleh buka lagi layarnya.
     $("#ejpun").hidden = n !== ROUNDS || (rem && !st.final);
-    $("#ejpun").textContent = st.final ? "💋 Lihat hukuman" : "💋 Umumkan hukuman";
+    $("#ejpun").textContent = st.final ? "💄 Lihat hukuman" : "💄 Umumkan hukuman";
 
     if (cur < 0) {
       const top = Math.max(...PEOPLE.map((p) => pt[p])),
         champ = PEOPLE.filter((p) => pt[p] === top);
       $("#ejnow").innerHTML = `<div class="ej-empty ej-fin"><span aria-hidden="true">🏆</span><p>Semua ${ROUNDS} ronde beres!<br />Paling jago ngeja: <b>${champ.map(esc).join(", ")}</b> (${top} poin)</p>${
         st.final
-          ? `<div class="ej-punl">${st.final.pairs
-              .slice(0, st.final.step + 1)
-              .map((pr, i) => `<div class="ej-pr"><small>Pasangan ${i + 1}</small><span class="ej-pl">${av(pr[0])}<b>${esc(pr[0])}</b></span><i aria-hidden="true">💋</i><span class="ej-pr2"><b>${esc(pr[1])}</b>${av(pr[1])}</span></div>`)
-              .join("")}</div>`
-          : `<p class="note">${rem ? "Wasit tekan <b>💋 Umumkan hukuman</b> di HP." : "Tekan <b>💋 Umumkan hukuman</b> di bawah."} ${LOSERS} poin terendah dibagi 2 pasangan, saling cium kening 💋</p>`
+          ? `<div class="ej-punl ej-pun4"><small>Kena hukuman 💄</small><div>${losersOf(st.final).map((p) => chip(p)).join("")}</div></div>`
+          : `<p class="note">${rem ? "Wasit tekan <b>💄 Umumkan hukuman</b> di HP." : "Tekan <b>💄 Umumkan hukuman</b> di bawah."} ${LOSERS} poin terendah kena hukuman: bedakin full muka, lipstik &amp; story IG 30 detik 💄</p>`
       }</div>`;
     } else {
       const r = st.rounds[cur],
@@ -289,7 +285,7 @@
       })
       .join("");
 
-    // klasemen: 2 terbawah = zona hukuman 💋
+    // klasemen: 4 terbawah = zona hukuman 💄
     const b = bottom(),
       zone = new Set([...b.sure, ...b.tied]),
       got = new Set(st.final ? losersOf(st.final) : []),
@@ -301,7 +297,7 @@
         return `<li class="${hot ? "hot" : ""}">
           ${av(p)}<span class="est-nm">${esc(p)}</span>
           <span class="est-dots" aria-label="${pt[p]} poin">${Array.from({ length: ROUNDS - 1 }, (_, k) => `<i class="${k < pt[p] ? "on" : ""}"></i>`).join("")}</span>
-          <b class="est-pt">${pt[p]}</b>${hot ? '<span aria-hidden="true">💋</span>' : n && pt[p] === top ? '<span aria-hidden="true">👑</span>' : ""}
+          <b class="est-pt">${pt[p]}</b>${hot ? '<span aria-hidden="true">💄</span>' : n && pt[p] === top ? '<span aria-hidden="true">👑</span>' : ""}
         </li>`;
       })
       .join("");
@@ -309,7 +305,7 @@
       ? "🎮 Mode HP wasit: semua kendali dari HP, tombol monitor dikunci biar nggak diutak-atik. Host bisa ambil alih pakai password."
       : cur < 0
         ? st.final
-          ? "Hukuman udah diundi & hasil dikunci 💋"
+          ? "Hukuman udah diundi & hasil dikunci 💄"
           : "Salah tap di ronde terakhir? Pakai ↩ Batalin."
         : "Duel: Tim A & B sama-sama dapet 1 kata. Dua-duanya salah = duel ulang pakai kata baru sampai ada pemenang. Salah huruf / kelewat / keceplosan = ❌ Salah.";
     pub();
@@ -444,121 +440,32 @@
     });
   });
 
-  // ---------- layar hukuman 💋 ----------
-  // 4 poin terendah, dibagi 2 pasangan (diundi), tiap pasangan saling cium kening. Majunya gantian per pasangan.
-  const ov = document.createElement("div");
-  ov.className = "ej-ov";
-  ov.id = "ejov";
-  ov.hidden = true;
-  ov.innerHTML = `<div class="ej-ovb" role="dialog" aria-modal="true" aria-labelledby="ejovt">
-      <div class="ej-ovh" id="ejovt">💋 Hukuman Spelling kata</div>
-      <p class="ej-ovs">${LOSERS} poin terendah dibagi 2 pasangan (diundi), tiap pasangan <b>saling cium kening</b>. Majunya gantian 💋</p>
-      <p class="ej-ovtie" id="ejovtie" hidden></p>
-      <div class="ej-ovwho" id="ejovwho"></div>
-      <div class="ej-ovl" id="ejovl"></div>
-      <div class="acts"><button type="button" class="btn" id="ejovnx" hidden>➡️ Pasangan berikutnya maju</button
-      ><button type="button" class="btn ghost" id="ejovx">Tutup</button></div>
-    </div>`;
-  document.body.append(ov);
-  let ovT = [],
-    spinning = false;
-  // lagu romantis pas pasangan maju, langsung dari reff (detik dari "paling sering diputar ulang" YouTube)
-  const LOVE = [
-    { id: "cRi-x2r88no", at: 133, t: "Here's Your Perfect", a: "Jamie Miller", loop: true },
-    { id: "syFZfO_wfMQ", at: 38, t: "Night Changes", a: "One Direction", loop: true },
+  // ---------- layar hukuman 💄 (pakai layar hukuman yang sama kayak Siapa Pintar) ----------
+  // 4 poin terendah kena semua: bedakin full muka + lipstik, terus story IG 30 detik yang direkamin temen.
+  const RULES = [
+    "<i>💄</i><span>Muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b> di bibir</span>",
+    "<i>📱</i><span>Upload <b>story IG</b>: video <b>30 detik</b></span>",
+    "<i>🎥</i><span>Videonya <b>direkamin temen</b> yang nggak kena hukuman</span>",
   ];
-  let loveOn = false;
-  const M = () => window.YEPMusic;
-  // pasangan ke-i dapet lagu beda; urutannya "acak" dari waktu undian (tetap sama kalau di-refresh)
-  const lovePlay = (i) => {
-    const f = st.final;
-    if (!f) return;
-    loveOn = !!M()?.jogetStart(null, LOVE[(Math.floor(f.at / 1000) + i) % LOVE.length]);
-  };
-  const loveFade = () => loveOn && M()?.jogetStop();
-  const loveEnd = () => {
-    if (loveOn) M()?.jogetEnd();
-    loveOn = false;
-  };
-  const closeOv = () => {
-    loveEnd();
-    ovT.forEach(clearTimeout);
-    ovT = [];
-    spinning = false;
-    ov.hidden = true;
-  };
-  $("#ejovx").addEventListener("click", closeOv);
-  addEventListener("keydown", (e) => e.key === "Escape" && !ov.hidden && closeOv());
-  const ptOf = (p) => points()[p];
+  const BOBA = { id: "JOXUEZloyZE", at: 4 * 3600 + 10 * 60, end: 4 * 3600 + 15 * 60, t: "Boba Date ♥", a: "stream cafe" };
   const losersOf = (f) => f.pairs.flat();
-  // nama diputer cepat lalu berhenti di hasil undian
-  const spin = (el, pool, land, ms, done) => {
-    const t0 = performance.now(),
-      b = el.querySelector("b");
-    el.classList.add("spin");
-    const tk = () => {
-      const t = performance.now() - t0;
-      if (t >= ms) {
-        b.textContent = land;
-        el.querySelector(".av").outerHTML = av(land);
-        el.classList.remove("spin");
-        el.classList.add("land");
-        return done && done();
-      }
-      const p = pool[(Math.random() * pool.length) | 0];
-      b.textContent = p;
-      el.querySelector(".av").outerHTML = av(p);
-      ovT.push(setTimeout(tk, 70 + (t / ms) * 140));
-    };
-    tk();
-  };
-  // animIdx = pasangan yang baru maju (diputer dulu), -1 = langsung tampil
-  const showPun = (animIdx = -1) => {
-    const f = st.final;
-    if (!f) return;
-    ovT.forEach(clearTimeout);
-    ovT = [];
-    const tie = f.tie,
-      all = losersOf(f);
-    $("#ejovtie").hidden = !tie;
-    if (tie) $("#ejovtie").innerHTML = `Seri di <b>${tie.cut} poin</b>: ${tie.tied.map(esc).join(", ")} → diundi ${tie.need} orang 🎲`;
-    $("#ejovwho").innerHTML = `<small>Yang kena:</small>${all.map((p) => `<span>${av(p)}<b>${esc(p)}</b><small>${ptOf(p)} poin</small></span>`).join("")}`;
-    $("#ejovl").innerHTML = f.pairs
-      .map((pr, i) =>
-        i > f.step
-          ? `<div class="ej-pun next"><small class="ej-pn">Pasangan ${i + 1}</small><span class="ej-pq">⏳ Nunggu giliran maju…</span></div>`
-          : `<div class="ej-pun${i === f.step ? " now" : " done"}" data-i="${i}">
-        <small class="ej-pn">Pasangan ${i + 1}${i === f.step ? " · MAJU SEKARANG! 💃" : " · udah ✓"}</small>
-        <span class="ej-pp ej-a">${av(pr[0])}<b>${esc(pr[0])}</b></span>
-        <span class="ej-kiss" aria-hidden="true">💋</span>
-        <span class="ej-pp ej-b">${av(pr[1])}<b>${esc(pr[1])}</b></span>
-        <small class="ej-ps">saling cium kening</small>
-      </div>`,
-      )
-      .join("");
-    ov.hidden = false;
-    const more = f.step < f.pairs.length - 1;
-    $("#ejovnx").hidden = true;
-    if (animIdx < 0) {
-      $("#ejovnx").hidden = !more;
-      return;
-    }
-    spinning = true;
-    const row = $(`#ejovl .ej-pun[data-i="${animIdx}"]`),
-      pool = all.filter((p) => !f.pairs.slice(0, animIdx).flat().includes(p)),
-      pr = f.pairs[animIdx];
-    spin(row.querySelector(".ej-a"), pool, pr[0], PUN_MS, null);
-    spin(row.querySelector(".ej-b"), pool, pr[1], PUN_MS + 500, () => {
-      spinning = false;
-      const r = row.getBoundingClientRect();
-      Y.burst?.(r.left + r.width / 2, r.top + r.height / 2, 30, 120);
-      $("#ejovnx").hidden = !more;
-      lovePlay(animIdx);
+  // fresh = barusan diundi: layar nunjukin animasi undian (yang seri di batas), habis itu kartu yang kena + hukumannya
+  const showPun = (fresh = false) => {
+    if (!st.final) return;
+    window.YEPJoget?.open({
+      verdict: { rules: RULES },
+      auto: { song: BOBA, ms: 5 * 60000 },
+      txt: { wait: "Yang kena hukuman Spelling kata...", title: "HUKUMAN SPELLING KATA\u00a0💄" },
+      pt: points,
+      bottom,
+      final: () => (st.final ? losersOf(st.final) : null),
+      setFinal: () => {},
+      n: LOSERS,
+      fresh,
     });
   };
-  const PAIR_MS = PUN_MS + 900;
-  // HP wasit baru dikasih tau pasangan yang udah kelar diputer di TV
-  const revealed = () => (st.final ? st.final.rev.filter((t) => Date.now() - t > PAIR_MS).length : 0);
+  // HP wasit baru dikasih tau yang kena setelah animasi di TV kelar (kalau ada yang seri, undiannya muter dulu)
+  const revealed = () => !!st.final && Date.now() - st.final.at > (st.final.tie ? 9000 : 2500);
   // undi sekali, disimpen DULU baru animasi (nutup layar / refresh nggak bisa dipakai buat ngulang undian)
   const announce = () => {
     if (!allDone()) return false;
@@ -576,33 +483,19 @@
       ],
       tie: b.tied.length > b.need ? { cut: b.cut, tied: b.tied, need: b.need } : null,
       at: Date.now(),
-      step: 0,
+      step: 1,
       rev: [Date.now()],
     };
     save();
     render();
-    showPun(0);
-    setTimeout(pub, PAIR_MS + 300);
+    showPun(true);
+    setTimeout(pub, (st.final.tie ? 9000 : 2500) + 300);
     return true;
   };
-  // pasangan berikutnya maju (dari HP wasit / tombol di layar hukuman)
-  const nextPair = () => {
-    const f = st.final;
-    if (!f || f.step >= f.pairs.length - 1 || spinning || Date.now() - f.rev[f.rev.length - 1] < PAIR_MS) return false;
-    f.step++;
-    f.rev.push(Date.now());
-    loveFade(); // lagu pasangan tadi dipelanin, lagu baru mulai pas nama pasangan berikutnya keluar
-    save();
-    render();
-    showPun(f.step);
-    setTimeout(pub, PAIR_MS + 300);
-    return true;
-  };
-  $("#ejovnx").addEventListener("click", nextPair);
   $("#ejpun").addEventListener("click", () => {
     if (st.final) return showPun();
     if (remote() || !allDone()) return;
-    if (!confirm(`Umumkan hukuman sekarang? Hasil ronde jadi dikunci.\n${LOSERS} poin terendah dibagi 2 pasangan, saling cium kening 💋`)) return;
+    if (!confirm(`Umumkan hukuman sekarang? Hasil ronde jadi dikunci.\n${LOSERS} poin terendah kena hukuman: bedakin full muka, lipstik & story IG 30 detik 💄`)) return;
     announce();
   });
 
@@ -646,8 +539,7 @@
       und = lastJ && !st.final && Date.now() - lastJ.at < UNDO_MS ? { id: "u" + lastJ.at, left: UNDO_MS - (Date.now() - lastJ.at), t: "AB"[lastJ.t], ok: lastJ.ok, word: lastJ.word } : null;
     if (cur < 0) {
       const top = Math.max(...PEOPLE.map((p) => pt[p])),
-        b = bottom(),
-        nRev = revealed();
+        b = bottom();
       return {
         ready: true,
         fin: true,
@@ -657,7 +549,7 @@
         undo: und,
         losers: LOSERS,
         zone: [...b.sure, ...b.tied].map((p) => [p, pt[p]]),
-        final: st.final ? { pairs: st.final.pairs.slice(0, nRev), anim: nRev < st.final.step + 1, more: st.final.step < st.final.pairs.length - 1 } : null,
+        final: st.final ? { who: revealed() ? losersOf(st.final) : [], anim: !revealed() } : null,
       };
     }
     const r = st.rounds[cur],
@@ -837,7 +729,6 @@
       let ok = false;
       if (m.a === "undo") ok = !!lastJ && m.key === "u" + lastJ.at && Date.now() - lastJ.at < UNDO_MS && undo();
       else if (m.a === "pun") ok = !st.final && announce();
-      else if (m.a === "pnext") ok = nextPair();
       else ok = act(m.a, String(m.key || ""), m.n);
       if (!ok) pub();
     }

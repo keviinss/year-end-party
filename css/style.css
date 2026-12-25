@@ -9140,6 +9140,17 @@ dialog.tl-pw {
 .ej-punl small {
   color: var(--mute);
 }
+/* spelling kata: 4 orang yang kena hukuman */
+.ej-pun4 {
+  justify-items: center;
+  gap: 8px;
+}
+.ej-pun4 > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 /* mode TV: tombol kunci lagi, di sebelah kiri tombol tutup */
 .ovl-x.tv-lock {
   right: calc(14px + max(44px, 4.2vh) + 10px);
@@ -9189,6 +9200,24 @@ dialog.tl-pw {
 .jg-rules q {
   color: var(--gold);
   font-weight: 700;
+}
+/* yang kena lebih dari 1 (spelling kata: 4 orang): kartu sejajar di atas, daftar hukuman di bawahnya */
+.jg-vlose.many {
+  gap: max(10px, 1.4vw) max(10px, 1.2vw);
+}
+.jg-vlose.many > .jg-p {
+  font-size: max(14px, min(2vw, 2.8vh));
+}
+.jg-vlose.many > .jg-rules {
+  flex: 0 0 100%;
+  max-width: 32em;
+}
+/* HP berdiri: 4 kartu jadi 2 x 2 */
+@media (max-width: 560px) {
+  .jg-vlose.many > .jg-p {
+    width: calc(50% - 10px);
+    max-width: 10em;
+  }
 }
 /* biar nggak kaku: kartu yang kalah goyang pelan (avatarnya pusing), kartu hukuman naik-turun kayak ombak */
 .jogo.verdict .jg-vlose > .jg-p {

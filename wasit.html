@@ -541,17 +541,13 @@
           }
           if (v.fin) {
             const f = v.final,
+              who = (f && f.who) || [],
               pun = f
-                ? `${f.pairs.length ? `<div class="card punl">${f.pairs.map(([a, b], i) => `<p><small>Pasangan ${i + 1}</small><br>💋 <b>${esc(a)}</b> & <b>${esc(b)}</b> saling cium kening</p>`).join("")}</div>` : ""}
-                   ${
-                     f.anim
-                       ? `<div class="big-ic">🥁</div><h1>Lagi diundi di TV…</h1><p>Lihat ke TV!</p>`
-                       : f.more
-                         ? `<button class="btn go" id="pnext">➡️ Pasangan ${f.pairs.length + 1} maju</button><p>Tekan kalau pasangan ${f.pairs.length} udah selesai.</p>`
-                         : `<p>Semua pasangan udah maju. Hasil undian dikunci 💋</p>`
-                   }`
-                : `<p>${v.losers} poin terendah dibagi <b>2 pasangan</b> (diundi), tiap pasangan <b>saling cium kening</b> 💋. Majunya gantian.<br>Zona bawah sekarang: ${v.zone.map(([p, n]) => `<b>${esc(p)}</b> (${n})`).join(", ")}</p>
-                   <button class="btn go" id="pun">💋 Umumkan hukuman</button>`;
+                ? f.anim || !who.length
+                  ? `<div class="big-ic">🥁</div><h1>Lagi diundi di TV…</h1><p>Lihat ke TV!</p>`
+                  : `<div class="card punl"><p><small>Kena hukuman 💄</small><br>${who.map((p) => `<b>${esc(p)}</b>`).join(", ")}</p><p><small>Hukumannya</small><br>Muka di-bedakin full &amp; pakai lipstik di bibir, terus upload <b>story IG video 30 detik</b> yang direkamin temen yang nggak kena hukuman 🎥</p></div><p>Hasil undian dikunci 💄</p>`
+                : `<p>${v.losers} poin terendah kena hukuman: muka di-<b>bedakin full</b> + <b>lipstik</b>, terus <b>story IG 30 detik</b> direkamin temen 💄<br>Zona bawah sekarang: ${v.zone.map(([p, n]) => `<b>${esc(p)}</b> (${n})`).join(", ")}</p>
+                   <button class="btn go" id="pun">💄 Umumkan hukuman</button>`;
             app.innerHTML = `<div class="center"><div class="big-ic">🏆</div><h1>Semua ${v.total} ronde beres!</h1><p>Paling jago ngeja: <b>${v.champ.map(esc).join(", ")}</b> (${v.top} poin)</p>${pun}${undoBar()}</div>`;
             bindUndo();
             if ($("#pun"))
@@ -559,7 +555,6 @@
                 if (!confirm("Umumkan hukuman sekarang? Undiannya langsung muter di TV & hasil ronde dikunci.")) return;
                 fire("pun");
               };
-            if ($("#pnext")) $("#pnext").onclick = () => fire("pnext");
             return;
           }
           if (ptrKey !== v.key) {

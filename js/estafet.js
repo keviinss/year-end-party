@@ -420,7 +420,7 @@
     const v = src.verdict;
     if (v) {
       return ($("#jgwho").innerHTML = `<div class="jg-verdict">
-          <div class="jg-vlose">${list.map((p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>😵 Kalah · ${src.pt()[p]} poin</small></span>`).join("")}
+          <div class="jg-vlose${list.length > 1 ? " many" : ""}">${list.map((p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>😵 Kalah · ${src.pt()[p]} poin</small></span>`).join("")}
             <ol class="jg-rules">${v.rules.map((r, i) => `<li style="--i:${i + 1}">${r}</li>`).join("")}</ol>
           </div>
         </div>`);
@@ -484,13 +484,18 @@
     FX.openOv(jgO, jgFx);
     jgFx.rate(0);
     startAuto();
-    if (src.final()) return reveal();
+    // src.fresh: game-nya udah ngundi sendiri barusan (spelling kata), layar ini tinggal nampilin animasi undiannya
+    if (src.final() && !src.fresh) return reveal();
     const b = src.bottom();
-    // yang kena + pasangannya ditentuin & DISIMPEN duluan, baru animasinya jalan.
-    // Jadi nutup layar pas lagi diundi nggak bisa dipakai buat ngulang undian.
-    const picks = b.tied.length > b.need ? shuffle(b.tied).slice(0, b.need) : b.tied.slice(0, b.need),
-      fin = [...b.sure, ...picks];
-    src.setFinal(src.pairs ? shuffle(fin) : fin);
+    let picks;
+    if (src.fresh) picks = src.final().filter((p) => !b.sure.includes(p));
+    else {
+      // yang kena + pasangannya ditentuin & DISIMPEN duluan, baru animasinya jalan.
+      // Jadi nutup layar pas lagi diundi nggak bisa dipakai buat ngulang undian.
+      picks = b.tied.length > b.need ? shuffle(b.tied).slice(0, b.need) : b.tied.slice(0, b.need);
+      const fin = [...b.sure, ...picks];
+      src.setFinal(src.pairs ? shuffle(fin) : fin);
+    }
     if (b.tied.length > b.need) {
       T.push(
         setTimeout(
