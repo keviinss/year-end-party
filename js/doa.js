@@ -117,7 +117,7 @@
       return `<div class="doa-card${opened ? " open" : ""}${flip ? " flip" : ""}${fresh ? " new" : ""}" style="--i:${i}">
           <div class="doa-in">
             <div class="doa-face doa-front"><span class="doa-seal" aria-hidden="true">💌</span><b>Doa #${i + 1}</b><small>🔒 Tersegel sampai<br />1 Jan 2027 · 00.00</small></div>
-            <div class="doa-face doa-back"><span class="doa-q" aria-hidden="true">“</span><p>${opened ? esc(d.t) : ""}</p><small>🙏 Doa #${i + 1}</small></div>
+            <div class="doa-face doa-back"><span class="doa-q" aria-hidden="true">“</span><p>${opened ? esc(d.t) : ""}</p></div>
           </div>
         </div>`;
     }).join("");
