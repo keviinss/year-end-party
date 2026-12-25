@@ -763,6 +763,11 @@
     store.set("yep-buzz-own", owner);
     store.set("yep-buzz-ban", ban);
   };
+  // room mati = nggak ada HP yang megang nama (sisa lama dari sebelum room dimatiin ikut dibersihin)
+  if (!buzzOn && Object.keys(owner).length) {
+    owner = {};
+    saveOwn();
+  }
   // id HP nggak pernah dikirim ke HP lain (biar nggak bisa ditiru), cuma sidik jarinya
   const fp = (id) => {
     let h = 0x811c9dc5;
@@ -1157,6 +1162,10 @@
     buzzOn = false;
     store.set("yep-buzz-on", false);
     kickId = Math.random().toString(36).slice(2, 10);
+    // semua nama dilepas dari HP-nya, nggak perlu ✕ satu-satu
+    owner = {};
+    reqs = [];
+    saveOwn();
     pub();
     clearPend();
     drawBuzz();

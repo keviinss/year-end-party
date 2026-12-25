@@ -621,6 +621,11 @@
     store.set("yep-kz-own", owner);
     store.set("yep-kz-ban", ban);
   };
+  // room mati = nggak ada HP yang megang nama (sisa lama dari sebelum room dimatiin ikut dibersihin)
+  if (!on && Object.keys(owner).length) {
+    owner = {};
+    saveOwn();
+  }
   const fp = (id) => {
     let h = 0x811c9dc5;
     for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
@@ -834,6 +839,7 @@
         saveOwn();
       }
       pub();
+      drawRank();
       return drawRoom();
     }
     if (topic === TP("claim")) {
@@ -848,6 +854,7 @@
         beep(990, 0.12);
       }
       pub();
+      drawRank();
       return drawRoom();
     }
     // nama ini dipegang HP lain / HP ini udah dilepas host: diabaikan
@@ -930,6 +937,7 @@
       }
       pub();
       drawRoom();
+      drawRank();
     } else if (b.classList.contains("tl-own")) {
       const n = b.dataset.n;
       if (!owner[n] || !confirm(`Lepas nama ${n} dari HP yang sekarang megang?\nHP itu nggak bisa pakai nama ${n} lagi, jadi ${n} bisa pilih namanya di HP sendiri.`)) return;
@@ -938,6 +946,7 @@
       saveOwn();
       pub();
       drawRoom();
+      drawRank();
     } else if (b.id === "kzoff") roomOff();
   });
   // tutup room: kalau masih ada HP nyambung, tanya dulu, lalu semua HP ditendang
@@ -948,6 +957,10 @@
     on = false;
     store.set("yep-kz-on", false);
     kickId = Math.random().toString(36).slice(2, 10);
+    // semua nama dilepas dari HP-nya (klasemen lobby ikut kosong), nggak perlu ✕ satu-satu
+    owner = {};
+    reqs = [];
+    saveOwn();
     pub();
     drawRoom();
     render();
