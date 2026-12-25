@@ -322,6 +322,140 @@
         font: 400 clamp(64px, 26vw, 120px) / 1 "Dela Gothic One", sans-serif;
         color: var(--gold);
       }
+      /* layar akhir kuis */
+      .done {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        width: 100%;
+      }
+      .done .big {
+        font-size: clamp(56px, 20vw, 96px);
+        animation: dn-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+      }
+      .done.lose .big {
+        animation:
+          dn-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards,
+          dn-sway 2.4s ease-in-out 0.6s infinite;
+      }
+      .dn-champ,
+      .dn-prize {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-radius: 16px;
+        background: rgba(255, 209, 102, 0.1);
+        border: 1px solid rgba(255, 209, 102, 0.4);
+        font-weight: 800;
+      }
+      .dn-champ span,
+      .dn-prize span {
+        color: var(--mute);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .dn-champ b,
+      .dn-prize b {
+        color: var(--gold);
+        font-size: 18px;
+      }
+      .dn-champ i,
+      .dn-prize i {
+        font-style: normal;
+        font-size: 22px;
+      }
+      .dn-prize {
+        padding: 14px 20px;
+      }
+      .dn-prize b {
+        font-size: 20px;
+      }
+      .dn-h {
+        margin: 6px 0 0;
+        color: #ff9ac8;
+        font-weight: 800;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .dn-rules {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+      }
+      .dn-rules li {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--mute);
+        animation:
+          dn-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 150ms + 0.3s) backwards,
+          dn-wave 3s ease-in-out calc(var(--i) * 0.35s + 1s) infinite;
+      }
+      .dn-rules li > i {
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1.2;
+        flex: none;
+      }
+      .dn-rules b {
+        color: var(--ink);
+      }
+      .dn-rules q {
+        color: var(--gold);
+        font-weight: 800;
+      }
+      .dn-rank {
+        margin: 0;
+        color: var(--mute);
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .dn-rank b {
+        color: var(--ink);
+      }
+      @keyframes dn-pop {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.9);
+        }
+      }
+      @keyframes dn-sway {
+        0%,
+        100% {
+          transform: rotate(-6deg);
+        }
+        50% {
+          transform: rotate(6deg) translateY(-4px);
+        }
+      }
+      @keyframes dn-wave {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .done .big,
+        .dn-rules li {
+          animation: none !important;
+        }
+      }
       .qimg {
         font-size: clamp(72px, 30vw, 130px);
         line-height: 1;
@@ -762,16 +896,20 @@
             msg = "Nunggu host mulai kuis… Pegang HP-nya, jangan pindah tab / aplikasi ya 😉";
             drawOpts(null, "hide");
           } else if (state.ph === "done") {
-            html = `<div class="big">🎉</div><h2 class="q">Kuis selesai!</h2>`;
-            const lose = (state.final || []).includes(me);
-            msg = !state.champ
-              ? `Kamu peringkat <b>#${rank}</b> dengan <b>${mine}</b> poin.`
-              : state.champ === me
-                ? "Kamu JUARA 1! 🏆 Dapet <b>uang tunai Rp50.000</b> 💸"
-                : lose
-                  ? `Juara 1: <b>${esc(state.champ)}</b> 🏆<br />Kamu <b>kalah</b> 😵 Hukuman: pakai <b>daster, kerudung &amp; lipstik</b> sampai game #4 selesai + wajib <b>story IG</b> (bukan Close Friends, nggak boleh dihapus) 💄`
-                  : `Juara 1: <b>${esc(state.champ)}</b> 🏆`;
-            if (lose) html = `<div class="big">💄</div><h2 class="q">Kuis selesai!</h2>`;
+            // layar akhir: juara 1 = kartu hadiah, yang kalah = kartu hukuman, sisanya = peringkat
+            const lose = (state.final || []).includes(me),
+              champ = state.champ ? `<div class="dn-champ"><span>Juara 1</span><b>${esc(state.champ)}</b><i>🏆</i></div>` : "";
+            if (state.champ && state.champ === me) {
+              html = `<div class="done win"><div class="big">🏆</div><h2 class="q">Kamu JUARA 1!</h2><div class="dn-prize"><span>Hadiah</span><b>Uang tunai Rp50.000</b><i>💸</i></div></div>`;
+            } else if (lose) {
+              html = `<div class="done lose"><div class="big">💄</div><h2 class="q">Kamu kalah 😵</h2>${champ}<p class="dn-h">Hukuman kamu</p><ol class="dn-rules">
+                <li style="--i:0"><i>👗</i><span>Pakai <b>daster, kerudung &amp; lipstik</b> di bibir sampai <b>game #4 selesai</b></span></li>
+                <li style="--i:1"><i>📱</i><span>Wajib <b>story IG</b>: video sambil bilang <q>Aku kalah game Siapa Pintar</q></span></li>
+                <li style="--i:2"><i>🚫</i><span><b>Bukan Close Friends</b> &amp; <b>nggak boleh dihapus</b>, biarin hilang sendiri 24 jam</span></li></ol></div>`;
+            } else {
+              html = `<div class="done"><div class="big">🎉</div><h2 class="q">Kuis selesai!</h2>${champ}<p class="dn-rank">Kamu peringkat <b>#${rank}</b> dengan <b>${mine}</b> poin</p></div>`;
+            }
+            msg = "";
             drawOpts(null, "hide");
           } else if (state.ph === "break") {
             const t = Math.max(0, Math.ceil(((state.brk || 0) - mon()) / 1000));
