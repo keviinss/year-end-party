@@ -9521,17 +9521,6 @@ dialog.tl-pw {
 .doa-card.open .doa-in {
   transform: rotateY(180deg);
 }
-.doa-card.open.flip .doa-in {
-  animation: doa-flip 1s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--i) * 0.28s) backwards;
-}
-@keyframes doa-flip {
-  from {
-    transform: rotateY(0);
-  }
-  to {
-    transform: rotateY(180deg);
-  }
-}
 .doa-face {
   grid-area: 1 / 1;
   border-radius: 16px;
@@ -9593,11 +9582,6 @@ dialog.tl-pw {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.doa-back small {
-  color: #9a6a7d;
-  font-weight: 700;
-  font-size: 12px;
-}
 .doa-q {
   font-family: "Dela Gothic One", sans-serif;
   font-size: 40px;
@@ -9644,8 +9628,7 @@ dialog.tl-pw {
 }
 @media (prefers-reduced-motion: reduce) {
   .doa-seal,
-  .doa-card.new .doa-in,
-  .doa-card.open.flip .doa-in {
+  .doa-card.new .doa-in {
     animation: none !important;
   }
 }

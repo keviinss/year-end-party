@@ -328,7 +328,8 @@
   allFx.push(nyFx);
   let nyTarget = NY,
     nyClosed = false,
-    nyLastN = null;
+    nyLastN = null,
+    nyAuto = false; // 1 menit sesudah 00.00: hitung mundur & mode TV ditutup otomatis (lanjut buka kartu doa)
   const nyTick = (now) => {
     const left = nyTarget - now;
     // tampil otomatis 10 detik sebelum jam 00.00 sampai 10 menit sesudahnya
@@ -338,6 +339,12 @@
       window.YEPMusic?.nyStart(left); // "A Sky Full of Stars": menit 1.07 pas di angka 10, 1.17 pas 00.00
     }
     if (!want && !nyO.hidden && nyTarget === NY && left > 10000) closeOv(nyO, nyFx);
+    // momen dulu 1 menit (kembang api, foto-foto), habis itu layar penuh ditutup biar kartu doa kebuka di depan semua
+    if (!nyAuto && nyTarget === NY && left <= -6e4 && left > -10 * 6e4) {
+      nyAuto = true;
+      if (!nyO.hidden) $("#nyx").click();
+      if (!tvO.hidden) closeTv();
+    }
     if (nyO.hidden) return;
     if (left > 0) {
       const n = Math.ceil(left / 1000);

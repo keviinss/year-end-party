@@ -101,52 +101,142 @@
     });
     if (ch) save();
   };
-  const render = (flip) => {
-    const opened = isOpen(),
-      n = st.who.length;
+  // shown = yang lagi ditampilin (kebuka / belum). Pas waktunya kebuka, shown baru jadi true lewat reveal()
+  // (biar animasinya kelihatan); anim = lagi animasi ngocok & buka, kartunya jangan digambar ulang
+  let anim = false;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const card = (d, i, open) => `<div class="doa-card${open ? " open" : ""}${fresh ? " new" : ""}" style="--i:${i}" data-k="${esc(d.k)}">
+          <div class="doa-in">
+            <div class="doa-face doa-front"><span class="doa-seal" aria-hidden="true">💌</span><b>Tersegel</b><small>🔒 Kebuka 1 Jan 2027<br />jam 00.00</small></div>
+            <div class="doa-face doa-back"><span class="doa-q" aria-hidden="true">“</span><p>${shown ? esc(d.t) : ""}</p></div>
+          </div>
+        </div>`;
+  const drawCards = () => {
+    fix();
+    const box = $("#doacards");
+    if (shown) {
+      // kebuka: kotak kosong nggak perlu, kartunya rapat dari kiri
+      box.innerHTML = [...st.list]
+        .sort((a, b) => a.s - b.s)
+        .map((d, i) => card(d, i, !anim))
+        .join("");
+    } else {
+      const at = {};
+      st.list.forEach((d) => (at[d.s] = d));
+      box.innerHTML = Array.from({ length: slots() }, (_, i) =>
+        at[i] ? card(at[i], i, false) : `<div class="doa-card ghost"><span>⏳</span><small>Nunggu doa…</small></div>`,
+      ).join("");
+    }
+    fresh = false;
+  };
+  const render = () => {
+    const n = st.who.length;
     $("#doacount").innerHTML = `<b>${n}</b>/${PEOPLE.length} udah kirim${n === PEOPLE.length ? " 🎉" : ""}`;
     $("#doawho").innerHTML = PEOPLE.map(
       (p) => `<span class="doa-who${st.who.includes(p) ? " in" : ""}">${av(p)}<span>${esc(p)}</span>${st.who.includes(p) ? "<i>✓</i>" : ""}</span>`,
     ).join("");
-    fix();
-    const at = {};
-    st.list.forEach((d) => (at[d.s] = d));
-    $("#doacards").innerHTML = Array.from({ length: slots() }, (_, i) => {
-      const d = at[i];
-      if (!d) return `<div class="doa-card ghost"><span>⏳</span><small>Nunggu doa…</small></div>`;
-      return `<div class="doa-card${opened ? " open" : ""}${flip ? " flip" : ""}${fresh ? " new" : ""}" style="--i:${i}">
-          <div class="doa-in">
-            <div class="doa-face doa-front"><span class="doa-seal" aria-hidden="true">💌</span><b>Doa #${i + 1}</b><small>🔒 Tersegel sampai<br />1 Jan 2027 · 00.00</small></div>
-            <div class="doa-face doa-back"><span class="doa-q" aria-hidden="true">“</span><p>${opened ? esc(d.t) : ""}</p></div>
-          </div>
-        </div>`;
-    }).join("");
-    fresh = false;
-    $("#doaopen").hidden = opened;
-    $("#doaclose").hidden = !opened || Date.now() >= NY;
-    $("#doastat").textContent = opened
+    $("#doaopen").hidden = shown;
+    $("#doaclose").hidden = !shown || Date.now() >= NY;
+    $("#doa").classList.toggle("opened", shown);
+    if (anim) return; // kartu & tulisan status lagi dipegang animasi
+    drawCards();
+    $("#doastat").textContent = shown
       ? Date.now() >= NY
         ? "🎆 Udah 2027! Semua doa kebuka. Aamiin 🤲"
         : "🔓 Dibuka Kevin lebih awal"
       : "🔒 Semua doa tersegel, kebuka otomatis 1 Jan 2027 · 00.00 WIB";
-    $("#doa").classList.toggle("opened", opened);
-    shown = opened;
   };
-  // kebuka: kartunya dibalik satu-satu + kembang api kecil
-  const reveal = () => {
-    render(true);
-    const box = $("#doacards");
-    if (!st.list.length || !box) return;
-    const r = box.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < innerHeight) Y.burst(r.left + r.width / 2, Math.max(80, r.top + 60), 50, 160);
+  // kocok: susunan kartu diacak, tiap kartu meluncur dari tempat lamanya ke tempat baru
+  const shuffleDom = (box) => {
+    const els = [...box.children],
+      before = new Map(els.map((el) => [el, el.getBoundingClientRect()]));
+    for (let i = els.length - 1; i > 0; i--) {
+      const j = rnd(i + 1);
+      [els[i], els[j]] = [els[j], els[i]];
+    }
+    els.forEach((el) => box.append(el));
+    els.forEach((el) => {
+      const a = before.get(el),
+        b = el.getBoundingClientRect();
+      el.style.transition = "none";
+      el.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
+    });
+    void box.offsetWidth;
+    els.forEach((el) => {
+      el.style.transition = "transform .42s cubic-bezier(.5,0,.25,1)";
+      el.style.transform = `rotate(${rnd(9) - 4}deg)`;
+    });
   };
+  const pop = (el, n, sp) => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) Y.burst(r.left + r.width / 2, r.top + r.height / 2, n, sp);
+  };
+  // kebuka: kartu kosong ilang, kartu doa dikocok di depan semua orang, lalu dibuka satu-satu dari kiri
+  const reveal = async () => {
+    if (anim) return;
+    st = read();
+    shown = true;
+    anim = true;
+    render();
+    drawCards();
+    const box = $("#doacards"),
+      stat = $("#doastat"),
+      els = () => [...box.children];
+    try {
+      if (!els().length) return;
+      box.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" });
+      stat.textContent = "🔀 Doanya dikocok dulu biar adil…";
+      await sleep(900);
+      if (!calm() && els().length > 1) {
+        for (let r = 0; r < 7 && shown; r++) {
+          shuffleDom(box);
+          await sleep(480);
+        }
+        els().forEach((el) => {
+          el.style.transition = "transform .3s ease";
+          el.style.transform = "";
+        });
+        await sleep(500);
+      }
+      // urutan hasil kocokan disimpan (refresh tetap sama urutannya)
+      const order = els().map((el) => el.dataset.k);
+      st = read();
+      st.list.forEach((d) => {
+        const i = order.indexOf(d.k);
+        d.s = i < 0 ? order.length + rnd(100) : i;
+      });
+      st.list.sort((a, b) => a.s - b.s).forEach((d, i) => (d.s = i));
+      save();
+      const list = els(),
+        gap = calm() ? 250 : list.length > 8 ? 1100 : 1400;
+      for (let i = 0; i < list.length && shown; i++) {
+        stat.textContent = `🔓 Buka doa ${i + 1} dari ${list.length}…`;
+        list[i].classList.add("open");
+        list[i].scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
+        setTimeout(() => pop(list[i], 18, 70), 450);
+        await sleep(gap);
+      }
+    } finally {
+      anim = false;
+      render();
+      if (shown) pop($("#doacards"), 60, 180);
+    }
+  };
+  // jam 00.00: tunggu layar hitung mundur / mode TV ditutup dulu, biar animasinya kelihatan
+  const overlayUp = () => !!document.querySelector(".ovl:not([hidden])");
   setInterval(() => {
-    if (isOpen() !== shown) isOpen() ? reveal() : render();
+    const o = isOpen();
+    if (o && !shown && !anim && !overlayUp() && !document.hidden) reveal();
+    else if (!o && shown && !anim) {
+      shown = false;
+      render();
+    }
   }, 1000);
   addEventListener("storage", (e) => {
     if (e.key === KEY || e.key === OK) {
       st = read();
-      isOpen() && !shown ? reveal() : render();
+      render();
     }
   });
 
@@ -357,7 +447,9 @@
     }),
   );
   $("#doaclose").addEventListener("click", () => {
+    if (anim) return;
     store.set(OK, "");
+    shown = false;
     render();
     pub();
   });
@@ -367,6 +459,7 @@
       st = blank();
       save();
       store.set(OK, "");
+      shown = isOpen();
       render();
       // kode room diganti: HP yang dulu udah kirim (catatannya nyimpen di HP) mulai dari awal lagi pas scan QR baru
       const was = mqs.length > 0;
