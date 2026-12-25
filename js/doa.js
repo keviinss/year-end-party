@@ -380,7 +380,9 @@
   // (isinya kebaca, jadi pakai password juga)
   $("#doabak").addEventListener("click", () =>
     askPw("⬇️ Download backup doa", "File backup berisi semua doa (tanpa nama).<br />Cuma Kevin yang tau passwordnya 😉", () => {
-    const blob = new Blob([JSON.stringify({ doa: [...st.list].sort((a, b) => a.s - b.s).map((d) => d.t), sudah_kirim: st.who, dibuat: new Date().toISOString() }, null, 2)], {
+    const urut = [...st.list].sort((a, b) => a.s - b.s);
+    // "kunci" = sidik jari token HP (bukan nama), biar habis dipulihkan HP yang sama masih bisa ganti doanya
+    const blob = new Blob([JSON.stringify({ doa: urut.map((d) => d.t), sudah_kirim: st.who, kunci: urut.map((d) => d.k), dibuat: new Date().toISOString() }, null, 2)], {
       type: "application/json",
     });
     const a = document.createElement("a");
@@ -390,6 +392,45 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }),
   );
+
+  // pulihkan: pilih file backup dulu (harus langsung dari klik), dicek isinya, baru minta password
+  const file = $("#doafile");
+  $("#doarest").addEventListener("click", () => {
+    file.value = "";
+    file.click();
+  });
+  file.addEventListener("change", async () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    let b;
+    try {
+      if (f.size > 500000) throw 0;
+      b = JSON.parse(await f.text());
+    } catch (e) {
+      return alert("File-nya bukan backup doa 🙅\nPilih file doa-2027-backup.json ya.");
+    }
+    if (!b || !Array.isArray(b.doa)) return alert("File-nya bukan backup doa 🙅\nPilih file doa-2027-backup.json ya.");
+    const keys = Array.isArray(b.kunci) ? b.kunci : [];
+    const list = [];
+    b.doa.forEach((t, i) => {
+      t = typeof t === "string" ? t.trim().slice(0, MAX).trim() : "";
+      if (!t || list.length >= 60) return;
+      const k = typeof keys[i] === "string" && keys[i] && !list.some((d) => d.k === keys[i]) ? keys[i] : "pulih_" + i + "_" + rnd(1e9).toString(36);
+      list.push({ k, t, s: list.length });
+    });
+    const who = [...new Set((Array.isArray(b.sudah_kirim) ? b.sudah_kirim : []).filter((n) => PEOPLE.includes(n)))];
+    if (!list.length) return alert("Backup-nya kosong, nggak ada doa yang bisa dipulihin.");
+    const tgl = b.dibuat && !isNaN(new Date(b.dibuat)) ? ` (dibuat ${new Date(b.dibuat).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })})` : "";
+    askPw("⬆️ Pulihkan dari backup", `Ketemu <b>${list.length} doa</b> &amp; <b>${who.length} nama</b>${esc(tgl)}.<br />Doa yang sekarang ada di layar <b>diganti</b> sama isi backup ini.`, () => {
+      st = read();
+      if (st.list.length && !confirm(`Sekarang ada ${st.list.length} doa di layar, bakal diganti sama ${list.length} doa dari backup. Lanjut?`)) return;
+      st = { list, who };
+      save();
+      fresh = true;
+      render();
+      pub();
+    });
+  });
 
   render();
   drawRoom();
