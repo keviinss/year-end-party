@@ -9150,7 +9150,7 @@ dialog.tl-pw {
   display: grid;
   justify-items: center;
   gap: max(14px, 2.2vh);
-  width: min(920px, 92vw);
+  width: 100%;
 }
 .jg-vlose {
   display: flex;
@@ -9166,7 +9166,9 @@ dialog.tl-pw {
   display: grid;
   gap: max(8px, 1.1vh);
   text-align: left;
-  max-width: 600px;
+  /* lebar ikut ukuran huruf, jadi di layar raksasa (zoom 25%, TV 4K) tetap proporsional */
+  font-size: max(15px, min(1.7vw, 2.4vh));
+  width: min(100%, 32em);
 }
 .jg-rules li {
   display: flex;
@@ -9176,7 +9178,6 @@ dialog.tl-pw {
   border-radius: 0.8em;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: max(15px, min(1.7vw, 2.4vh));
   line-height: 1.35;
   animation: jg-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   animation-delay: calc(var(--i) * 180ms + 0.4s);
@@ -9189,8 +9190,59 @@ dialog.tl-pw {
   color: var(--gold);
   font-weight: 700;
 }
+/* biar nggak kaku: kartu yang kalah goyang pelan (avatarnya pusing), kartu hukuman naik-turun kayak ombak */
+.jogo.verdict .jg-vlose > .jg-p {
+  animation:
+    jg-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s backwards,
+    jg-sway 2.6s ease-in-out 1s infinite;
+  transform-origin: 50% 90%;
+}
+.jogo.verdict .jg-vlose > .jg-p .av {
+  animation: jg-dizzy 1.8s ease-in-out infinite;
+}
+.jogo.verdict .jg-rules li {
+  animation:
+    jg-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 180ms + 0.4s) backwards,
+    jg-wave 3s ease-in-out calc(var(--i) * 0.35s + 1.2s) infinite;
+}
+@keyframes jg-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-8px);
+  }
+}
+@keyframes jg-dizzy {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-10deg) scale(1.04);
+  }
+  75% {
+    transform: rotate(10deg) scale(1.04);
+  }
+}
+@keyframes jg-wave {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-7px) rotate(-0.6deg);
+  }
+  75% {
+    transform: translateY(5px) rotate(0.6deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .jg-rules li {
+  .jg-rules li,
+  .jogo.verdict .jg-vlose > .jg-p,
+  .jogo.verdict .jg-vlose > .jg-p .av,
+  .jogo.verdict .jg-rules li {
     animation: none;
   }
 }
@@ -9209,6 +9261,13 @@ dialog.tl-pw {
 }
 .jg-auto[hidden] {
   display: none;
+}
+/* tombol Tutup ikut ukuran layar (di TV 4K / zoom kecil nggak jadi mini) */
+.jg-auto .btn {
+  font-size: max(15px, min(1.5vw, 2.2vh));
+  padding: 0.6em 1.5em;
+  min-height: 0;
+  border-radius: 0.8em;
 }
 
 /* ---------- Doa 2027: kartu tersegel, kebuka 1 Jan 2027 ---------- */
