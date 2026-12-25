@@ -494,30 +494,7 @@ input:focus-visible {
 .g .tag {
   align-self: flex-start;
 }
-.wheelbox {
-  display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  gap: 22px;
-  align-items: center;
-}
-.wheel {
-  position: relative;
-  aspect-ratio: 1;
-}
-.wheel svg {
-  width: 100%;
-  height: 100%;
-  transition: transform 3.4s cubic-bezier(0.15, 0.85, 0.2, 1);
-}
-.wheel::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -6px;
-  translate: -50% 0;
-  border: 12px solid transparent;
-  border-top: 20px solid var(--gold);
-}
+
 .res {
   font-family: "Dela Gothic One", sans-serif;
   font-size: clamp(26px, 3.4vw, 36px);
@@ -659,9 +636,7 @@ nav .links {
   gap: 14px;
   justify-content: center;
 }
-.wheelbox.spaced {
-  margin-top: 14px;
-}
+
 .note.how {
   margin-top: 6px;
   font-size: 15px;
@@ -2005,14 +1980,7 @@ nav .links {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 230px;
   }
-  .wheelbox {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
-  }
-  .wheel {
-    width: min(240px, 70vw);
-  }
+
   nav .links {
     display: none;
   }
@@ -2964,17 +2932,7 @@ nav .links a.act {
 .g:hover .tag {
   transform: scale(1.08);
 }
-.g.pick {
-  border-color: var(--gold);
-  animation: g-pick 1.4s ease-in-out 3;
-}
-@keyframes g-pick {
-  50% {
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--gold) 60%, transparent),
-      0 0 30px color-mix(in srgb, var(--gold) 40%, transparent);
-  }
-}
+
 .games.wait .g {
   opacity: 0;
 }
@@ -2998,58 +2956,12 @@ nav .links a.act {
   }
 }
 
-/* ===== roda ===== */
-.wheel {
-  cursor: pointer;
-  transition: scale 0.25s ease;
-}
-.wheel:hover {
-  scale: 1.03;
-}
-.wheel::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 3px dashed color-mix(in srgb, var(--gold) 45%, transparent);
-  animation: ring 14s linear infinite;
-  pointer-events: none;
-}
-.wheel.spinning::before {
-  animation-duration: 1s;
-  border-color: var(--gold);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--gold) 45%, transparent);
-}
 @keyframes ring {
   to {
     transform: rotate(-360deg);
   }
 }
-.wheel::after {
-  z-index: 2;
-  transform-origin: 50% 0;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
-}
-.wheel.spinning::after {
-  animation: tick 0.12s ease-in-out infinite alternate;
-}
-@keyframes tick {
-  to {
-    transform: rotate(-16deg);
-  }
-}
-.res.pop {
-  animation: res-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
-}
-@keyframes res-pop {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-}
-#spin:hover {
-  animation: wiggle 0.4s ease;
-}
+
 @keyframes wiggle {
   25% {
     rotate: -4deg;
@@ -3249,11 +3161,6 @@ dialog[data-role="Pelindung"] {
   .g svg,
   .g:hover svg,
   .g.boing svg,
-  .g.pick,
-  .wheel::before,
-  .wheel.spinning::after,
-  .res.pop,
-  #spin:hover,
   .wolf .chip.dealt,
   dialog[open],
   .money .big,
@@ -6497,17 +6404,33 @@ body:has(#tvo:not([hidden])) .music {
   border-color: color-mix(in srgb, var(--c) 38%, transparent);
   backdrop-filter: blur(3px);
 }
-.g:nth-child(1) {
+/* warna ikut game-nya (bukan posisi kartu) */
+.g.g-music {
   --c: #ffd166; /* tebak lagu: kuning not balok */
 }
-.g:nth-child(2) {
+.g.g-straw {
   --c: #ff8a5c; /* estafet sedotan: oranye */
 }
-.g:nth-child(3) {
+.g.g-spell {
   --c: #c6a5ff; /* spelling kata: ungu */
 }
-.g:nth-child(4) {
-  --c: #6fd08f; /* FIFA: hijau stik */
+.g.g-quiz {
+  --c: #6fd08f; /* siapa pintar: hijau */
+}
+/* nomor urut main di pojok kartu */
+.g .gnum {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  font: 400 26px/1 "Dela Gothic One", sans-serif;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  border-radius: 12px;
+  padding: 7px 11px 6px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent);
 }
 .g:hover,
 .g:focus-visible {
@@ -7450,7 +7373,6 @@ h2.ttl {
 .teams.done.duty .team {
   animation: team-bump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-
 
 /* ===== tebak lagu ===== */
 .panel.est.tl {
@@ -8771,283 +8693,7 @@ dialog.tl-pw {
 .ej-hist .ej-w {
   color: var(--c);
 }
-.panel.wheelp {
-  margin-top: 24px;
-}
-@media (min-width: 701px) {
-  .panel.wheelp .wheelbox {
-    grid-template-columns: minmax(0, 260px) minmax(0, 300px) minmax(0, 310px);
-    justify-content: center;
-    gap: 40px;
-  }
-}
-@media (min-width: 701px) and (max-width: 1000px) {
-  .panel.wheelp .wheelbox {
-    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
-    gap: 28px;
-  }
-  .panel.wheelp .worder {
-    grid-column: 1 / -1;
-  }
-}
-/* roda: tulisan "???" dan nama yang kebuka pas berhenti */
-.wheel .wl.on {
-  animation: wl-pop 0.6s ease-out;
-}
-@keyframes wl-pop {
-  from {
-    opacity: 0;
-  }
-}
-.wleft {
-  margin: 14px 0 0;
-  font-size: 14px;
-  color: var(--mute);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.wleft > span {
-  flex-basis: 100%;
-}
-@media (max-width: 700px) {
-  .wleft {
-    justify-content: center;
-  }
-}
-.wleft i {
-  font-style: normal;
-  font-weight: 700;
-  font-size: 13px;
-  color: #10231c;
-  background: var(--c);
-  border-radius: 99px;
-  padding: 2px 10px;
-  white-space: nowrap;
-}
-/* urutan main: yang udah kepilih tampil berwarna, sisanya ??? */
-.whead h3 {
-  margin: 0;
-}
-.panel.wheelp {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 18% 55%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 42%),
-    radial-gradient(circle at 92% 0%, rgba(198, 165, 255, 0.1), transparent 40%),
-    rgba(6, 18, 16, 0.45);
-  backdrop-filter: blur(3px);
-}
-.wheel {
-  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
-}
-.wpick {
-  --c: var(--gold);
-}
-.wkick {
-  display: inline-block;
-  margin: 0;
-  padding: 4px 12px;
-  border-radius: 99px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #10231c;
-  background: var(--c);
-  transition: background 0.3s;
-}
-.wpick .res {
-  color: var(--c);
-  margin: 10px 0 8px;
-  line-height: 1.1;
-  text-shadow: 0 0 28px color-mix(in srgb, var(--c) 45%, transparent);
-  transition: color 0.3s;
-}
-.wpick.rolling .res {
-  color: var(--mute);
-  letter-spacing: 0.2em;
-  animation: wroll 0.5s ease-in-out infinite alternate;
-}
-@keyframes wroll {
-  to {
-    opacity: 0.4;
-  }
-}
-.wmeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 16px;
-  min-height: 1px;
-}
-.wmeta:empty {
-  margin: 0 0 8px;
-}
-.wmeta span,
-.worder li small span {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  white-space: nowrap;
-}
-#spin {
-  font-size: 18px;
-  padding-inline: 26px;
-}
-.wpick.all .wleft {
-  margin-top: 4px;
-}
-@media (max-width: 700px) {
-  .wpick {
-    text-align: center;
-  }
-  .wmeta {
-    justify-content: center;
-  }
-}
-.worder {
-  align-self: stretch;
-  background: rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
-  padding: 16px 16px 14px;
-  text-align: left;
-}
-.worder h4 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.worder h4 em {
-  margin-left: auto;
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 14%, transparent);
-  padding: 2px 9px;
-  border-radius: 99px;
-}
-.wbar {
-  height: 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  margin-bottom: 12px;
-  overflow: hidden;
-}
-.wbar i {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #c6a5ff, #ffd166, #ff7a45, #5fb878);
-  background-size: 260px 100%;
-  transition: width 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.worder ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.worder li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 30px 1fr auto;
-  align-items: center;
-  column-gap: 10px;
-  row-gap: 4px;
-  padding: 9px 12px 9px 10px;
-  border-radius: 14px;
-  font-weight: 700;
-}
-.worder li > span {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 800;
-  grid-row: span 2;
-}
-.worder li.done {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 6%, transparent) 70%);
-  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
-}
-.worder li.done > span {
-  background: var(--c);
-  color: #10231c;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
-}
-.worder li.done b {
-  color: #fff;
-}
-.worder li em {
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 99px;
-  color: #10231c;
-  background: var(--c);
-}
-.worder li em.first {
-  background: var(--gold);
-}
-.worder li small {
-  grid-column: 2 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.worder li small span {
-  font-size: 11px;
-  padding: 1px 8px;
-}
-.worder li.wait {
-  grid-template-columns: 30px 1fr;
-  border: 1.5px dashed rgba(255, 255, 255, 0.16);
-}
-.worder li.wait > span {
-  grid-row: auto;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--mute);
-}
-.worder li.wait b {
-  color: var(--mute);
-  letter-spacing: 0.2em;
-  animation: wroll 1.2s ease-in-out infinite alternate;
-}
-.worder li.new {
-  animation: wnew 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-@keyframes wnew {
-  from {
-    transform: translateX(24px) scale(0.92);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .worder li.new,
-  .worder li.wait b,
-  .wpick.rolling .res {
-    animation: none;
-  }
-}
-.worder #wreset {
-  margin-top: 12px;
-  min-height: 36px;
-  padding: 6px 14px;
-  font-size: 14px;
-}
+
 .ej-hist li > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;

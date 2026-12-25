@@ -6,7 +6,7 @@
     <title>Year End Party Puncak</title>
     <meta
       name="claude:search"
-      content="Halaman acara Year End Party di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pembagi wasit tiap game, estafet sedotan 11 ronde dengan hukuman joget, roda pemilih game, spelling kata 11 ronde, iuran dan rencana cicilan, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
+      content="Halaman acara Year End Party di villa Puncak, Bogor, 31 Desember sampai 2 Januari. Berisi countdown keberangkatan dan menuju tahun baru, rundown tiga hari, daftar peserta, pembagi wasit tiap game, 4 game berurutan (Siapa Pintar, spelling kata, tebak lagu, estafet sedotan dengan hukuman joget), iuran dan rencana cicilan, lokasi villa dan checklist barang bawaan. Tampilan malam pegunungan dengan kebun teh, villa, kolam dan kembang api."
     />
     <meta
       name="description"
@@ -246,7 +246,7 @@
             <div><span class="num" id="ss">00</span><small>detik</small></div>
           </div>
           <div class="bar"><i id="bar"></i></div>
-          <p class="sub" id="cds">Kamis, 31 Des 2026 · 15.00 WIB</p>
+          <p class="sub" id="cds">Kamis, 31 Des 2026 · 12.00 WIB</p>
         </div>
       </div>
     </header>
@@ -255,7 +255,7 @@
       <div class="wrap">
         <h2>Rundown 3 hari</h2>
         <p class="lead one-line">
-          Dari otw Kamis sore sampai sayonara Sabtu siang. Acara yang lagi jalan
+          Dari otw Kamis siang sampai sayonara Sabtu siang. Acara yang lagi jalan
           otomatis ditandai pas hari&nbsp;H.
         </p>
         <div class="legend">
@@ -325,67 +325,46 @@
       <div class="wrap">
         <h2>Games</h2>
         <p class="lead one-line">
-          Fun game I (Jum'at 14.00–17.00, outdoor 3 jam) dan fun game II (Jum'at
-          19.00–21.00, indoor 2 jam).
+          Fun game Jum'at 19.00–21.00 (2 jam). Mainnya urut dari #1 sampai #4.
         </p>
         <div class="games" id="glist"></div>
-        <div class="panel wheelp">
-          <div class="whead">
-            <h3>Main apa duluan?</h3>
-          </div>
-          <div class="wheelbox spaced">
-            <div class="wheel">
-              <svg id="wheel" viewBox="-110 -110 220 220"></svg>
-            </div>
-            <div class="wpick" id="wpick">
-              <p class="wkick" id="wkick">🎲 Siap-siap</p>
-              <p class="res" id="wres">Putar rodanya</p>
-              <p class="wmeta" id="wmeta"></p>
-              <button class="btn" id="spin">Putar</button>
-              <p class="wleft" id="wleft"></p>
-            </div>
-            <div class="worder">
-              <h4>📋 Urutan main <em id="wcount"></em></h4>
-              <div class="wbar"><i id="wbar"></i></div>
-              <ol id="word"></ol>
-              <button class="btn ghost" id="wreset" hidden>↺ Ulang</button>
-            </div>
-          </div>
-        </div>
-        <div class="panel est" id="est">
-          <div class="tl-lock" id="estlock" hidden>
+        <div class="panel est tl kz" id="kz">
+          <div class="tl-lock" id="kzlock" hidden>
             <div class="tl-lockc">
               <span class="tl-lockic" aria-hidden="true">🔒</span>
               <b>Game lagi dikunci</b>
-              <small>Biar nggak dicoba-coba dulu, sampai hari H 😉</small>
-              <button type="button" class="btn" id="estunlock">🔓 Buka game</button>
+              <small>Soalnya rahasia sampai hari H 😉</small>
+              <button type="button" class="btn" id="kzunlock">🔓 Buka game</button>
             </div>
           </div>
           <div class="est-head">
             <div>
-              <h3>🥤 Estafet sedotan · 11 ronde</h3>
+              <h3>🧠 Siapa Pintar · 50 soal</h3>
               <p class="note how">
-                4 poin terendah joget berpasangan 💃🕺
-                <button type="button" class="tl-rbtn" id="estrulesbtn">📜 Aturan main</button>
+                Jawab A/B/C/D dari HP, juara 1 dapet hadiah 🏆
+                <button type="button" class="tl-rbtn" id="kzrulesbtn">📜 Aturan main</button>
               </p>
             </div>
-            <span class="est-prog" id="estprog" aria-live="polite"></span>
+            <span class="est-prog" id="kzprog" aria-live="polite"></span>
           </div>
-          <div class="est-grid">
-            <ol class="est-rounds" id="estrounds" aria-live="polite"></ol>
+          <div class="est-grid kz-grid">
+            <div class="kz-main">
+              <div class="kz-stage" id="kzstage" aria-live="polite"></div>
+              <div class="tl-buzz" id="kzroom"></div>
+            </div>
             <div class="est-side">
-              <h4>Klasemen</h4>
-              <ol class="est-rank" id="estrank"></ol>
-              <p class="est-zone"><span>🔥</span> = zona joget (4 terbawah)</p>
+              <h4>Klasemen live</h4>
+              <ol class="est-rank kz-rank" id="kzrank"></ol>
+              <p class="est-zone">🏆 = paling atas · 🔥 = 5x bener beruntun · ✓ = udah jawab · paling bawah = jadi pelayan juara 🧎</p>
             </div>
           </div>
           <div class="acts">
-            <button class="btn" id="estgo" disabled>🕺 Umumkan yang joget</button
-            ><button class="btn ghost" id="estnew">🎲 Acak jadwal baru</button
-            ><button class="btn ghost" id="estreset">↺ Reset ke awal</button
-            ><button class="btn ghost" id="estrelock" title="Kunci game lagi">🔒 Kunci</button>
+            <button class="btn" id="kzchamp" disabled>🏆 Umumkan juara</button
+            ><button class="btn" id="kzgo" disabled>🧎 Umumkan kalah</button
+            ><button class="btn ghost" id="kzhold" disabled>⏸ Tahan di soal ini</button
+            ><button class="btn ghost" id="kzreset">↺ Reset ke awal</button
+            ><button class="btn ghost" id="kzrelock" title="Kunci game lagi">🔒 Kunci</button>
           </div>
-          <p class="note" id="estmsg" aria-live="polite"></p>
         </div>
         <div class="panel est ej" id="ej">
           <div class="tl-lock" id="ejlock" hidden>
@@ -466,43 +445,40 @@
           </div>
           <p class="note" id="tlmsg" aria-live="polite"></p>
         </div>
-        <div class="panel est tl kz" id="kz">
-          <div class="tl-lock" id="kzlock" hidden>
+        <div class="panel est" id="est">
+          <div class="tl-lock" id="estlock" hidden>
             <div class="tl-lockc">
               <span class="tl-lockic" aria-hidden="true">🔒</span>
               <b>Game lagi dikunci</b>
-              <small>Soalnya rahasia sampai hari H 😉</small>
-              <button type="button" class="btn" id="kzunlock">🔓 Buka game</button>
+              <small>Biar nggak dicoba-coba dulu, sampai hari H 😉</small>
+              <button type="button" class="btn" id="estunlock">🔓 Buka game</button>
             </div>
           </div>
           <div class="est-head">
             <div>
-              <h3>🧠 Siapa Pintar · 50 soal</h3>
+              <h3>🥤 Estafet sedotan · 11 ronde</h3>
               <p class="note how">
-                Jawab A/B/C/D dari HP, juara 1 dapet hadiah 🏆
-                <button type="button" class="tl-rbtn" id="kzrulesbtn">📜 Aturan main</button>
+                4 poin terendah joget berpasangan 💃🕺
+                <button type="button" class="tl-rbtn" id="estrulesbtn">📜 Aturan main</button>
               </p>
             </div>
-            <span class="est-prog" id="kzprog" aria-live="polite"></span>
+            <span class="est-prog" id="estprog" aria-live="polite"></span>
           </div>
-          <div class="est-grid kz-grid">
-            <div class="kz-main">
-              <div class="kz-stage" id="kzstage" aria-live="polite"></div>
-              <div class="tl-buzz" id="kzroom"></div>
-            </div>
+          <div class="est-grid">
+            <ol class="est-rounds" id="estrounds" aria-live="polite"></ol>
             <div class="est-side">
-              <h4>Klasemen live</h4>
-              <ol class="est-rank kz-rank" id="kzrank"></ol>
-              <p class="est-zone">🏆 = paling atas · 🔥 = 5x bener beruntun · ✓ = udah jawab · paling bawah = jadi pelayan juara 🧎</p>
+              <h4>Klasemen</h4>
+              <ol class="est-rank" id="estrank"></ol>
+              <p class="est-zone"><span>🔥</span> = zona joget (4 terbawah)</p>
             </div>
           </div>
           <div class="acts">
-            <button class="btn" id="kzchamp" disabled>🏆 Umumkan juara</button
-            ><button class="btn" id="kzgo" disabled>🧎 Umumkan kalah</button
-            ><button class="btn ghost" id="kzhold" disabled>⏸ Tahan di soal ini</button
-            ><button class="btn ghost" id="kzreset">↺ Reset ke awal</button
-            ><button class="btn ghost" id="kzrelock" title="Kunci game lagi">🔒 Kunci</button>
+            <button class="btn" id="estgo" disabled>🕺 Umumkan yang joget</button
+            ><button class="btn ghost" id="estnew">🎲 Acak jadwal baru</button
+            ><button class="btn ghost" id="estreset">↺ Reset ke awal</button
+            ><button class="btn ghost" id="estrelock" title="Kunci game lagi">🔒 Kunci</button>
           </div>
+          <p class="note" id="estmsg" aria-live="polite"></p>
         </div>
       </div>
     </section>
@@ -525,14 +501,14 @@
                 >Kolam renang, billiard, fasilitas villa</small
               >
             </li>
-            <li><span class="bi" aria-hidden="true">🍽️</span>Makan 6x<small>MBG I–V di rundown + BBQ</small></li>
+            <li><span class="bi" aria-hidden="true">🍽️</span>Makan 6x<small>MBG I–VI di rundown</small></li>
             <li><span class="bi" aria-hidden="true">🍿</span>Snack<small>Buat break santai &amp; ngemil</small></li>
             <li><span class="bi" aria-hidden="true">🍖</span>
-              BBQ malam tahun baru<small>Kamis 22.30 sampai lewat jam 2</small>
+              BBQ malam tahun baru<small>Kamis 22.30 sampai selesai</small>
             </li>
             <li><span class="bi" aria-hidden="true">🎮</span>
               Fun games<small
-                >Tebak lagu, estafet, spelling kata, Siapa Pintar. Seru-seruan, tanpa
+                >Siapa Pintar, spelling kata, tebak lagu, estafet. Seru-seruan, tanpa
                 hadiah</small
               >
             </li>
@@ -658,7 +634,7 @@
               <span class="hint">atau tap titiknya / klakson mobilnya</span>
             </div>
             <p class="note">
-              Jadwal otw 15.00–21.00: siap macet Puncak malam tahun baru, cek
+              Jadwal otw 12.00–15.00: siap macet Puncak malam tahun baru, cek
               info ganjil-genap / one way sebelum jalan.
             </p>
           </div>

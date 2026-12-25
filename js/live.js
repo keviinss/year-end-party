@@ -411,7 +411,7 @@
   const tvO = $("#tvo"),
     tvFx = fireworks(tvO.querySelector("canvas"));
   allFx.push(tvFx);
-  const EVS = DAYS.flatMap((D) => D.ev.map((e) => ({ n: e[2], tag: e[3], s: e.s, f: e.f, day: D.n })));
+  const EVS = DAYS.flatMap((D) => D.ev.map((e) => ({ n: e[2], tag: e[3], s: e.s, f: e.f, day: D.n, open: !!e[5] })));
   const fmtT = (t) => {
     const p = wibParts(t);
     return pad(p.h) + "." + pad(p.m);
@@ -425,14 +425,14 @@
     if (now < START) {
       $("#tvnowl").textContent = "Menuju keberangkatan";
       $("#tvnow").textContent = durTxt(START - now);
-      $("#tvnowt").textContent = "Kamis, 31 Des 2026 · 15.00 WIB";
+      $("#tvnowt").textContent = "Kamis, 31 Des 2026 · 12.00 WIB";
       // progres menuju hari H, dihitung dari 1 Des 00.00 WIB
       const D1 = Date.UTC(2026, 10, 30, 17);
       $("#tvbar").style.width = Math.max(0, Math.min(1, (now - D1) / (START - D1))) * 100 + "%";
     } else if (cur) {
       $("#tvnowl").textContent = "Sekarang · " + cur.day;
       $("#tvnow").textContent = cur.n;
-      $("#tvnowt").textContent = `${fmtT(cur.s)}–${fmtT(cur.f)} · sisa ${durTxt(cur.f - now)}${cur.tag ? " · " + cur.tag : ""}`;
+      $("#tvnowt").textContent = (cur.open ? `Mulai ${fmtT(cur.s)} · sampai selesai` : `${fmtT(cur.s)}–${fmtT(cur.f)} · sisa ${durTxt(cur.f - now)}`) + (cur.tag ? " · " + cur.tag : "");
       $("#tvbar").style.width = ((now - cur.s) / (cur.f - cur.s)) * 100 + "%";
     } else {
       $("#tvnowl").textContent = now >= END ? "Udahan" : "Sekarang";
