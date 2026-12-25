@@ -447,7 +447,7 @@
   const reveal = () => {
     jgO.classList.add("reveal");
     // emoji dibungkus biar tetap berwarna (judulnya pakai teks gradasi, emoji polos jadi siluet)
-    $("#jglbl").innerHTML = esc(src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!")).replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="jg-emo">$&</span>');
+    $("#jglbl").innerHTML = esc(src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!")).replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="jg-emo">$&</span>').replace(/\n/g, "<br />");
     showWho(src.final());
     $("#jgtimer").hidden = !!src.verdict; // hukuman siapa pintar nggak pakai timer
     resetTimer();

@@ -455,7 +455,7 @@
     window.YEPJoget?.open({
       verdict: { rules: RULES },
       auto: { song: BOBA, ms: 5 * 60000 },
-      txt: { wait: "Yang kena hukuman Spelling kata...", title: "HUKUMAN SPELLING KATA\u00a0💄" },
+      txt: { wait: "Yang kena hukuman Spelling kata...", title: "HUKUMAN\nSPELLING\u00a0KATA\u00a0💄" },
       pt: points,
       bottom,
       final: () => (st.final ? losersOf(st.final) : null),
