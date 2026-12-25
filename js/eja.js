@@ -209,7 +209,7 @@
         champ = PEOPLE.filter((p) => pt[p] === top);
       $("#ejnow").innerHTML = `<div class="ej-empty ej-fin"><span aria-hidden="true">🏆</span><p>Semua ${ROUNDS} ronde beres!<br />Paling jago ngeja: <b>${champ.map(esc).join(", ")}</b> (${top} poin)</p>${
         st.final
-          ? `<div class="ej-punl ej-pun4"><small>Kena hukuman 💄</small><div>${losersOf(st.final).map((p) => chip(p)).join("")}</div></div>`
+          ? `<div class="ej-punl ej-pun4"><small>Kena hukuman 💄</small><div>${losersOf(st.final).map((p, i) => `<span class="est-chip" style="--i:${i}">${av(p)}<span>${esc(p)}</span></span>`).join("")}</div></div>`
           : `<p class="note">${rem ? "Wasit tekan <b>💄 Umumkan hukuman</b> di HP." : "Tekan <b>💄 Umumkan hukuman</b> di bawah."} ${LOSERS} poin terendah kena hukuman: bedakin full muka, lipstik &amp; story IG 30 detik 💄</p>`
       }</div>`;
     } else {
