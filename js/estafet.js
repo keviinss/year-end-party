@@ -1,6 +1,7 @@
 // Estafet sedotan: 1 ronde per orang (11 ronde), tiap ronde 1 wasit giliran (semua kebagian tepat 1x) & sisanya 5 vs 5,
-// poin per orang (tim menang = +1 tiap anggotanya), 4 poin terendah kena hukuman joget berpasangan (2 pasang)
-// diiringi "Goyang Dumang" (lagunya diputar lewat js/music.js).
+// poin per orang (tim menang = +1 tiap anggotanya), 4 poin terendah kena hukuman: joget TikTok (1 dari 4 lagu, diundi
+// lewat tombol "Pilih Dance"), muka dibedakin full + lipstik, videonya di-upload ke story IG 24 jam.
+// Layar hukumannya sama kayak Siapa Pintar (backsound Boba Date), lagu dance-nya diputar lewat player TikTok.
 (() => {
   const Y = window.YEP,
     FX = window.YEPFx;
@@ -158,6 +159,8 @@
   if (!valid(st)) st = { rounds: null, final: null };
   // hasil hukuman versi lama (5 orang) / rusak -> diundi ulang pas diumumkan
   if (st.final && (!Array.isArray(st.final) || st.final.length !== LOSERS || !st.final.every((p) => PEOPLE.includes(p)))) st.final = null;
+  // dance yang kepilih (index DANCES), cuma ada kalau hukumannya udah diumumkan
+  if (!st.final || !(st.dance >= 0 && st.dance < 4 && Number.isInteger(st.dance))) delete st.dance;
   // berapa kali jadwal udah diacak (keliatan di layar, biar nggak ada yang diam-diam acak ulang sampai dapet tim enak)
   const ROLLS = KEY + "-rolls";
   const save = () => store.set(KEY, st);
@@ -254,7 +257,7 @@
         </li>`;
       })
       .join("");
-    // klasemen: poin terbanyak di atas; 4 terbawah ditandai zona joget
+    // klasemen: poin terbanyak di atas; 4 terbawah ditandai zona hukuman
     const b = bottom(),
       zone = new Set([...b.sure, ...b.tied]),
       desc = PEOPLE.slice().sort((x, y) => pt[y] - pt[x] || idx(x) - idx(y)),
@@ -274,8 +277,8 @@
     $("#estmsg").textContent =
       n === ROUNDS
         ? st.final
-          ? "Hukuman udah diumumkan & hasil dikunci. Tap lagi buat buka layar jogetnya."
-          : "Semua ronde beres! Saatnya umumin yang joget 🕺"
+          ? "Hukuman udah diumumkan & hasil dikunci. Tap lagi buat buka layar hukumannya."
+          : "Semua ronde beres! Saatnya umumin yang kena hukuman 🕺"
         : n
           ? "Tap tombol tim yang menang. Salah tap? Tap lagi buat batalin."
           : "Wasit tinggal tap tim yang menang tiap ronde.";
@@ -388,7 +391,21 @@
     render();
   });
 
-  // ---------- layar joget ----------
+  // ---------- layar hukuman ----------
+  const RULES = [
+    "<i>🕺</i><span><b>Joget TikTok</b> bareng-bareng, lagunya diundi dari <b>4 dance</b> 🎲</span>",
+    "<i>💄</i><span>Muka di-<b>bedakin full</b> &amp; bibirnya pakai <b>lipstik</b></span>",
+    "<i>📱</i><span>Video jogetnya di-upload ke <b>story IG</b>, nggak boleh dihapus selama <b>24 jam</b></span>",
+  ];
+  // backsound pas nama yang kalah keluar (sama kayak Siapa Pintar & Spelling kata)
+  const BOBA = { id: "JOXUEZloyZE", at: 4 * 3600 + 10 * 60, end: 4 * 3600 + 15 * 60, t: "Boba Date ♥", a: "stream cafe" };
+  // 4 pilihan dance (video TikTok, diputar lewat player resminya TikTok)
+  const DANCES = [
+    { n: "Negoro Angin", e: "🌪️", id: "7719367897495162133", u: "https://www.tiktok.com/@abaydcc/video/7719367897495162133" },
+    { n: "Onty Holic", e: "💅", id: "7698708764353957172", u: "https://www.tiktok.com/@iniriffaaa0/video/7698708764353957172" },
+    { n: "Dame Tu Cosita", e: "👽", id: "7311195555781299462", u: "https://www.tiktok.com/@cartoong33/video/7311195555781299462" },
+    { n: "Astaga Becanda", e: "😜", id: "7667738216606305556", u: "https://www.tiktok.com/@abdltff2_/video/7667738216606305556" },
+  ];
   const jgO = $("#jogo"),
     jgFx = FX.fireworks(jgO.querySelector("canvas"));
   FX.allFx.push(jgFx);
@@ -407,6 +424,15 @@
     },
     n: LOSERS,
     pairs: true,
+    // tampilan & musik hukuman sama kayak Siapa Pintar / Spelling kata, plus tombol "Pilih Dance"
+    verdict: { rules: RULES, dance: true },
+    auto: { song: BOBA, ms: 5 * 60000 },
+    txt: { wait: "Yang kalah di Estafet sedotan...", title: "HUKUMAN\nESTAFET SEDOTAN\u00a0🕺" },
+    getDance: () => (st.final && st.dance != null ? st.dance : null),
+    setDance: (i) => {
+      st.dance = i;
+      save();
+    },
   };
   let src = EST;
   const clearAll = () => {
@@ -422,7 +448,7 @@
       return ($("#jgwho").innerHTML = `<div class="jg-verdict">
           <div class="jg-vlose${list.length > 1 ? " many" : ""}">${list.map((p, i) => `<span class="jg-p" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>😵 Kalah · ${src.pt()[p]} poin</small></span>`).join("")}
             <ol class="jg-rules">${v.rules.map((r, i) => `<li style="--i:${i + 1}">${r}</li>`).join("")}</ol>
-          </div>
+          </div>${v.dance ? danceHtml(list) : ""}
         </div>`);
     }
     // estafet: joget berpasangan (urutan final udah diacak: [0,1] pasangan 1, [2,3] pasangan 2)
@@ -430,6 +456,147 @@
       ? Array.from({ length: Math.ceil(list.length / 2) }, (_, k) => `<div class="jg-pair" style="--i:${k * 2}"><small>Pasangan ${k + 1}</small><div>${one(list[2 * k], 2 * k)}${list[2 * k + 1] ? `<span class="jg-amp">&amp;</span>${one(list[2 * k + 1], 2 * k + 1)}` : ""}</div></div>`).join("")
       : list.map(one).join("");
   };
+  // ---------- pilih dance (estafet) ----------
+  const danceHtml = (list) => {
+    const d = src.getDance();
+    return `<div class="jg-dance">
+        <div class="jg-dgrid" hidden>${DANCES.map((x, i) => `<span class="jg-dc" data-i="${i}"><i>${x.e}</i><small>Joget</small><b>${esc(x.n)}</b></span>`).join("")}</div>
+        <button type="button" class="btn jg-dbtn" id="jgpick">${d == null ? "💃 Pilih Dance" : `▶️ Putar lagi: Joget ${esc(DANCES[d].n)}`}</button>
+      </div>
+      <div class="jg-stage" hidden>
+        <div class="jg-sinfo">
+          <span class="jg-dsel"><i>${d == null ? "" : DANCES[d].e}</i><small>Dance kepilih</small><b>${d == null ? "" : `Joget ${esc(DANCES[d].n)}`}</b></span>
+          <div class="jg-slose">${list.map((p, i) => `<span class="jg-c" style="--i:${i}">${av(p)}<b>${esc(p)}</b></span>`).join("")}</div>
+          <p class="jg-sst" id="jgsst" aria-live="polite">⏳ Muter lagu…</p>
+          <button type="button" class="btn ghost jg-again" id="jgagain" hidden>↺ Putar ulang</button>
+        </div>
+        <div class="jg-vid"></div>
+      </div>`;
+  };
+  let dRun = false,
+    dFrame = null,
+    dReady = false,
+    dShown = false,
+    dHintT = 0;
+  const ttSend = (type, value = null) => dFrame?.contentWindow?.postMessage({ type, value, "x-tiktok-player": true }, "*");
+  const ttPlay = () => {
+    ttSend("unMute");
+    ttSend("play");
+  };
+  const sst = (t) => $("#jgsst") && ($("#jgsst").textContent = t);
+  // player TikTok disiapin duluan (diam) pas tombol ditekan, biar pas dance-nya kepilih lagunya langsung bunyi
+  const loadDance = (d) => {
+    const x = DANCES[d],
+      box = $("#jgwho .jg-vid");
+    dReady = dShown = false;
+    box.innerHTML = `<iframe title="Joget ${esc(x.n)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen
+        src="https://www.tiktok.com/player/v1/${x.id}?autoplay=0&loop=0&music_info=1&description=0&rel=0&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&closed_caption=0"></iframe>
+      <a class="jg-tt" href="${x.u}" target="_blank" rel="noopener">Lagunya nggak muter? Buka di TikTok ↗</a>`;
+    dFrame = box.querySelector("iframe");
+  };
+  const showDance = (d) => {
+    const x = DANCES[d];
+    M()?.jogetStop(); // backsound berhenti, gantian lagu dance-nya
+    jgO.classList.remove("dpick");
+    jgO.classList.add("staged");
+    $("#jgwho .jg-dsel i").textContent = x.e;
+    $("#jgwho .jg-dsel b").textContent = `Joget ${x.n}`;
+    $("#jgwho .jg-stage").hidden = false;
+    dShown = true;
+    sst("⏳ Muter lagu…");
+    if (dReady) ttPlay();
+    jgFx.burst(6);
+    clearTimeout(dHintT);
+    // browser kadang nolak muter sendiri: kasih tau host buat klik videonya
+    dHintT = setTimeout(() => !jgO.classList.contains("dancing") && !jgO.classList.contains("over") && sst("Belum bunyi? Klik ▶️ di videonya"), 6000);
+  };
+  const pickDance = () => {
+    if (dRun || !src.verdict?.dance) return;
+    let d = src.getDance();
+    const fresh = d == null;
+    // yang kepilih ditentuin & DISIMPEN duluan, baru animasinya jalan (nutup layar nggak bisa buat ngulang)
+    if (fresh) {
+      d = rnd(DANCES.length);
+      src.setDance(d);
+    }
+    dRun = true;
+    $("#jgpick").disabled = true;
+    stopAuto(); // dance-nya diputar sampai habis, layar nggak nutup sendiri
+    loadDance(d);
+    if (!fresh || RM) return showDance(d);
+    jgO.classList.add("dpick");
+    $("#jgpick").textContent = "🎲 Lagi dipilih…";
+    const grid = $("#jgwho .jg-dgrid");
+    grid.hidden = false;
+    const cells = [...grid.children],
+      total = DANCES.length * (4 + rnd(2)) + d + 1; // highlight terakhir pasti jatuh di dance yang kepilih
+    let k = 0;
+    const spin = () => {
+      cells.forEach((c) => c.classList.remove("hl"));
+      cells[k % cells.length].classList.add("hl");
+      k++;
+      if (k < total) return T.push(setTimeout(spin, 80 + Math.max(0, k - total + 12) ** 2 * 4));
+      cells.forEach((c, i) => {
+        c.classList.toggle("got", i === d);
+        c.classList.toggle("safe", i !== d);
+      });
+      $("#jgpick").textContent = `${DANCES[d].e} Joget ${DANCES[d].n}!`;
+      jgFx.burst(4);
+      T.push(setTimeout(() => showDance(d), 1800));
+    };
+    spin();
+  };
+  const danceReset = () => {
+    clearTimeout(dHintT);
+    dRun = dReady = dShown = false;
+    dFrame = null;
+    jgO.classList.remove("dpick", "staged", "dancing", "over");
+  };
+  $("#jgwho").addEventListener("click", (e) => {
+    if (e.target.closest("#jgpick")) pickDance();
+    else if (e.target.closest("#jgagain")) {
+      $("#jgagain").hidden = true;
+      jgO.classList.remove("over");
+      sst("⏳ Muter lagu…");
+      ttSend("seekTo", 0);
+      ttPlay();
+    }
+  });
+  // kabar dari player TikTok: siap / muter / selesai / error
+  addEventListener("message", (e) => {
+    if (!dFrame || e.source !== dFrame.contentWindow) return;
+    let m = e.data;
+    if (typeof m === "string") {
+      try {
+        m = JSON.parse(m);
+      } catch (err) {
+        return;
+      }
+    }
+    if (!m || !m["x-tiktok-player"]) return;
+    if (m.type === "onPlayerReady") {
+      dReady = true;
+      if (dShown) ttPlay();
+    } else if (m.type === "onStateChange" && m.value === 1) {
+      clearTimeout(dHintT);
+      jgO.classList.remove("over");
+      jgO.classList.add("dancing");
+      $("#jgagain").hidden = true;
+      sst("💃 Joget! 🕺");
+      jgFx.rate(1400);
+    } else if (m.type === "onStateChange" && m.value === 0) {
+      jgO.classList.remove("dancing");
+      jgO.classList.add("over");
+      sst("Udah! 👏 Jangan lupa upload story IG-nya ya 📱");
+      $("#jgagain").hidden = false;
+      jgFx.burst(10);
+      jgFx.rate(600);
+    } else if (m.type === "onPlayerError") {
+      clearTimeout(dHintT);
+      sst("Gagal dimuat 😵 Klik \"Buka di TikTok\" ⬇️");
+      $("#jgwho .jg-tt")?.classList.add("err");
+    }
+  });
   const fmt = (ms) => {
     const s = Math.ceil(ms / 1000);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -475,6 +642,7 @@
   const openJoget = (from) => {
     src = from || EST;
     clearAll();
+    danceReset();
     jgO.classList.remove("reveal", "dancing", "over");
     $("#jgwho").innerHTML = "";
     $("#jgtimer").hidden = true;
@@ -574,6 +742,8 @@
   const closeJoget = () => {
     stopAuto();
     clearAll();
+    danceReset();
+    $("#jgwho").innerHTML = ""; // player TikTok ikut dibuang biar lagunya berhenti
     jgO.classList.remove("last");
     M()?.jogetEnd();
     FX.closeOv(jgO, jgFx);
