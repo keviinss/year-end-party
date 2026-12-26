@@ -481,11 +481,13 @@
               <p class="est-zone"><span>🔥</span> = zona hukuman (4 terbawah)</p>
             </div>
           </div>
+          <div class="tl-buzz ej-phone est-phone" id="estphone"></div>
           <div class="acts">
             <button class="btn" id="estgo" disabled>🕺 Umumkan hukuman</button
             ><button class="btn ghost" id="estnew">🎲 Acak jadwal baru</button
             ><button class="btn ghost" id="estreset">↺ Reset ke awal</button
-            ><button class="btn ghost" id="estrelock" title="Kunci game lagi">🔒 Kunci</button>
+            ><button class="btn ghost" id="estrelock" title="Kunci game lagi">🔒 Kunci</button
+            ><button class="btn ghost" id="esttake" hidden title="Lepas HP wasit &amp; buka tombol monitor (kode di HP wasit)">🔐 Ambil alih monitor</button>
           </div>
           <p class="note" id="estmsg" aria-live="polite"></p>
         </div>
@@ -898,12 +900,12 @@
     <dialog class="tl-rules tl-pw" id="estpw" aria-labelledby="estpwt">
       <form id="estpwf">
         <h3 id="estpwt">🔓 Buka game Estafet sedotan</h3>
-        <p class="tl-pwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
+        <p class="tl-pwnote" id="estpwnote">Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉</p>
         <input type="password" id="estpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
         <p class="tl-pwerr" id="estpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
         <div class="tl-pwacts">
           <button type="button" class="btn ghost" id="estpwx">Batal</button
-          ><button type="submit" class="btn">🔓 Buka</button>
+          ><button type="submit" class="btn" id="estpwok">🔓 Buka</button>
         </div>
       </form>
     </dialog>
@@ -974,6 +976,7 @@
         <li>Hukumannya: <b>joget TikTok</b> bareng-bareng 🕺, muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b> di bibir 💄, terus videonya di-upload ke <b>story IG</b> dan nggak boleh dihapus selama <b>24 jam</b> 📱.</li>
         <li>Lagunya diundi lewat tombol <b>💃 Pilih Dance</b> dari 4 dance: <b>Negoro Angin</b>, <b>Onty Holic</b>, <b>Dame Tu Cosita</b>, <b>Astaga Becanda</b>. Begitu kepilih, lagunya langsung muter sampai habis.</li>
         <li>Biar adil: hasil ronde cuma bisa diubah buat ronde terakhir, dan setelah hukuman diumumkan semua hasil <b>dikunci</b>.</li>
+        <li>Bisa pakai <b>📱 HP wasit</b>: 1 HP scan QR, dioper ke wasit tiap ronde. Dari HP wasit tap tim yang menang, umumkan hukuman &amp; pilih dance. Selama HP nyambung, tombol monitor dikunci (ambil alih pakai kode di HP).</li>
         <li>Jadwal cuma bisa <b>diacak 1x</b>. Mau acak lagi harus <b>↺ Reset ke awal</b> dulu (bisa kapan aja, tap 2x buat konfirmasi). Semua jadwal &amp; poin balik kosong.</li>
       </ol>
       <button class="btn" id="estrulesx" type="button">Siap, paham! 👍</button>

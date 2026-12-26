@@ -188,7 +188,9 @@
   const chip = (n) => `<span class="est-chip" data-n="${esc(n)}">${chipIn(n)}</span>`;
   const QAV = `<span class="av q" aria-hidden="true">?</span>`;
   const qchip = `<span class="est-chip q">${QAV}<span>???</span></span>`;
-  let rolling = false;
+  let rolling = false,
+    finSeen = false, // TV udah nampilin yang kalah / dance-nya (biar HP wasit langsung ikut)
+    danceSeen = false;
 
   // tampilan default sebelum diacak
   const renderEmpty = () => {
@@ -220,6 +222,11 @@
     $("#estnew").classList.remove("ghost");
     $("#estnew").disabled = rolling;
     $("#estmsg").textContent = "Semua masih rahasia 🤫 Tekan acak bareng-bareng biar adil, nanti wajahnya muncul.";
+    ["#estnew", "#estreset", "#estrelock"].forEach((q) => ($(q).hidden = false));
+    $("#esttake").hidden = true;
+    $("#estgo").textContent = "🕺 Umumkan hukuman";
+    pub();
+    drawPhone();
   };
 
   const render = () => {
@@ -234,12 +241,15 @@
     $("#estnew").textContent = "🎲 Udah diacak";
     $("#estnew").title = "Jadwal cuma bisa diacak 1x. Mau acak lagi? Reset ke awal dulu.";
     $("#estreset").disabled = rolling;
+    const rem = remote();
+    ["#estnew", "#estreset", "#estrelock"].forEach((q) => ($(q).hidden = rem));
+    $("#esttake").hidden = !rem;
     const rolls = store.get(ROLLS, 0);
     $("#estprog").textContent = (n === ROUNDS ? "Selesai ✓" : `Ronde ${cur + 1} / ${ROUNDS}`) + (rolls > 1 ? ` · acakan ke-${rolls}` : "");
     // yang boleh di-tap cuma ronde yang lagi jalan + ronde terakhir yang udah beres (buat benerin salah tap).
     // Hukuman udah diumumkan = hasil dikunci (biar undiannya nggak bisa diulang-ulang).
     const lastFin = (cur === -1 ? ROUNDS : cur) - 1,
-      can = (i) => !st.final && (i === cur || i === lastFin);
+      can = (i) => !st.final && !rem && (i === cur || i === lastFin);
     $("#estrounds").innerHTML = st.rounds
       .map((r, i) => {
         const team = (t, list) =>
@@ -273,29 +283,45 @@
         </li>`;
       })
       .join("");
-    $("#estgo").disabled = n < ROUNDS;
-    $("#estmsg").textContent =
-      n === ROUNDS
+    $("#estgo").disabled = n < ROUNDS || (rem && !st.final);
+    $("#estgo").textContent = st.final ? "🕺 Lihat hukuman" : "🕺 Umumkan hukuman";
+    $("#estmsg").textContent = rem
+      ? online()
+        ? "🎮 Mode HP wasit: hasil ronde & hukuman diatur dari HP, tombol monitor dikunci biar nggak diutak-atik. Host bisa ambil alih pakai kode di HP."
+        : "⚠️ HP wasit lagi offline · nyalain lagi HP-nya (layar jangan mati), atau ambil alih monitor."
+      : n === ROUNDS
         ? st.final
           ? "Hukuman udah diumumkan & hasil dikunci. Tap lagi buat buka layar hukumannya."
           : "Semua ronde beres! Saatnya umumin yang kena hukuman 🕺"
         : n
           ? "Tap tombol tim yang menang. Salah tap? Tap lagi buat batalin."
           : "Wasit tinggal tap tim yang menang tiap ronde.";
+    pub();
+    drawPhone();
   };
 
-  $("#estrounds").addEventListener("click", (e) => {
-    const b = e.target.closest(".est-pick");
-    if (!b || b.disabled || rolling || st.final) return;
-    const i = +b.dataset.r,
-      r = st.rounds[i],
-      t = +b.dataset.t,
+  // set hasil ronde i: 0 = Tim A, 1 = Tim B, null = batal. Dipakai monitor & HP wasit.
+  // Nilainya pasti (bukan bolak-balik), jadi pesan HP yang nyampe dobel nggak ngebalikin hasil.
+  const setWin = (i, t) => {
+    if (!st.rounds || rolling || st.final) return false;
+    const r = st.rounds[i],
       cur = curRound();
-    if (i !== cur && i !== (cur === -1 ? ROUNDS : cur) - 1) return; // ronde lain nggak boleh diubah
-    if (r.win !== null && r.win !== t && !confirm(`Ronde ${i + 1} tadi Tim ${"AB"[r.win]} yang menang. Ganti jadi Tim ${"AB"[t]}?`)) return;
-    r.win = r.win === t ? null : t;
+    if (!r || !(t === 0 || t === 1 || t === null)) return false;
+    if (i !== cur && i !== (cur === -1 ? ROUNDS : cur) - 1) return false; // ronde lain nggak boleh diubah
+    if (r.win === t) return true;
+    r.win = t;
     save();
     render();
+    return true;
+  };
+  $("#estrounds").addEventListener("click", (e) => {
+    const b = e.target.closest(".est-pick");
+    if (!b || b.disabled || rolling || st.final || remote()) return;
+    const i = +b.dataset.r,
+      r = st.rounds[i],
+      t = +b.dataset.t;
+    if (r.win !== null && r.win !== t && !confirm(`Ronde ${i + 1} tadi Tim ${"AB"[r.win]} yang menang. Ganti jadi Tim ${"AB"[t]}?`)) return;
+    if (!setWin(i, r.win === t ? null : t)) return;
     if (r.win === t) {
       const rect = b.getBoundingClientRect();
       Y.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, 60);
@@ -387,6 +413,7 @@
     b.classList.remove("sure");
     b.textContent = RESET_TXT;
     st = { rounds: null, final: null };
+    finSeen = danceSeen = false;
     save();
     render();
   });
@@ -419,7 +446,9 @@
     final: () => st.final,
     setFinal: (l) => {
       st.final = l;
+      st.finAt = Date.now();
       save();
+      setTimeout(pub, FIN_MS() + 300);
       render();
     },
     n: LOSERS,
@@ -431,7 +460,9 @@
     getDance: () => (st.final && st.dance != null ? st.dance : null),
     setDance: (i) => {
       st.dance = i;
+      st.danceAt = Date.now();
       save();
+      setTimeout(pub, DANCE_MS + 300);
     },
   };
   let src = EST;
@@ -503,6 +534,10 @@
     $("#jgwho .jg-dsel b").textContent = `Joget ${x.n}`;
     $("#jgwho .jg-stage").hidden = false;
     dShown = true;
+    if (src === EST && !danceSeen) {
+      danceSeen = true;
+      pub();
+    }
     sst("⏳ Muter lagu…");
     if (dReady) ttPlay();
     jgFx.burst(6);
@@ -616,6 +651,10 @@
     // emoji dibungkus biar tetap berwarna (judulnya pakai teks gradasi, emoji polos jadi siluet)
     $("#jglbl").innerHTML = esc(src.txt?.title || (src.pairs ? "🕺 JOGET BERPASANGAN! 💃" : "🕺 JOGET!")).replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="jg-emo">$&</span>').replace(/\n/g, "<br />");
     showWho(src.final());
+    if (src === EST && !finSeen) {
+      finSeen = true;
+      pub();
+    }
     $("#jgtimer").hidden = !!src.verdict; // hukuman siapa pintar nggak pakai timer
     resetTimer();
     jgFx.burst(6);
@@ -695,7 +734,7 @@
     }
     T.push(setTimeout(reveal, RM ? 0 : 2200));
   };
-  $("#estgo").addEventListener("click", () => open && openJoget(EST));
+  $("#estgo").addEventListener("click", () => open && (st.final || !remote()) && openJoget(EST));
   window.YEPJoget = { open: openJoget };
 
   const M = () => window.YEPMusic;
@@ -750,6 +789,321 @@
   };
   $("#jogx").addEventListener("click", closeJoget);
 
+  // ---------- HP wasit (wasit-estafet.html) ----------
+  // 1 HP aja (dioper ke wasit tiap ronde): scan QR -> wasit-estafet.html. Dari HP: tap tim yang menang, batalin ronde
+  // terakhir, umumkan hukuman, pilih dance. Selama HP nyambung, tombol monitor dikunci (ambil alih pakai kode di HP).
+  // Undian (jadwal, yang kalah, dance) tetap dijalanin monitor, HP cuma "remote".
+  const LIVE_K = "yep-est-live",
+    OWN_K = "yep-est-owner",
+    BROKERS = [
+      { url: "wss://broker.emqx.io:8084/mqtt" },
+      { url: "wss://broker.hivemq.com:8884/mqtt" },
+      { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" },
+    ],
+    LIBS = ["https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js", "https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"];
+  const CODES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+    genCode = (n = 6) => Array.from({ length: n }, () => CODES[rnd(32)]).join("");
+  let room = store.get("yep-est-room", null);
+  if (!room) {
+    room = genCode(5);
+    store.set("yep-est-room", room);
+  }
+  const TP = (k) => `yep-est/${room}/${k}`;
+  let live = false,
+    owner = store.get(OWN_K, null), // { id, code }
+    seen = 0, // terakhir HP wasit kedengeran (ms)
+    away = false, // HP wasit lagi dipegang tab monitor lain
+    mqs = [],
+    kickId = "",
+    pubT = 0;
+  const BOOT = Date.now();
+  const online = () => !!owner && Date.now() - seen < 15000;
+  const lostLong = () => !!owner && Date.now() - (seen || BOOT) > 120000;
+  const remote = () => !!owner && !!store.get(LIVE_K, false);
+  const fp = (id) => {
+    let h = 0x811c9dc5;
+    for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+    return h.toString(36);
+  };
+  // HP baru dikasih tau hasilnya setelah animasi di TV kelar
+  const FIN_MS = () => {
+    const b = bottom();
+    return b.tied.length > b.need ? 9500 : 2600;
+  };
+  const DANCE_MS = 6800;
+  // udah tampil di TV (dikabarin langsung pas tampil), atau waktunya udah lewat (jaga-jaga layarnya ditutup duluan)
+  const finShown = () => !!st.final && (finSeen || !st.finAt || Date.now() - st.finAt > FIN_MS());
+  const danceShown = () => st.dance != null && (danceSeen || !st.danceAt || Date.now() - st.danceAt > DANCE_MS);
+  const link = () => new URL("wasit-estafet.html?r=" + room, location.href).href;
+  const load = (src) =>
+    new Promise((ok, no) => {
+      const sc = document.createElement("script");
+      sc.src = src;
+      sc.onload = ok;
+      sc.onerror = no;
+      document.head.append(sc);
+    });
+  // isi buat HP wasit
+  const view = () => {
+    if (!st.rounds) return { ready: false };
+    const pt = points(),
+      cur = curRound(),
+      lastFin = (cur === -1 ? ROUNDS : cur) - 1,
+      b = bottom(),
+      n = done(),
+      R = (i) => ({ r: i + 1, w: st.rounds[i].w, a: st.rounds[i].a, b: st.rounds[i].b, win: st.rounds[i].win === null ? "" : "AB"[st.rounds[i].win] });
+    const v = {
+      ready: true,
+      total: ROUNDS,
+      done: n,
+      losers: LOSERS,
+      rank: PEOPLE.slice()
+        .sort((x, y) => pt[y] - pt[x] || idx(x) - idx(y))
+        .map((p) => [p, pt[p]]),
+      zone: n ? [...b.sure, ...b.tied] : [],
+      last: lastFin >= 0 && !st.final ? R(lastFin) : null,
+    };
+    if (cur >= 0) v.now = R(cur);
+    else {
+      v.fin = true;
+      v.final = st.final ? { who: finShown() ? st.final : [], anim: !finShown() } : null;
+      v.dance = st.final && st.dance != null ? { ...(danceShown() ? { n: DANCES[st.dance].n, e: DANCES[st.dance].e } : {}), anim: !danceShown() } : null;
+    }
+    return v;
+  };
+  function pub() {
+    if (!live || away || !mqs.some((c) => c.connected)) return;
+    clearTimeout(pubT);
+    pubT = setTimeout(() => {
+      const at = Date.now(),
+        pubMsg = JSON.stringify({ live: open, taken: owner ? fp(owner.id) : "", ...(kickId ? { kick: kickId } : {}), at }),
+        priv = owner && open ? JSON.stringify({ ...view(), code: owner.code, at }) : null;
+      mqs.forEach((c) => {
+        if (!c.connected) return;
+        c.publish(TP("state"), pubMsg, { retain: true, qos: 1 });
+        if (priv) c.publish(TP("w/" + owner.id), priv, { retain: true, qos: 1 });
+      });
+    }, 30);
+  }
+  function drawPhone() {
+    const box = $("#estphone");
+    if (!box) return;
+    if (!open || !st.rounds) {
+      box.innerHTML = `<button type="button" class="btn ghost" disabled>📱 HP wasit</button><small>${open ? "Acak jadwal dulu, baru HP wasit bisa nyambung." : "QR muncul setelah game dibuka."}</small>`;
+      return;
+    }
+    if (!live) {
+      box.innerHTML = `<button type="button" class="btn ghost" id="estphon">📱 Pakai HP wasit</button><small>1 HP buat wasit, dioper tiap ronde: tap tim yang menang, umumkan hukuman &amp; pilih dance dari HP. Selama nyambung, tombol monitor dikunci (anti utak-atik).</small>`;
+      return;
+    }
+    if (away) {
+      box.innerHTML = `<span>📱 HP wasit lagi dipegang <b>tab monitor lain</b> (cuma boleh 1 tab).</span><button type="button" class="btn ghost" id="estphhere">Pakai di tab ini</button>`;
+      return;
+    }
+    const nOn = mqs.filter((c) => c.connected).length;
+    let qr = "";
+    try {
+      const q = window.qrcode(0, "M");
+      q.addData(link());
+      q.make();
+      qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (e) {}
+    box.innerHTML = `${owner ? "" : `<div class="tl-qr">${qr || "⏳"}</div>`}
+      <div class="tl-bi">
+        <b>${owner ? (online() ? "📱 HP wasit nyambung ✓" : "📱 HP wasit offline…") : "📱 Scan pakai 1 HP buat wasit"}</b>
+        <span>Kode room: <code>${room}</code> · <span class="tl-conn${nOn ? " ok" : ""}">${nOn ? `online · ${nOn}/${mqs.length} server` : "nyambung…"}</span></span>
+        ${
+          owner
+            ? `<span>🔒 Tombol monitor dikunci, semua kendali dari HP ini. Mau lepas / ganti HP / balik ke monitor? Tekan <b>🔐 Ambil alih monitor</b>.</span>`
+            : `<a href="${esc(link())}" target="_blank" rel="noopener">${esc(link())}</a><span>HP pertama yang scan jadi HP wasit, HP lain ditolak.</span>
+               <span class="acts"><button type="button" class="btn ghost" id="estphoff">Matikan HP wasit</button></span>`
+        }
+      </div>`;
+  }
+  // ---------- 1 tab monitor aja (kalau 2 tab dua-duanya nyambung, keputusannya bisa bentrok) ----------
+  const TAB = Math.random().toString(36).slice(2),
+    HK = "yep-est-host";
+  const hostNow = () => {
+    try {
+      return JSON.parse(localStorage.getItem(HK));
+    } catch (e) {
+      return null;
+    }
+  };
+  const otherHost = () => {
+    const h = hostNow();
+    return !!h && h.tab !== TAB && Date.now() - h.t < 6000;
+  };
+  const beat = () => {
+    try {
+      localStorage.setItem(HK, JSON.stringify({ tab: TAB, t: Date.now() }));
+    } catch (e) {}
+  };
+  addEventListener("pagehide", () => {
+    const h = hostNow();
+    if (h && h.tab === TAB) localStorage.removeItem(HK);
+  });
+  const loadSt = () => {
+    const s = store.get(KEY, null);
+    return valid(s) ? s : { rounds: null, final: null };
+  };
+  // tab lain ngubah data: ikut update (tampilan aja)
+  addEventListener("storage", (e) => {
+    if (e.key === KEY) st = loadSt();
+    else if (e.key === OWN_K) owner = store.get(OWN_K, null);
+    else if (e.key !== LIVE_K) return;
+    render();
+  });
+  const connect = async (force) => {
+    try {
+      if (!window.mqtt || !window.qrcode) await Promise.all(LIBS.map(load));
+    } catch (e) {
+      $("#estphone").innerHTML = `<span class="tl-err">Gagal nyambung, cek internetnya ya.</span> <button type="button" class="btn ghost" id="estphon">Coba lagi</button>`;
+      return;
+    }
+    if (mqs.length) return drawPhone();
+    if (otherHost() && force !== true) {
+      away = true;
+      return render();
+    }
+    away = false;
+    beat();
+    st = loadSt(); // ambil data terbaru (bisa aja barusan diubah tab lain)
+    const cid = "yepest_" + Math.random().toString(16).slice(2, 10);
+    mqs = BROKERS.map((b) => {
+      const c = window.mqtt.connect(b.url, {
+        clientId: cid,
+        username: b.username,
+        password: b.password,
+        reconnectPeriod: 3000,
+        connectTimeout: 20000,
+        will: { topic: TP("state"), payload: JSON.stringify({ live: false, taken: "", at: Date.now() }), retain: true, qos: 1 },
+      });
+      c.on("connect", () => {
+        c.subscribe([TP("claim"), TP("hb"), TP("act"), TP("hello")], { qos: 1 });
+        pub();
+        drawPhone();
+      });
+      c.on("offline", drawPhone);
+      c.on("error", () => {});
+      c.on("message", (topic, buf) => onMsg(topic, buf));
+      return c;
+    });
+    render();
+  };
+  // aksi dari HP. Pesan yang sama bisa nyampe sampai 3x (lewat 3 server): yang udah pernah diproses (kode k) dilewatin
+  const doneK = [];
+  const remoteAct = (m) => {
+    if (m.a === "win") return setWin(+m.r - 1, m.t === "A" ? 0 : m.t === "B" ? 1 : null);
+    if (m.a === "pun") {
+      if (st.final || done() < ROUNDS) return false;
+      openJoget(EST);
+      return true;
+    }
+    if (m.a === "dance") {
+      if (!st.final) return false;
+      const here = !jgO.hidden && src === EST;
+      if (here && !jgO.classList.contains("reveal")) return false; // yang kalah masih diundi di TV
+      if (here && jgO.classList.contains("staged")) {
+        // lagi diputar: ulang dari awal
+        ttSend("seekTo", 0);
+        ttPlay();
+        return true;
+      }
+      if (!here) {
+        openJoget(EST);
+        T.push(setTimeout(pickDance, 1500));
+      } else pickDance();
+      return true;
+    }
+    return false;
+  };
+  const onMsg = (topic, buf) => {
+    let m;
+    try {
+      m = JSON.parse(buf.toString());
+    } catch (e) {
+      return;
+    }
+    if (!m || typeof m.id !== "string" || m.id.length > 40) return;
+    const mine = owner && owner.id === m.id;
+    if (topic === TP("claim")) {
+      if (!owner && open && st.rounds) {
+        owner = { id: m.id, code: genCode() };
+        store.set(OWN_K, owner);
+        kickId = "";
+        seen = Date.now();
+        return render(); // mulai sekarang tombol monitor dikunci
+      }
+      if (mine) seen = Date.now();
+      pub();
+      return drawPhone();
+    }
+    if (!mine) return topic === TP("hello") ? pub() : undefined;
+    const was = online();
+    seen = Date.now();
+    if (topic === TP("hello")) pub();
+    if (topic === TP("act") && typeof m.a === "string" && typeof m.k === "string" && !doneK.includes(m.k)) {
+      doneK.push(m.k);
+      if (doneK.length > 60) doneK.shift();
+      if (!remoteAct(m)) pub();
+    }
+    if (!was) render();
+  };
+  const disconnect = () => {
+    mqs.forEach((c) => {
+      if (c.connected) c.publish(TP("state"), JSON.stringify({ live: false, taken: "", ...(kickId ? { kick: kickId } : {}), at: Date.now() }), { retain: true, qos: 1 });
+      setTimeout(() => c.end(false), 300);
+    });
+    mqs = [];
+  };
+  const release = () => {
+    if (!owner) return;
+    kickId = owner.id;
+    mqs.forEach((c) => c.connected && c.publish(TP("w/" + owner.id), "", { retain: true, qos: 1 })); // hapus data pribadinya
+    owner = null;
+    store.set(OWN_K, null);
+    seen = 0;
+  };
+  const phoneOff = () => {
+    release();
+    live = false;
+    away = false;
+    store.set(LIVE_K, false);
+    disconnect();
+    render();
+  };
+  // tiap 2 detik: jaga 1 tab, kirim ulang status tiap 10 detik, HP wasit offline / balik online -> tampilan ikut berubah
+  let wasOn = false,
+    rep = 0;
+  setInterval(() => {
+    if (live) {
+      if (mqs.length) {
+        if (otherHost()) {
+          mqs.forEach((c) => c.end(false));
+          mqs = [];
+          away = true;
+          render();
+        } else beat();
+      } else if (away && !otherHost()) connect();
+      if (++rep % 5 === 0) pub();
+    }
+    if (online() !== wasOn) {
+      wasOn = online();
+      render();
+    }
+  }, 2000);
+  $("#estphone").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "estphon") {
+      live = true;
+      store.set(LIVE_K, true);
+      connect();
+    } else if (b.id === "estphhere") connect(true);
+    else if (b.id === "estphoff" && !owner) phoneOff();
+  });
+
   // ---------- kunci game (sama kayak Tebak lagu: password host, yang disimpen cuma SHA-256-nya) ----------
   const LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e",
     OPEN_K = "yep-est-open";
@@ -764,20 +1118,37 @@
   };
   const pw = $("#estpw");
   const closePw = () => (pw.close ? pw.close() : pw.removeAttribute("open"));
-  $("#estunlock").addEventListener("click", () => {
+  let pwFor = "open"; // "open" = buka game, "take" = ambil alih dari HP wasit
+  const askPw = (mode) => {
+    pwFor = mode;
+    $("#estpwt").textContent = mode === "take" ? "🔐 Ambil alih monitor" : "🔓 Buka game Estafet sedotan";
+    $("#estpwnote").innerHTML =
+      mode === "take"
+        ? `Masukin <b>kode ambil alih</b> (6 huruf) yang tampil di <b>HP wasit</b>. HP wasit bakal dilepas & tombol monitor kebuka lagi.${lostLong() ? "<br />HP wasit udah offline lama: password host juga bisa." : ""}`
+        : "Masukin password buat buka gamenya.<br />Nggak tau passwordnya? <b>Tanya Kevin buat buka gamenya</b> 😉";
+    $("#estpwerr").textContent = mode === "take" ? "Kodenya salah 🙅 Lihat di HP wasit ya." : "Password salah 🙅 Tanya Kevin ya.";
+    $("#estpwi").type = mode === "take" ? "text" : "password";
+    $("#estpwi").placeholder = mode === "take" ? "Kode di HP wasit" : "Password";
+    $("#estpwi").style.textTransform = mode === "take" ? "uppercase" : "";
+    $("#estpwok").textContent = mode === "take" ? "🔐 Ambil alih" : "🔓 Buka";
     $("#estpwi").value = "";
     $("#estpwerr").hidden = true;
     pw.showModal ? pw.showModal() : pw.setAttribute("open", "");
     setTimeout(() => $("#estpwi").focus(), 50);
-  });
+  };
+  $("#estunlock").addEventListener("click", () => askPw("open"));
+  $("#esttake").addEventListener("click", () => askPw("take"));
   $("#estpwx").addEventListener("click", closePw);
   pw.addEventListener("click", (e) => e.target === pw && closePw());
   $("#estpwf").addEventListener("submit", async (e) => {
     e.preventDefault();
     let ok = false;
-    try {
-      ok = (await sha($("#estpwi").value.trim())) === LOCK_H;
-    } catch (err) {}
+    const val = $("#estpwi").value.trim();
+    if (pwFor === "take") ok = !!owner && val.toUpperCase().replace(/[^A-Z0-9]/g, "") === owner.code;
+    if (!ok && (pwFor === "open" || lostLong()))
+      try {
+        ok = (await sha(val)) === LOCK_H;
+      } catch (err) {}
     if (!ok) {
       $("#estpwerr").hidden = false;
       const f = $("#estpwf");
@@ -786,16 +1157,20 @@
       f.classList.add("shake");
       return $("#estpwi").select();
     }
+    closePw();
+    if (pwFor === "take") return phoneOff();
     open = true;
     store.set(OPEN_K, LOCK_H);
-    closePw();
     applyLock();
+    render();
   });
   $("#estrelock").addEventListener("click", () => {
-    if (rolling) return;
+    if (rolling || remote()) return;
     open = false;
     store.set(OPEN_K, "");
     applyLock();
+    if (live) phoneOff();
+    render();
   });
   applyLock();
   const rules = $("#estrules");
@@ -806,4 +1181,9 @@
   });
 
   render();
+  // monitor ke-refresh pas HP wasit lagi dipakai: langsung nyambung lagi
+  if (open && store.get(LIVE_K, false)) {
+    live = true;
+    connect();
+  }
 })();

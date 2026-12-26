@@ -9405,10 +9405,10 @@ dialog.tl-pw {
 }
 .jg-sinfo {
   display: grid;
-  justify-items: center;
+  justify-items: stretch;
   gap: max(10px, 1.8vh);
   font-size: max(14px, min(1.8vw, 2.6vh));
-  max-width: 24em;
+  width: min(100%, 22em);
 }
 .jg-dsel {
   display: grid;
@@ -9433,27 +9433,48 @@ dialog.tl-pw {
   font: 400 1.6em / 1.15 "Dela Gothic One", sans-serif;
   color: var(--gold);
 }
+/* yang kena: 2 x 2 rapi, lebar kartunya sama */
 .jg-slose {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5em;
 }
 .jg-slose .jg-c {
   font-size: inherit;
-  padding: 0.3em 0.9em 0.3em 0.3em;
+  min-width: 0;
+  padding: 0.35em 0.8em 0.35em 0.35em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
+.jg-slose .jg-c b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* lagi joget: kartunya loncat-loncat kecil gantian (nggak miring, biar tetap rapi) */
 .jogo.dancing .jg-slose .jg-c {
-  animation: jg-dance 0.5s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i) * -0.13s);
+  animation: jg-hop 0.55s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.14s);
+}
+@keyframes jg-hop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-0.3em);
+  }
 }
 .jg-sst {
   margin: 0;
   font-weight: 700;
   color: var(--ink);
+  text-align: center;
 }
 .jogo .jg-again {
   font-size: max(14px, 1.8vh);
+  justify-self: center;
+}
+.est-phone {
+  margin: 0 0 14px;
 }
 .jg-vid {
   display: grid;
