@@ -94,11 +94,6 @@
         </defs>
         <g class="px" data-d="4">
           <g id="stars" fill="#fff"></g>
-          <g id="moon" class="moon">
-            <circle class="moon-glow" cx="1080" cy="110" r="60" />
-            <circle cx="1080" cy="110" r="34" fill="#f6f0d6" />
-            <circle cx="1094" cy="100" r="30" fill="#0e2a33" />
-          </g>
           <g class="fw">
             <use href="#burst" x="600" y="240" stroke="#7fe3e0" />
             <use href="#burst" x="860" y="350" stroke="#ffd166" class="d1" />
@@ -213,6 +208,14 @@
             />
           </g>
           <g id="xtrees"></g>
+        </g>
+      </svg>
+      <!-- bulan: dipisah dari gambar pemandangan, posisinya diatur js/main.js biar nggak kepotong / ketutup di zoom berapa pun -->
+      <svg class="moonsvg" viewBox="1020 50 120 120" aria-hidden="true">
+        <g id="moon" class="moon">
+          <circle class="moon-glow" cx="1080" cy="110" r="60" />
+          <circle cx="1080" cy="110" r="34" fill="#f6f0d6" />
+          <circle cx="1094" cy="100" r="30" fill="#0e2a33" />
         </g>
       </svg>
       <canvas class="herofx" id="herofx" aria-hidden="true"></canvas>

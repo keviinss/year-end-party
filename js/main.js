@@ -488,6 +488,54 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       e.stopPropagation();
       for (let i = 0; i < 5; i++) setTimeout(shoot, i * 180);
     });
+    // bulan: posisinya ngikut kotak countdown, bukan ikut gambar pemandangan (yang di-crop beda-beda tiap ukuran layar).
+    // Layar lebar: di ruang kosong sebelah kanan kotak. Layar sempit: di atas pojok kanan kotak.
+    // Jadi di zoom 25% - 200%, HP & TV bulannya nggak kepotong navbar & nggak ketutup kotak.
+    // Sekalian: asap panggangan diumpetin kalau sampai nabrak tulisan judul / tanggal.
+    const moonSvg = $(".moonsvg"),
+      cdBox = $(".hero .cd"),
+      smoke = $(".hero .smoke"),
+      CORE = 68 / 120; // diameter bulan dibanding kotak svg-nya (sisanya cahaya)
+    const placeMoon = () => {
+      if (!moonSvg || !cdBox) return;
+      const H = hero.getBoundingClientRect(),
+        C = cdBox.getBoundingClientRect(),
+        h1 = $(".hero h1")?.getBoundingClientRect(),
+        // celah di atas isi hero (di HP kotak countdown pindah ke bawah judul, jadi pakai yang paling atas)
+        top = Math.min(C.top, h1 ? h1.top : C.top) - H.top,
+        gut = H.right - C.right;
+      let size, x, y;
+      if (gut >= 130) {
+        size = Math.min(gut - 24, Math.max(110, C.height * 0.6));
+        x = C.right - H.left + (gut - size) / 2;
+        y = top;
+      } else {
+        const d = Math.max(26, top - 14); // diameter bulan, muat di celah atas kotak
+        size = d / CORE;
+        x = C.right - H.left - d / 2 - size / 2;
+        y = top / 2 - size / 2;
+      }
+      moonSvg.style.cssText = `width:${size}px;height:${size}px;transform:translate(${x}px,${y}px)`;
+      moonSvg.classList.add("on");
+      if (smoke) {
+        smoke.classList.remove("off");
+        const S = smoke.getBoundingClientRect(),
+          hit = [".hero h1", ".hero .meta"].some((q) => {
+            const r = $(q)?.getBoundingClientRect();
+            return r && S.left < r.right && S.right > r.left && S.top - 20 < r.bottom && S.bottom > r.top;
+          });
+        smoke.classList.toggle("off", hit);
+      }
+    };
+    let moonT = 0;
+    const moonSoon = (ms = 120) => {
+      clearTimeout(moonT);
+      moonT = setTimeout(placeMoon, ms);
+    };
+    addEventListener("resize", () => moonSoon());
+    cdBox?.addEventListener("animationend", () => moonSoon(0));
+    document.fonts?.ready.then(() => moonSoon(0));
+    moonSoon(1400); // kotak countdown masuk pakai animasi dulu
     hero.addEventListener("click", (e) => {
       if (e.target.closest(".cd,a,button,.meta")) return;
       const r = hero.getBoundingClientRect();

@@ -175,6 +175,9 @@ nav a:hover {
   color: var(--gold);
   margin: 0 0 12px;
 }
+.cd {
+  container-type: inline-size;
+}
 .cdg {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -189,6 +192,8 @@ nav a:hover {
 .cdg .num {
   display: block;
   font-size: clamp(30px, 4.2vw, 50px);
+  /* angkanya nggak boleh lebih lebar dari kotaknya (zoom 175% - 200%) */
+  font-size: min(clamp(30px, 4.2vw, 50px), 11.5cqi);
   font-variant-numeric: tabular-nums;
 }
 .cdg small {
@@ -1722,6 +1727,23 @@ nav .links {
 .moon {
   cursor: pointer;
 }
+/* bulan hero: svg sendiri, ukuran & posisinya diatur js/main.js (placeMoon) */
+.moonsvg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.moonsvg.on {
+  opacity: 1;
+}
+.hero .smoke.off {
+  display: none;
+}
 .moon-glow {
   fill: #f6f0d6;
   opacity: 0.06;
@@ -2072,6 +2094,12 @@ nav .links {
   .money,
   .map {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* layar sempit (zoom gede / tablet / HP): ruang di atas kotak countdown buat bulan */
+@media (max-width: 1339px) {
+  .hgrid {
+    padding-top: clamp(64px, 7.5vw, 100px);
   }
 }
 @media (max-width: 700px) {
@@ -5763,6 +5791,19 @@ body.ov-open {
 @media (max-width: 1000px) {
   .tvbtn .tvl {
     display: none;
+  }
+}
+/* tablet kecil / zoom 200%: nav lebih rapet lagi biar tetap satu baris */
+@media (min-width: 701px) and (max-width: 840px) {
+  nav .wrap {
+    gap: 6px 6px !important;
+  }
+  nav .links a {
+    padding: 6px 4px !important;
+    font-size: 13px !important;
+  }
+  nav .links {
+    gap: 0;
   }
 }
 /* tablet: nav dirapatkan biar muat satu baris */
