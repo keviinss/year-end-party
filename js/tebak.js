@@ -1,5 +1,5 @@
 // Tebak lagu: 50 lagu (25 Indonesia + 25 barat), poin per orang.
-// Tebakan bener +1, salah -1. Poin paling kecil joget sendirian (layar joget dari js/estafet.js).
+// Tebakan bener +1, salah -1. Poin paling kecil kena hukuman cosplay tuyul (layar hukuman dari js/estafet.js), juara 1 dapet Rp50.000.
 // Wasit & dokumentasi Tebak lagu (dari pembagi di bagian Peserta) nggak ikut nebak.
 (() => {
   const Y = window.YEP;
@@ -117,7 +117,7 @@
     return out;
   };
 
-  // st.order: urutan lagu (acak), st.hist: [nama, +1/-1, no lagu], st.final: yang kena joget
+  // st.order: urutan lagu (acak), st.hist: [nama, +1/-1, no lagu], st.final: yang kena hukuman
   const VER = 3; // naikin kalau daftar lagu diganti, biar urutan lama nggak nyasar
   const blank = () => ({ v: VER, order: null, cur: 0, open: false, hist: [], final: null, left: [], brk: 0, brkDone: false });
   // coffee break habis lagu ke-25: 15 menit, musik latar muter, lanjut sendiri (atau host tekan "Lanjut sekarang")
@@ -151,6 +151,19 @@
     return { pt, cut, sure, tied, need: LOSERS - sure.length };
   };
 
+  // hukuman yang kalah (layar & backsound sama kayak Siapa Pintar)
+  const RULES = [
+    "<i>👶</i><span><b>Cosplay tuyul</b>: pakai <b>pampers</b></span>",
+    "<i>💄</i><span>Muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b> di bibir</span>",
+    "<i>📱</i><span>Upload <b>story IG</b>: video <b>30 detik</b></span>",
+  ];
+  const BOBA = { id: "JOXUEZloyZE", at: 4 * 3600 + 10 * 60, end: 4 * 3600 + 15 * 60, t: "Boba Date ♥", a: "stream cafe" };
+  // juara 1 = poin tertinggi (sama kayak 🏆 di klasemen)
+  const champs = () => {
+    const pt = points(),
+      top = Math.max(...players().map((p) => pt[p]));
+    return st.hist.length && top > 0 ? players().filter((p) => pt[p] === top) : [];
+  };
   // ---------- pemutar (lewat js/music.js, musik latar otomatis berhenti) ----------
   const M = () => window.YEPMusic;
   const START_AT = 30, // lagu mulai dari detik ke-30: udah lewat intro video klip, biasanya masuk bait pertama
@@ -500,7 +513,7 @@
     drawAns();
     pub();
 
-    // klasemen: poin tertinggi di atas, paling bawah = zona joget
+    // klasemen: poin tertinggi di atas, paling bawah = zona hukuman
     const any = st.hist.length > 0,
       b = bottom(),
       zone = new Set([...b.sure, ...b.tied]),
@@ -520,7 +533,7 @@
     $("#tlmsg").textContent = !any
       ? ""
       : st.final
-        ? "Hukuman udah diumumkan. Tap lagi buat buka layar jogetnya."
+        ? "Hukuman udah diumumkan. Tap lagi buat buka layar hukumannya."
         : `Terakhir: ${last[0]} ${sgn(last[1])} (lagu #${last[2] + 1}).`;
   };
 
@@ -706,6 +719,9 @@
     stopAns();
     stopPlayer();
     window.YEPJoget?.open({
+      verdict: { rules: RULES },
+      auto: { song: BOBA, ms: 5 * 60000 },
+      txt: { wait: "Yang kalah di Tebak lagu...", title: "HUKUMAN\nTEBAK\u00a0LAGU\u00a0👶" },
       pt: points,
       bottom,
       final: () => st.final,
@@ -893,6 +909,8 @@
         song: st.order ? st.cur + 1 : 0,
         brk: st.brk || 0, // coffee break selesai jam segini (jam monitor)
         total: PLAY,
+        final: st.final || [], // hukuman udah diumumkan: HP pindah ke layar akhir
+        champ: st.final ? champs() : [],
         cd: cdEnd ? Math.max(0, cdEnd - performance.now()) : 0,
         lock: ans
           ? { who: ans.who, left: Math.max(0, ans.end - performance.now()), over: ans.over, order: (ans.order || []).slice(0, PEOPLE.length) }

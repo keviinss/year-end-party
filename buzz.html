@@ -356,6 +356,156 @@
           animation: none;
         }
       }
+      /* layar akhir (sama kayak Siapa Pintar): juara = kartu hadiah, yang kalah = kartu hukuman */
+      .done {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        width: 100%;
+      }
+      .done .big {
+        font-size: clamp(56px, 20vw, 96px);
+        line-height: 1;
+        animation: dn-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+      }
+      .done.lose .big {
+        animation:
+          dn-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards,
+          dn-sway 2.4s ease-in-out 0.6s infinite;
+      }
+      .dn-champ,
+      .dn-prize {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-radius: 16px;
+        background: rgba(255, 209, 102, 0.1);
+        border: 1px solid rgba(255, 209, 102, 0.4);
+        font-weight: 800;
+      }
+      .dn-champ span,
+      .dn-prize span {
+        color: var(--mute);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .dn-champ b,
+      .dn-prize b {
+        color: var(--gold);
+        font-size: 18px;
+      }
+      .dn-champ i,
+      .dn-prize i {
+        font-style: normal;
+        font-size: 22px;
+      }
+      .dn-prize {
+        padding: 14px 20px;
+      }
+      .dn-prize b {
+        font-size: 20px;
+      }
+      .dn-h {
+        margin: 6px 0 0;
+        color: #ff9ac8;
+        font-weight: 800;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .dn-rules {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+      }
+      .dn-rules li {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--mute);
+        animation:
+          dn-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 150ms + 0.3s) backwards,
+          dn-wave 3s ease-in-out calc(var(--i) * 0.35s + 1s) infinite;
+      }
+      .dn-rules li > i {
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1.2;
+        flex: none;
+      }
+      .dn-rules b {
+        color: var(--ink);
+      }
+      .dn-rules q {
+        color: var(--gold);
+        font-weight: 800;
+      }
+      .dn-rank {
+        margin: 0;
+        color: var(--mute);
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .dn-rank b {
+        color: var(--ink);
+      }
+      @keyframes dn-pop {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.9);
+        }
+      }
+      @keyframes dn-sway {
+        0%,
+        100% {
+          transform: rotate(-6deg);
+        }
+        50% {
+          transform: rotate(6deg) translateY(-4px);
+        }
+      }
+      @keyframes dn-wave {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-4px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .done .big,
+        .dn-rules li {
+          animation: none !important;
+        }
+      }
+      .done .q {
+        margin: 0;
+        font-size: clamp(21px, 6vw, 26px);
+        line-height: 1.3;
+      }
+      #buzz[hidden],
+      #done[hidden],
+      .msg[hidden],
+      .info[hidden] {
+        display: none !important;
+      }
+      #done {
+        width: 100%;
+        max-width: 460px;
+      }
     </style>
   </head>
   <body>
@@ -398,6 +548,7 @@
       <section id="vgame" hidden>
         <div class="me"><span id="mename"></span><b id="mepts">0</b><span>poin</span></div>
         <p class="info" id="info"></p>
+        <div id="done" hidden></div>
         <button id="buzz" type="button" disabled><em>✋</em><span id="buzzt">TAP!</span></button>
         <p class="msg" id="msg" aria-live="assertive"></p>
       </section>
@@ -565,6 +716,31 @@
           $("#mename").textContent = me;
           $("#mepts").textContent = state && state.pts ? (state.pts[me] ?? 0) : 0;
           $("#info").textContent = state && state.song ? `Lagu ${state.song}/${state.total}` : "";
+          // hukuman udah diumumkan di monitor: layar akhir (juara 1 = hadiah, yang kalah = hukuman)
+          const fin = !!(state && state.live && (state.final || []).length);
+          $("#done").hidden = !fin;
+          $("#buzz").hidden = $("#msg").hidden = $("#info").hidden = fin;
+          if (fin) {
+            const lose = state.final.includes(me),
+              ch = state.champ || [],
+              mine = (state.pts || {})[me] ?? 0,
+              champ = ch.length ? `<div class="dn-champ"><span>Juara 1</span><b>${ch.map(esc).join(", ")}</b><i>🏆</i></div>` : "";
+            const h = ch.includes(me)
+              ? `<div class="done win"><div class="big">🏆</div><h2 class="q">Kamu JUARA 1!</h2><div class="dn-prize"><span>Hadiah</span><b>Uang tunai Rp50.000</b><i>💸</i></div>${ch.length > 1 ? `<p class="dn-rank">Seri bareng <b>${ch.filter((p) => p !== me).map(esc).join(", ")}</b></p>` : ""}</div>`
+              : lose
+                ? `<div class="done lose"><div class="big">👶</div><h2 class="q">Kamu kalah 😵</h2>${champ}<p class="dn-h">Hukuman kamu</p><ol class="dn-rules">
+                <li style="--i:0"><i>👶</i><span><b>Cosplay tuyul</b>: pakai <b>pampers</b></span></li>
+                <li style="--i:1"><i>💄</i><span>Muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b> di bibir</span></li>
+                <li style="--i:2"><i>📱</i><span>Upload <b>story IG</b>: video <b>30 detik</b></span></li></ol></div>`
+                : `<div class="done"><div class="big">🎉</div><h2 class="q">Game selesai!</h2>${champ}<p class="dn-rank">Poin kamu <b>${mine}</b></p></div>`;
+            if ($("#done").dataset.h !== h) {
+              $("#done").innerHTML = h;
+              $("#done").dataset.h = h;
+            }
+            $("#freeze").hidden = true;
+            b.disabled = true;
+            return;
+          }
           b.classList.remove("ready", "mine", "other");
           const lock = state && state.lock,
             sec = Math.ceil(lockLeft() / 1000);
