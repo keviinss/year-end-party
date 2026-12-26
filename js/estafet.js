@@ -492,7 +492,10 @@
     const d = src.getDance();
     return `<div class="jg-dance">
         <div class="jg-dgrid" hidden>${DANCES.map((x, i) => `<span class="jg-dc" data-i="${i}"><i>${x.e}</i><small>Joget</small><b>${esc(x.n)}</b></span>`).join("")}</div>
-        <button type="button" class="btn jg-dbtn" id="jgpick">${d == null ? "💃 Pilih Dance" : `▶️ Putar lagi: Joget ${esc(DANCES[d].n)}`}</button>
+        <div class="jg-dacts">
+          <button type="button" class="btn jg-dbtn" id="jgpick">${d == null ? "💃 Pilih Dance" : `▶️ Lanjut: Joget ${esc(DANCES[d].n)}`}</button
+          >${d == null ? "" : `<button type="button" class="btn ghost jg-dbtn" id="jgreroll">🎲 Acak joget lagi</button>`}
+        </div>
       </div>
       <div class="jg-stage" hidden>
         <div class="jg-sinfo">
@@ -545,17 +548,21 @@
     // browser kadang nolak muter sendiri: kasih tau host buat klik videonya
     dHintT = setTimeout(() => !jgO.classList.contains("dancing") && !jgO.classList.contains("over") && sst("Belum bunyi? Klik ▶️ di videonya"), 6000);
   };
-  const pickDance = () => {
-    if (dRun || !src.verdict?.dance) return;
+  // again = "Acak joget lagi": diundi ulang dari 3 dance lainnya (biar pasti ganti)
+  const pickDance = (again = false) => {
+    if (dRun || !src.verdict?.dance || !$("#jgpick")) return;
     let d = src.getDance();
-    const fresh = d == null;
-    // yang kepilih ditentuin & DISIMPEN duluan, baru animasinya jalan (nutup layar nggak bisa buat ngulang)
+    const fresh = d == null || again === true;
+    // yang kepilih ditentuin & DISIMPEN duluan, baru animasinya jalan
     if (fresh) {
-      d = rnd(DANCES.length);
+      const pool = DANCES.map((_, i) => i).filter((i) => d == null || i !== d);
+      d = pool[rnd(pool.length)];
+      danceSeen = false;
       src.setDance(d);
     }
     dRun = true;
     $("#jgpick").disabled = true;
+    if ($("#jgreroll")) $("#jgreroll").hidden = true;
     stopAuto(); // dance-nya diputar sampai habis, layar nggak nutup sendiri
     loadDance(d);
     if (!fresh || RM) return showDance(d);
@@ -589,6 +596,7 @@
   };
   $("#jgwho").addEventListener("click", (e) => {
     if (e.target.closest("#jgpick")) pickDance();
+    else if (e.target.closest("#jgreroll")) pickDance(true);
     else if (e.target.closest("#jgagain")) {
       $("#jgagain").hidden = true;
       jgO.classList.remove("over");
@@ -1002,18 +1010,21 @@
     }
     if (m.a === "dance") {
       if (!st.final) return false;
-      const here = !jgO.hidden && src === EST;
+      const again = m.re === true && st.dance != null,
+        here = !jgO.hidden && src === EST;
       if (here && !jgO.classList.contains("reveal")) return false; // yang kalah masih diundi di TV
-      if (here && jgO.classList.contains("staged")) {
+      if (here && dRun && !jgO.classList.contains("staged")) return false; // roda dance lagi muter
+      if (here && jgO.classList.contains("staged") && !again) {
         // lagi diputar: ulang dari awal
         ttSend("seekTo", 0);
         ttPlay();
         return true;
       }
-      if (!here) {
+      if (!here || jgO.classList.contains("staged")) {
+        // layar dibuka ulang (video lama dibuang), baru diundi / diputar
         openJoget(EST);
-        T.push(setTimeout(pickDance, 1500));
-      } else pickDance();
+        T.push(setTimeout(() => pickDance(again), 1500));
+      } else pickDance(again);
       return true;
     }
     return false;

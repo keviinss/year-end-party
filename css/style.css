@@ -9363,6 +9363,12 @@ dialog.tl-pw {
 .jg-dc.safe {
   opacity: 0.3;
 }
+.jg-dacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: max(10px, 1vw);
+}
 .jogo .jg-dbtn {
   font-size: max(16px, min(2.2vw, 3vh));
   padding: 0.7em 1.6em;

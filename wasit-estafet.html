@@ -585,6 +585,11 @@
           transform: rotate(360deg);
         }
       }
+      .row .btn {
+        font-weight: 800;
+        font-size: 16px;
+        padding: 16px 8px;
+      }
       .btn.pk {
         font-weight: 800;
         background: #ff6f9c;
@@ -782,7 +787,7 @@
               ? `<button class="btn pk" id="dance">💃 Pilih Dance</button><p class="hint">Dance diundi dari 4: Negoro Angin, Onty Holic, Dame Tu Cosita, Astaga Becanda. Animasi & lagunya muter di TV.</p>`
               : d.anim
                 ? `<div class="dsel"><i class="spin">🎲</i><b>Lagi dipilih di TV…</b><small>Lihat ke TV!</small></div>`
-                : `<div class="dsel"><i>${esc(d.e)}</i><small>Dance kepilih</small><b>Joget ${esc(d.n)}</b></div><button class="btn ghost" id="dance">▶️ Putar lagi di TV</button>`;
+                : `<div class="dsel"><i>${esc(d.e)}</i><small>Dance kepilih</small><b>Joget ${esc(d.n)}</b></div><div class="row"><button class="btn pk" id="dance">▶️ Lanjut joget</button><button class="btn ghost" id="redance">🎲 Acak joget lagi</button></div><p class="hint">Lanjut = puter lagi dance ini di TV · Acak lagi = diundi ulang dari 3 dance lainnya</p>`;
             body = `<div class="pun">
                 <div class="card"><h4>Kena hukuman 💄</h4><div class="who4" style="margin-top:8px">${f.who.map((p) => `<span>${esc(p)}</span>`).join("")}</div></div>
                 <ul class="rules">${RULES.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -801,6 +806,11 @@
             $("#dance").onclick = () => {
               if (!d && !confirm("Pilih dance sekarang? Undiannya muter di TV, lagunya langsung nyala.")) return;
               if (fire("dance")) navigator.vibrate?.(40);
+            };
+          if ($("#redance"))
+            $("#redance").onclick = () => {
+              if (!confirm("Acak joget lagi? Dance-nya diundi ulang di TV dari 3 dance lainnya.")) return;
+              if (fire("dance", { re: true })) navigator.vibrate?.(40);
             };
         };
 
