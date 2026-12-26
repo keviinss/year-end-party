@@ -9369,6 +9369,10 @@ dialog.tl-pw {
   justify-content: center;
   gap: max(10px, 1vw);
 }
+.jg-dnote {
+  color: var(--mute);
+  font-size: max(13px, 0.8em);
+}
 .jogo .jg-dbtn {
   font-size: max(16px, min(2.2vw, 3vh));
   padding: 0.7em 1.6em;

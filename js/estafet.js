@@ -161,6 +161,7 @@
   if (st.final && (!Array.isArray(st.final) || st.final.length !== LOSERS || !st.final.every((p) => PEOPLE.includes(p)))) st.final = null;
   // dance yang kepilih (index DANCES), cuma ada kalau hukumannya udah diumumkan
   if (!st.final || !(st.dance >= 0 && st.dance < 4 && Number.isInteger(st.dance))) delete st.dance;
+  if (st.dance == null || !Number.isInteger(st.rerolls)) delete st.rerolls;
   // berapa kali jadwal udah diacak (keliatan di layar, biar nggak ada yang diam-diam acak ulang sampai dapet tim enak)
   const ROLLS = KEY + "-rolls";
   const save = () => store.set(KEY, st);
@@ -427,6 +428,7 @@
   // backsound pas nama yang kalah keluar (sama kayak Siapa Pintar & Spelling kata)
   const BOBA = { id: "JOXUEZloyZE", at: 4 * 3600 + 10 * 60, end: 4 * 3600 + 15 * 60, t: "Boba Date ♥", a: "stream cafe" };
   // 4 pilihan dance (video TikTok, diputar lewat player resminya TikTok)
+  const REROLL_MAX = 1;
   const DANCES = [
     { n: "Negoro Angin", e: "🌪️", id: "7719367897495162133", u: "https://www.tiktok.com/@abaydcc/video/7719367897495162133" },
     { n: "Onty Holic", e: "💅", id: "7698708764353957172", u: "https://www.tiktok.com/@iniriffaaa0/video/7698708764353957172" },
@@ -458,8 +460,11 @@
     auto: { song: BOBA, ms: 5 * 60000 },
     txt: { wait: "Yang kalah di Estafet sedotan...", title: "HUKUMAN\nESTAFET SEDOTAN\u00a0🕺" },
     getDance: () => (st.final && st.dance != null ? st.dance : null),
-    setDance: (i) => {
+    // acak ulang dance cuma boleh 1x (biar nggak diacak terus sampai dapet dance yang enak)
+    canReroll: () => st.dance != null && !(st.rerolls >= REROLL_MAX),
+    setDance: (i, again) => {
       st.dance = i;
+      if (again) st.rerolls = (st.rerolls || 0) + 1;
       st.danceAt = Date.now();
       save();
       setTimeout(pub, DANCE_MS + 300);
@@ -494,8 +499,8 @@
         <div class="jg-dgrid" hidden>${DANCES.map((x, i) => `<span class="jg-dc" data-i="${i}"><i>${x.e}</i><small>Joget</small><b>${esc(x.n)}</b></span>`).join("")}</div>
         <div class="jg-dacts">
           <button type="button" class="btn jg-dbtn" id="jgpick">${d == null ? "💃 Pilih Dance" : `▶️ Lanjut: Joget ${esc(DANCES[d].n)}`}</button
-          >${d == null ? "" : `<button type="button" class="btn ghost jg-dbtn" id="jgreroll">🎲 Acak joget lagi</button>`}
-        </div>
+          >${d == null || !src.canReroll() ? "" : `<button type="button" class="btn ghost jg-dbtn" id="jgreroll">🎲 Acak joget lagi (1x)</button>`}
+        </div>${d != null && !src.canReroll() ? `<small class="jg-dnote">Acak ulang udah dipakai 1x, dance-nya dikunci 🔒</small>` : ""}
       </div>
       <div class="jg-stage" hidden>
         <div class="jg-sinfo">
@@ -552,13 +557,14 @@
   const pickDance = (again = false) => {
     if (dRun || !src.verdict?.dance || !$("#jgpick")) return;
     let d = src.getDance();
+    if (again === true && !src.canReroll()) return;
     const fresh = d == null || again === true;
     // yang kepilih ditentuin & DISIMPEN duluan, baru animasinya jalan
     if (fresh) {
       const pool = DANCES.map((_, i) => i).filter((i) => d == null || i !== d);
       d = pool[rnd(pool.length)];
       danceSeen = false;
-      src.setDance(d);
+      src.setDance(d, again === true);
     }
     dRun = true;
     $("#jgpick").disabled = true;
@@ -875,7 +881,7 @@
     else {
       v.fin = true;
       v.final = st.final ? { who: finShown() ? st.final : [], anim: !finShown() } : null;
-      v.dance = st.final && st.dance != null ? { ...(danceShown() ? { n: DANCES[st.dance].n, e: DANCES[st.dance].e } : {}), anim: !danceShown() } : null;
+      v.dance = st.final && st.dance != null ? { ...(danceShown() ? { n: DANCES[st.dance].n, e: DANCES[st.dance].e } : {}), anim: !danceShown(), re: EST.canReroll() } : null;
     }
     return v;
   };
@@ -1010,6 +1016,7 @@
     }
     if (m.a === "dance") {
       if (!st.final) return false;
+      if (m.re === true && !EST.canReroll()) return false; // jatah acak ulang udah kepakai
       const again = m.re === true && st.dance != null,
         here = !jgO.hidden && src === EST;
       if (here && !jgO.classList.contains("reveal")) return false; // yang kalah masih diundi di TV

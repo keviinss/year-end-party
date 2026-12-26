@@ -787,7 +787,7 @@
               ? `<button class="btn pk" id="dance">💃 Pilih Dance</button><p class="hint">Dance diundi dari 4: Negoro Angin, Onty Holic, Dame Tu Cosita, Astaga Becanda. Animasi & lagunya muter di TV.</p>`
               : d.anim
                 ? `<div class="dsel"><i class="spin">🎲</i><b>Lagi dipilih di TV…</b><small>Lihat ke TV!</small></div>`
-                : `<div class="dsel"><i>${esc(d.e)}</i><small>Dance kepilih</small><b>Joget ${esc(d.n)}</b></div><div class="row"><button class="btn pk" id="dance">▶️ Lanjut joget</button><button class="btn ghost" id="redance">🎲 Acak joget lagi</button></div><p class="hint">Lanjut = puter lagi dance ini di TV · Acak lagi = diundi ulang dari 3 dance lainnya</p>`;
+                : `<div class="dsel"><i>${esc(d.e)}</i><small>Dance kepilih</small><b>Joget ${esc(d.n)}</b></div>${d.re ? `<div class="row"><button class="btn pk" id="dance">▶️ Lanjut joget</button><button class="btn ghost" id="redance">🎲 Acak joget lagi</button></div><p class="hint">Lanjut = puter lagi dance ini di TV · Acak lagi = diundi ulang dari 3 dance lainnya, <b>cuma boleh 1x</b></p>` : `<button class="btn pk" id="dance">▶️ Lanjut joget</button><p class="hint">Acak ulang udah dipakai 1x, dance-nya dikunci 🔒</p>`}`;
             body = `<div class="pun">
                 <div class="card"><h4>Kena hukuman 💄</h4><div class="who4" style="margin-top:8px">${f.who.map((p) => `<span>${esc(p)}</span>`).join("")}</div></div>
                 <ul class="rules">${RULES.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -809,7 +809,7 @@
             };
           if ($("#redance"))
             $("#redance").onclick = () => {
-              if (!confirm("Acak joget lagi? Dance-nya diundi ulang di TV dari 3 dance lainnya.")) return;
+              if (!confirm("Acak joget lagi? Dance-nya diundi ulang di TV dari 3 dance lainnya. Cuma bisa 1x, habis itu dance-nya dikunci.")) return;
               if (fire("dance", { re: true })) navigator.vibrate?.(40);
             };
         };
