@@ -11,6 +11,7 @@
     idx = (n) => PEOPLE.indexOf(n),
     KEY = "yep-fmvp",
     OPEN_K = "yep-fmvp-open",
+    SEC_K = "yep-fmvp-secret",
     LOCK_H = "c985e2968a82a2c1244e8cda68c15c1f2c5e39afd6aaa860eeaac7553b70938e",
     PRIZE = "Rp200.000",
     RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,12 +51,43 @@
       PEOPLE.forEach((p) => (pt[p] = num(s?.pt?.[p])));
       return { ...g, ready: s ? s.ready !== false : true, state: s?.state || "idle", info: s?.info || "Belum mulai", pt };
     });
-  // klasemen: total = jumlah poin semua game apa adanya. Urutan: total, lalu urutan daftar peserta
+  // juara 1 tiap game = poin tertinggi di game itu (seri di puncak = juara 1 semua).
+  // Game yang belum mulai / semua masih 0 poin = belum ada juaranya
+  const champsOf = (rows, gs) =>
+    GAMES.map((g, k) => {
+      if (gs[k].state === "idle") return [];
+      const m = Math.max(...rows.map((r) => r.v[k]));
+      return m > 0 ? rows.filter((r) => r.v[k] === m).map((r) => r.p) : [];
+    });
+  const withJ = (rows, gs) => {
+    const ch = champsOf(rows, gs);
+    return rows.map((r) => ({ ...r, j: ch.filter((c) => c.includes(r.p)).length }));
+  };
+  // urutan: total poin -> paling sering juara 1 -> poin Siapa Pintar -> urutan daftar peserta (cuma buat tampilan)
+  const cmp = (a, b) => b.t - a.t || b.j - a.j || b.v[0] - a.v[0] || idx(a.p) - idx(b.p);
+  const same = (a, b) => a.t === b.t && a.j === b.j && a.v[0] === b.v[0];
+  // klasemen: total = jumlah poin semua game apa adanya
   const table = (gs) =>
-    PEOPLE.map((p) => {
-      const v = gs.map((g) => g.pt[p]);
-      return { p, v, t: v.reduce((a, b) => a + b, 0) };
-    }).sort((a, b) => b.t - a.t || idx(a.p) - idx(b.p));
+    withJ(
+      PEOPLE.map((p) => {
+        const v = gs.map((g) => g.pt[p]);
+        return { p, v, t: v.reduce((a, b) => a + b, 0) };
+      }),
+      gs,
+    ).sort(cmp);
+  // siapa FMVP: total tertinggi. Kalau seri: 1) paling sering juara 1 game, 2) poin Siapa Pintar, 3) baru diundi
+  const decide = (rows) => {
+    const r = rows.slice().sort(cmp),
+      tot = r.filter((x) => x.t === r[0].t),
+      names = (a) => a.map((x) => x.p);
+    if (tot.length === 1) return { how: "total", tot: names(tot), j: null, kz: null, pool: names(tot) };
+    const mj = Math.max(...tot.map((x) => x.j)),
+      pj = tot.filter((x) => x.j === mj);
+    if (pj.length === 1) return { how: "juara", tot: names(tot), j: names(pj), kz: null, pool: names(pj) };
+    const mk = Math.max(...pj.map((x) => x.v[0])),
+      pk = pj.filter((x) => x.v[0] === mk);
+    return { how: pk.length === 1 ? "kz" : "undian", tot: names(tot), j: names(pj), kz: names(pk), pool: names(pk) };
+  };
 
   // hasil tersimpan wajib konsisten: 11 orang beda-beda, total = jumlah 4 game, pemenang = total tertinggi,
   // daftar seri = persis semua yang totalnya tertinggi. Kalau nggak (data rusak / diutak-atik) = dibuang
@@ -67,11 +99,13 @@
       const okRow = (x) =>
         PEOPLE.includes(x.p) && Array.isArray(x.v) && x.v.length === GAMES.length && x.v.every(Number.isInteger) && x.v.reduce((a, b) => a + b, 0) === x.t;
       if (!r.rows.every(okRow)) return false;
-      const top = Math.max(...r.rows.map((x) => x.t)),
-        tops = r.rows.filter((x) => x.t === top).map((x) => x.p);
-      return (
-        Array.isArray(r.tied) && r.tied.length === tops.length && tops.every((p) => r.tied.includes(p)) && tops.includes(r.win)
-      );
+      // jumlah juara 1 & penentu seri dihitung ulang dari poinnya, harus sama persis
+      const re = withJ(r.rows.map(({ p, v, t }) => ({ p, v, t })), r.games);
+      if (!re.every((x, i) => r.rows[i].j === x.j)) return false;
+      const d = decide(re),
+        eq = (a, b) => (a === null ? b === null : Array.isArray(b) && a.length === b.length && a.every((p) => b.includes(p)));
+      const tb = r.tb || {};
+      return tb.how === d.how && eq(d.tot, tb.tot) && eq(d.j, tb.j) && eq(d.kz, tb.kz) && eq(d.pool, r.tied) && d.pool.includes(r.win);
     } catch (e) {
       return false;
     }
@@ -86,18 +120,23 @@
 
   // ---------- klasemen live ----------
   let open = store.get(OPEN_K, "") === LOCK_H,
+    secret = store.get(SEC_K, true) !== false, // mode rahasia: total & urutan disembunyiin sampai FMVP diumumin
     lastSig = "",
     prevT = {};
   $("#fmgh").innerHTML = GAMES.map((g) => `<span title="${g.n}">${g.e}</span>`).join("");
   const render = (force) => {
     const gs = games(),
       rows = table(gs),
-      sig = JSON.stringify([gs.map((g) => [g.state, g.info, g.ready, g.pt]), !!st.res, st.n, open]);
+      sig = JSON.stringify([gs.map((g) => [g.state, g.info, g.ready, g.pt]), !!st.res, st.n, open, secret]);
     if (sig === lastSig && !force) return;
     lastSig = sig;
-    const top = rows[0].t,
-      any = rows.some((r) => r.v.some((x) => x !== 0)),
-      nDone = gs.filter((g) => g.state === "done").length;
+    const any = rows.some((r) => r.v.some((x) => x !== 0)),
+      nDone = gs.filter((g) => g.state === "done").length,
+      hide = secret && !st.res,
+      top = rows[0].t,
+      vis = hide ? rows.slice().sort((a, b) => idx(a.p) - idx(b.p)) : rows;
+    $("#fm").classList.toggle("secret", hide);
+    $("#fmth").textContent = hide ? "Total 🔒" : "Total";
     // status 4 game
     $("#fmgames").innerHTML = gs
       .map((g) => {
@@ -116,19 +155,19 @@
     box.querySelectorAll("li[data-n]").forEach((li) => (old[li.dataset.n] = li.getBoundingClientRect().top));
     let rank = 0,
       prev = null;
-    box.innerHTML = rows
+    box.innerHTML = vis
       .map((r, i) => {
-        if (r.t !== prev) rank = i + 1;
-        prev = r.t;
-        const lead = any && r.t === top,
-          up = prevT[r.p] != null && r.t !== prevT[r.p] ? r.t - prevT[r.p] : 0,
-          w = top > 0 ? Math.max(0, (r.t / top) * 100) : 0;
+        if (!prev || !same(r, prev)) rank = i + 1;
+        prev = r;
+        const lead = !hide && any && same(r, rows[0]),
+          up = !hide && prevT[r.p] != null && r.t !== prevT[r.p] ? r.t - prevT[r.p] : 0,
+          w = !hide && top > 0 ? Math.max(0, (r.t / top) * 100) : 0;
         return `<li data-n="${esc(r.p)}" class="${lead ? "fm-lead" : ""}" style="--w:${w}%">
-          <span class="fm-rk">${lead ? "👑" : rank}</span>
+          <span class="fm-rk">${hide ? "?" : lead ? "👑" : rank}</span>
           ${av(r.p)}
-          <span class="fm-nm">${esc(r.p)}</span>
+          <span class="fm-nm">${esc(r.p)}${!hide && r.j ? `<small class="fm-j" title="Juara 1 di ${r.j} game">🥇${r.j > 1 ? `×${r.j}` : ""}</small>` : ""}</span>
           <span class="fm-v">${r.v.map((x, k) => `<span class="${x < 0 ? "neg" : x > 0 ? "pos" : ""}" title="${GAMES[k].n}: ${x} poin"><i>${GAMES[k].e}</i>${x}</span>`).join("")}</span>
-          <b class="fm-t">${r.t}${up ? `<em class="${up > 0 ? "u" : "d"}">${sgn(up)}</em>` : ""}</b>
+          <b class="fm-t">${hide ? "???" : r.t}${up ? `<em class="${up > 0 ? "u" : "d"}">${sgn(up)}</em>` : ""}</b>
           <span class="fm-bar"></span>
         </li>`;
       })
@@ -152,16 +191,21 @@
     $("#fmgo").textContent = res ? "👑 Lihat FMVP" : "👑 Cari FMVP";
     $("#fmreset").hidden = !res || !open;
     $("#fmrelock").hidden = !open;
+    $("#fmsecret").hidden = !open || !!res;
+    $("#fmsecret").textContent = secret ? "👁 Tampilkan total" : "🙈 Rahasiakan total";
     $("#fmmsg").textContent = res
       ? `Hasil FMVP udah dikunci (${new Date(res.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}). Klasemen di atas tetap live; kalau mau pakai poin terbaru, host tekan ↺ Hitung ulang.`
-      : !any
-        ? "Belum ada poin. Klasemen ini otomatis ke-update begitu game mulai jalan 🔴"
-        : `${nDone}/4 game selesai · klasemen live, tiap poin berubah langsung ikut ke-update.`;
+      : hide
+        ? `🙈 Mode rahasia: total & urutan disembunyiin biar nggak ketauan duluan, kebuka pas FMVP diumumin. ${nDone}/4 game selesai.`
+        : !any
+          ? "Belum ada poin. Klasemen ini otomatis ke-update begitu game mulai jalan 🔴"
+          : `${nDone}/4 game selesai · klasemen live, tiap poin berubah langsung ikut ke-update. 🥇 = juara 1 di game itu.`;
   };
   setInterval(render, 1000);
   addEventListener("storage", (e) => {
     if (e.key === KEY || e.key === null) st = load();
     if (e.key === OPEN_K || e.key === null) open = store.get(OPEN_K, "") === LOCK_H;
+    if (e.key === SEC_K || e.key === null) secret = store.get(SEC_K, true) !== false;
     render(true);
   });
 
@@ -206,6 +250,13 @@
     store.set(OPEN_K, "");
     render(true);
   });
+  $("#fmsecret").addEventListener("click", () =>
+    needPw(() => {
+      secret = !secret;
+      store.set(SEC_K, secret);
+      render(true);
+    }),
+  );
   $("#fmrulesbtn").addEventListener("click", () => dlg($("#fmrules"), true));
   $("#fmrulesx").addEventListener("click", () => dlg($("#fmrules"), false));
 
@@ -266,15 +317,15 @@
     st.n = Math.max(st.n, cur.n);
     const gs = games(),
       rows = table(gs),
-      top = rows[0].t,
-      tied = rows.filter((r) => r.t === top).map((r) => r.p),
-      win = tied.length > 1 ? tied[rnd(tied.length)] : tied[0];
+      d = decide(rows),
+      win = d.pool.length > 1 ? d.pool[rnd(d.pool.length)] : d.pool[0];
     st.n += 1;
     st.res = {
       at: Date.now(),
       games: gs.map((g) => ({ id: g.id, state: g.state, info: g.info })),
       rows,
-      tied,
+      tb: { how: d.how, tot: d.tot, j: d.j, kz: d.kz },
+      tied: d.pool,
       win,
     };
     save();
@@ -340,20 +391,13 @@
   const spin = (res) => {
     const cells = [...$("#fmstage").querySelectorAll(".fm-c")],
       spot = $("#fmstage .fm-spot"),
-      tie = res.tied.length > 1,
-      pool = tie ? cells.filter((c) => res.tied.includes(c.dataset.n)) : cells,
-      wi = pool.findIndex((c) => c.dataset.n === res.win);
+      tb = res.tb,
+      byP = Object.fromEntries(res.rows.map((r) => [r.p, r])),
+      cell = (n) => cells.find((c) => c.dataset.n === n),
+      dim = (keep) => cells.forEach((c) => c.classList.toggle("out", !keep.includes(c.dataset.n))),
+      small = (names, f) => names.forEach((n) => (cell(n).querySelector("small").textContent = f(byP[n]))),
+      list = (a) => a.map(esc).join(", ");
     O.classList.add("spin");
-    if (tie) {
-      const top = res.rows[0].t;
-      cells.forEach((c) => c.classList.toggle("out", !res.tied.includes(c.dataset.n)));
-      pool.forEach((c) => (c.querySelector("small").textContent = `${top} poin`));
-      lbl("😱 SERI DI PUNCAK!", `<b>${res.tied.map(esc).join(", ")}</b> sama-sama <b>${top} poin</b> · diundi 🎲`);
-    } else lbl("🔦 SIAPA FMVP-NYA?", "Sorotan jalan… berhentinya di total poin paling tinggi");
-    // sorotan pasti berhenti di pemenang: jumlah langkah = putaran penuh + posisi pemenang
-    const laps = tie ? Math.max(5, Math.ceil(24 / pool.length)) : 3,
-      total = pool.length * laps + wi + 1;
-    let k = 0;
     const move = (c, dur) => {
       cells.forEach((x) => x.classList.remove("hl"));
       c.classList.add("hl");
@@ -363,23 +407,63 @@
       spot.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop}px)`;
       spot.classList.add("on");
     };
-    const step = () => {
-      const left = total - k,
-        dur = 70 + Math.max(0, 14 - left) ** 2 * 3.2;
-      move(pool[k % pool.length], Math.min(dur, 420));
-      k++;
-      if (k < total) return later(step, dur);
-      // berhenti
-      later(() => {
-        const c = pool[wi];
-        c.classList.add("got");
-        cells.forEach((x) => x !== c && x.classList.add("out"));
-        fx.burst(4);
-        lbl("👑 KETEMU!", "");
-        later(() => reveal(res, true), 1500);
-      }, 500);
+    const got = () => {
+      const c = cell(res.win);
+      move(c, 300);
+      c.classList.add("got");
+      cells.forEach((x) => x !== c && x.classList.add("out"));
+      fx.burst(4);
+      lbl("👑 KETEMU!", "");
+      later(() => reveal(res, true), 1500);
     };
-    step();
+    // sorotan jalan muter di `names` & pasti berhenti di pemenang: langkah = putaran penuh + posisi pemenang
+    const roll = (names, laps) => {
+      const pool = names.map(cell),
+        wi = names.indexOf(res.win),
+        total = pool.length * laps + wi + 1;
+      let k = 0;
+      const step = () => {
+        const left = total - k,
+          dur = 70 + Math.max(0, 14 - left) ** 2 * 3.2;
+        move(pool[k % pool.length], Math.min(dur, 420));
+        k++;
+        if (k < total) return later(step, dur);
+        later(got, 500);
+      };
+      step();
+    };
+    if (tb.how === "total") {
+      lbl("🔦 SIAPA FMVP-NYA?", "Sorotan jalan… berhentinya di total poin paling tinggi");
+      return roll(PEOPLE.filter((p) => cell(p)), 3);
+    }
+    // seri di puncak: tunjukin penentunya satu-satu
+    const top = byP[tb.tot[0]].t,
+      ord = (a) => PEOPLE.filter((p) => a.includes(p)),
+      SEG = 3200;
+    dim(tb.tot);
+    small(tb.tot, (r) => `${r.t} poin`);
+    lbl("😱 SERI DI PUNCAK!", `<b>${list(ord(tb.tot))}</b> sama-sama <b>${top} poin</b>`);
+    let t = SEG;
+    const stage = (f) => {
+      later(f, t);
+      t += SEG;
+    };
+    stage(() => {
+      small(tb.tot, (r) => `🥇 ${r.j}× juara 1`);
+      lbl("🥇 PENENTU 1", "Siapa yang paling sering <b>juara 1</b> di game?");
+      later(() => dim(tb.j || tb.pool), 1600);
+    });
+    if (tb.how === "juara") return stage(got);
+    stage(() => {
+      small(tb.j, (r) => `🧠 ${r.v[0]} poin`);
+      lbl("🧠 PENENTU 2", `${tb.j.length < tb.tot.length ? "Masih seri! " : "Juara 1-nya sama banyak! "}Lihat poin <b>Siapa Pintar</b>`);
+      later(() => dim(tb.kz), 1600);
+    });
+    if (tb.how === "kz") return stage(got);
+    stage(() => {
+      lbl("🎲 MASIH SERI, DIUNDI!", `<b>${list(ord(res.tied))}</b> sama semua · acakan adil`);
+      roll(ord(res.tied), Math.max(5, Math.ceil(24 / res.tied.length)));
+    });
   };
   const reveal = (res, fresh) => {
     clearT();
@@ -389,14 +473,24 @@
       others = res.rows.filter((x) => x.p !== res.win),
       gsUsed = res.games;
     let rank = 1,
-      prev = w.t;
+      prev = null;
     const rk = others
       .map((r, i) => {
-        if (r.t !== prev) rank = i + 2;
-        prev = r.t;
-        return `<li style="--i:${i}"><i>${rank}</i>${av(r.p)}<b>${esc(r.p)}</b><em>${r.t}</em></li>`;
+        if (!prev || !same(r, prev)) rank = i + 2;
+        prev = r;
+        return `<li style="--i:${i}"><i>${rank}</i>${av(r.p)}<b>${esc(r.p)}${r.j ? `<small class="fm-j">🥇${r.j > 1 ? `×${r.j}` : ""}</small>` : ""}</b><em>${r.t}</em></li>`;
       })
       .join("");
+    const tb = res.tb,
+      lawan = tb.tot.filter((p) => p !== w.p).map(esc).join(", "),
+      tieNote =
+        tb.how === "juara"
+          ? `🥇 Seri ${w.t} poin sama ${lawan}, menang karena paling sering juara 1 (${w.j}×)`
+          : tb.how === "kz"
+            ? `🧠 Seri ${w.t} poin sama ${lawan}${tb.j.length === tb.tot.length ? ` &amp; juara 1-nya sama banyak` : ""}, menang di poin Siapa Pintar (${w.v[0]})`
+            : tb.how === "undian"
+              ? `🎲 Seri ${w.t} poin sama ${lawan}, juara 1 &amp; poin Siapa Pintar juga sama, menang undian`
+              : "";
     lbl("👑 FMVP 2026 👑", "");
     $("#fmstage").innerHTML = `<div class="fm-win">
         <div class="fm-wcard">
@@ -408,7 +502,7 @@
           <div class="fm-wt"><b data-to="${w.t}">${fresh && !RM ? 0 : w.t}</b> <span>total poin</span></div>
           <div class="fm-brk">${GAMES.map((g, k) => `<span class="${gsUsed[k].state}" style="--i:${k}"><i>${g.e}</i><small>${g.s}</small><b>${w.v[k]}</b></span>`).join("")}</div>
           <div class="fm-prize"><span>💰</span><b>${PRIZE}</b></div>
-          ${res.tied.length > 1 ? `<p class="fm-tie">🎲 Seri ${w.t} poin sama ${res.tied.filter((p) => p !== w.p).map(esc).join(", ")}, menang undian</p>` : ""}
+          ${tieNote ? `<p class="fm-tie">${tieNote}</p>` : ""}
         </div>
         <div class="fm-side">
           <h4>Klasemen lengkap</h4>

@@ -508,12 +508,13 @@
           <div class="fm-win-banner" id="fmbanner" hidden></div>
           <div class="fm-games" id="fmgames"></div>
           <div class="fm-board-h" aria-hidden="true">
-            <span>#</span><span>Nama</span><span class="fm-gh" id="fmgh"></span><span>Total</span>
+            <span>#</span><span>Nama</span><span class="fm-gh" id="fmgh"></span><span id="fmth">Total</span>
           </div>
           <ol class="fm-board" id="fmboard" aria-live="polite"></ol>
           <div class="acts">
             <button class="btn fm-go" id="fmgo">👑 Cari FMVP</button
             ><button class="btn ghost" id="fmreset" hidden>↺ Hitung ulang</button
+            ><button class="btn ghost" id="fmsecret" hidden>👁 Tampilkan total</button
             ><button class="btn ghost" id="fmrelock" hidden title="Kunci tombol FMVP lagi">🔒 Kunci</button>
           </div>
           <p class="note" id="fmmsg" aria-live="polite"></p>
@@ -923,8 +924,9 @@
       <ol>
         <li>Poin tiap orang dari <b>Siapa Pintar</b>, <b>Spelling kata</b>, <b>Tebak lagu</b> &amp; <b>Estafet sedotan</b> dijumlahin <b>apa adanya</b>, persis angka di klasemen tiap game (termasuk poin minus).</li>
         <li>Yang nggak ikut / belum main suatu game dapet <b>0</b> dari game itu.</li>
-        <li>Total paling tinggi = <b>FMVP</b> 👑, dapet <b>Rp200.000</b> 💰. Kalau ada yang <b>seri</b> di puncak, diundi 🎲 (acakan crypto, adil).</li>
-        <li>Klasemen di sini <b>live</b>: tiap poin di game berubah, totalnya langsung ikut.</li>
+        <li>Total paling tinggi = <b>FMVP</b> 👑, dapet <b>Rp200.000</b> 💰.</li>
+        <li>Kalau <b>seri</b> di puncak, penentunya urut: ① paling sering <b>juara 1</b> 🥇 di game (poin tertinggi di game itu; di game tim, semua yang poinnya tertinggi dihitung juara 1), ② poin <b>Siapa Pintar</b> 🧠 lebih tinggi, ③ kalau masih sama juga baru <b>diundi</b> 🎲 (acakan crypto, adil).</li>
+        <li>Klasemen di sini <b>live</b>, tapi pakai <b>mode rahasia</b> 🙈: total &amp; urutannya disembunyiin biar nggak ketauan duluan, baru kebuka pas FMVP diumumin.</li>
         <li>FMVP bisa dihitung habis 1, 2, 3 atau 4 game. Kalau masih ada game yang belum selesai, muncul <b>peringatan</b> dulu.</li>
         <li>Pemenang ditentuin &amp; <b>dikunci</b> duluan, baru animasinya jalan. Nutup layar / refresh nggak ngubah hasil.</li>
         <li><b>↺ Hitung ulang</b> cuma lewat password host &amp; tercatat (<i>dihitung ke-2, ke-3…</i>) biar semua orang tau.</li>

@@ -10673,3 +10673,32 @@ dialog.tl-pw {
     animation: none;
   }
 }
+/* FMVP: badge juara 1 & mode rahasia */
+.fm-j {
+  margin-left: 6px;
+  font-size: 0.8em;
+  font-weight: 800;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.panel.fm.secret .fm-t {
+  color: var(--mute);
+  letter-spacing: 0.08em;
+}
+.panel.fm.secret .fm-rk {
+  opacity: 0.5;
+}
+/* kartu juara yang ada catatan serinya: avatar & jarak dikecilin dikit biar tetap muat 1 layar */
+.fm-wcard:has(.fm-tie) {
+  padding-top: 1.2em;
+  padding-bottom: 1em;
+  gap: 0.25em;
+}
+.fm-wcard:has(.fm-tie) .fm-wav {
+  width: 5em !important;
+  height: 5em !important;
+}
+.fm-tie {
+  max-width: 24em;
+  line-height: 1.35;
+}
