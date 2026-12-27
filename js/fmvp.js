@@ -190,6 +190,7 @@
     }
     $("#fmgo").textContent = res ? "👑 Lihat FMVP" : "👑 Cari FMVP";
     $("#fmreset").hidden = !res;
+    $("#fmclear").hidden = !res;
     $("#fmrelock").hidden = !open;
     $("#fmsecret").hidden = !open || !!res;
     $("#fmsecret").textContent = secret ? "👁 Tampilkan total" : "🙈 Rahasiakan total";
@@ -340,6 +341,25 @@
   };
   $("#fmgo").addEventListener("click", () => (st.res ? show(false) : needPw(() => tryAnnounce(false))));
   $("#fmreset").addEventListener("click", () => st.res && needPw(() => st.res && tryAnnounce(true)));
+  // reset: hapus pemenang & hitungan, FMVP balik ke awal (poin di tiap game nggak disentuh)
+  $("#fmclear").addEventListener("click", () =>
+    needPw(() => {
+      const res = st.res;
+      if (!res) return;
+      const w = res.rows.find((x) => x.p === res.win);
+      ask(
+        "🗑 Reset FMVP?",
+        `<p class="fm-askp fm-redo">Pemenang FMVP sekarang (<b>${esc(w.p)}</b>, ${w.t} poin${st.n > 1 ? `, dihitung ke-${st.n}` : ""}) bakal <b>dihapus</b> &amp; FMVP balik ke awal (belum ada pemenang).</p><p class="fm-askp">Poin di tiap game <b>nggak</b> ikut kehapus, klasemen tetap ngambil poin live dari game. Buat nolin poin, reset di game-nya masing-masing.</p>`,
+        "🗑 Ya, reset",
+        () => {
+          st = { res: null, n: 0 };
+          save();
+          render(true);
+        },
+      );
+      $("#fmaskno").textContent = "Batal";
+    }),
+  );
 
   // ---------- layar pengumuman ----------
   const O = $("#fmo"),
