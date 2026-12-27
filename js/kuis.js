@@ -108,6 +108,14 @@
     for (let i = 0; i < revealed(); i++) st.players.forEach((p) => (pt[p] += delta(i, p)));
     return pt;
   };
+  // buat FMVP (js/fmvp.js): poin persis sama kayak klasemen game ini. ready = bank soal udah kebuka
+  // (tanpa bank soal poinnya belum bisa dihitung, FMVP nolak ngitung game ini)
+  (window.YEPScores ||= {}).kz = () => ({
+    ready: !!BANK || st.ph === "lobby",
+    pt: points(),
+    state: st.ph === "lobby" ? "idle" : st.ph === "done" ? "done" : "run",
+    info: st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai" : `Soal ${Math.min(PLAY, revealed())} / ${PLAY}`,
+  });
   // streak: berapa soal terakhir dijawab bener beruntun (salah / nggak jawab / hangus = putus)
   const streakAt = (n, p) => {
     let k = 0;

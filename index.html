@@ -494,6 +494,30 @@
           </div>
           <p class="note" id="estmsg" aria-live="polite"></p>
         </div>
+        <div class="panel fm" id="fm">
+          <div class="fm-head">
+            <div>
+              <h3><span class="fm-crownic" aria-hidden="true">👑</span> FMVP · Finalis MVP</h3>
+              <p class="note how">
+                Poin 4 game dijumlahin, total tertinggi jadi FMVP &amp; dapet <b>Rp200.000</b> 💰
+                <button type="button" class="tl-rbtn" id="fmrulesbtn">📜 Cara hitung</button>
+              </p>
+            </div>
+            <span class="fm-live" id="fmlive"><i></i>LIVE</span>
+          </div>
+          <div class="fm-win-banner" id="fmbanner" hidden></div>
+          <div class="fm-games" id="fmgames"></div>
+          <div class="fm-board-h" aria-hidden="true">
+            <span>#</span><span>Nama</span><span class="fm-gh" id="fmgh"></span><span>Total</span>
+          </div>
+          <ol class="fm-board" id="fmboard" aria-live="polite"></ol>
+          <div class="acts">
+            <button class="btn fm-go" id="fmgo">👑 Cari FMVP</button
+            ><button class="btn ghost" id="fmreset" hidden>↺ Hitung ulang</button
+            ><button class="btn ghost" id="fmrelock" hidden title="Kunci tombol FMVP lagi">🔒 Kunci</button>
+          </div>
+          <p class="note" id="fmmsg" aria-live="polite"></p>
+        </div>
       </div>
     </section>
 
@@ -864,6 +888,49 @@
       </div>
     </div>
 
+    <div class="ovl fmo" id="fmo" role="dialog" aria-modal="true" aria-label="Pengumuman FMVP" hidden>
+      <canvas class="ovl-fx"></canvas>
+      <button class="ovl-x" id="fmx" type="button" aria-label="Tutup">✕</button>
+      <div class="fm-in">
+        <p class="fm-lbl" id="fmlbl">👑 Mencari FMVP…</p>
+        <p class="fm-sub" id="fmsub"></p>
+        <div class="fm-stage" id="fmstage"></div>
+      </div>
+    </div>
+
+    <dialog class="tl-rules fm-ask" id="fmask" aria-labelledby="fmaskt">
+      <h3 id="fmaskt">👑 Umumkan FMVP?</h3>
+      <div id="fmaskb"></div>
+      <div class="tl-pwacts">
+        <button type="button" class="btn ghost" id="fmaskno">Batal</button
+        ><button type="button" class="btn" id="fmaskok">👑 Hitung sekarang</button>
+      </div>
+    </dialog>
+    <dialog class="tl-rules tl-pw" id="fmpw" aria-labelledby="fmpwt">
+      <form id="fmpwf">
+        <h3 id="fmpwt">🔓 Buka tombol FMVP</h3>
+        <p class="tl-pwnote">Hadiahnya Rp200.000, jadi yang bisa ngumumin cuma host.<br />Nggak tau passwordnya? <b>Tanya Kevin</b> 😉</p>
+        <input type="password" id="fmpwi" autocomplete="off" placeholder="Password" aria-label="Password" />
+        <p class="tl-pwerr" id="fmpwerr" aria-live="assertive" hidden>Password salah 🙅 Tanya Kevin ya.</p>
+        <div class="tl-pwacts">
+          <button type="button" class="btn ghost" id="fmpwx">Batal</button
+          ><button type="submit" class="btn">🔓 Buka</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="tl-rules" id="fmrules" aria-labelledby="fmrulest">
+      <h3 id="fmrulest">📜 Cara hitung FMVP</h3>
+      <ol>
+        <li>Poin tiap orang dari <b>Siapa Pintar</b>, <b>Spelling kata</b>, <b>Tebak lagu</b> &amp; <b>Estafet sedotan</b> dijumlahin <b>apa adanya</b>, persis angka di klasemen tiap game (termasuk poin minus).</li>
+        <li>Yang nggak ikut / belum main suatu game dapet <b>0</b> dari game itu.</li>
+        <li>Total paling tinggi = <b>FMVP</b> 👑, dapet <b>Rp200.000</b> 💰. Kalau ada yang <b>seri</b> di puncak, diundi 🎲 (acakan crypto, adil).</li>
+        <li>Klasemen di sini <b>live</b>: tiap poin di game berubah, totalnya langsung ikut.</li>
+        <li>FMVP bisa dihitung habis 1, 2, 3 atau 4 game. Kalau masih ada game yang belum selesai, muncul <b>peringatan</b> dulu.</li>
+        <li>Pemenang ditentuin &amp; <b>dikunci</b> duluan, baru animasinya jalan. Nutup layar / refresh nggak ngubah hasil.</li>
+        <li><b>↺ Hitung ulang</b> cuma lewat password host &amp; tercatat (<i>dihitung ke-2, ke-3…</i>) biar semua orang tau.</li>
+      </ol>
+      <button class="btn" id="fmrulesx" type="button">Siap, paham! 👍</button>
+    </dialog>
     <dialog class="tl-rules tl-pw" id="tlpw" aria-labelledby="tlpwt">
       <form id="tlpwf">
         <h3 id="tlpwt">🔓 Buka game Tebak lagu</h3>
@@ -1014,6 +1081,7 @@
     <script src="js/tebak.js"></script>
     <script src="js/kuis-data.js"></script>
     <script src="js/kuis.js"></script>
+    <script src="js/fmvp.js"></script>
     <script src="js/doa.js"></script>
   </body>
 </html>

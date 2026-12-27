@@ -173,6 +173,13 @@
   };
   const done = () => (st.rounds || []).filter((r) => r.win !== null).length;
   const curRound = () => (st.rounds ? st.rounds.findIndex((r) => r.win === null) : -1);
+  // buat FMVP (js/fmvp.js): poin persis sama kayak klasemen game ini
+  (window.YEPScores ||= {}).es = () => ({
+    ready: true,
+    pt: points(),
+    state: !st.rounds || !done() ? "idle" : done() === ROUNDS ? "done" : "run",
+    info: !st.rounds || !done() ? "Belum mulai" : done() === ROUNDS ? "Selesai" : `Ronde ${done()} / ${ROUNDS}`,
+  });
 
   // 4 terbawah. yang pasti kena = poinnya di bawah batas; yang seri di batas diundi
   const bottom = () => {

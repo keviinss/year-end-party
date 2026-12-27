@@ -9798,3 +9798,878 @@ dialog.tl-pw {
     animation: none !important;
   }
 }
+
+/* ===================== FMVP (Finalis MVP) ===================== */
+.panel.fm {
+  --c: #ffd166;
+  margin-top: 24px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 209, 102, 0.16), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(198, 165, 255, 0.12), transparent 60%),
+    rgba(8, 24, 20, 0.6);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.08), 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.panel.fm::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 60%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, transparent, rgba(255, 209, 102, 0.1), transparent 30%);
+  animation: fm-rot 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes fm-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fm-head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.fm-head h3 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  background: linear-gradient(90deg, var(--gold), #ffb08f, var(--pink), #c6a5ff, var(--gold)) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: flow 6s linear infinite;
+}
+.fm-crownic {
+  display: inline-block;
+  color: #fff;
+  -webkit-text-fill-color: initial;
+  animation: fm-bob 2.4s ease-in-out infinite;
+}
+@keyframes fm-bob {
+  50% {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+}
+.fm-head .how b {
+  color: var(--gold);
+}
+.fm-live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #ffb0a0;
+  background: rgba(255, 111, 111, 0.12);
+  border: 1px solid rgba(255, 111, 111, 0.4);
+}
+.fm-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5b5b;
+  box-shadow: 0 0 0 0 rgba(255, 91, 91, 0.7);
+  animation: fm-ping 1.4s ease-out infinite;
+}
+@keyframes fm-ping {
+  to {
+    box-shadow: 0 0 0 9px rgba(255, 91, 91, 0);
+  }
+}
+/* banner pemenang yang udah dikunci */
+.fm-win-banner:not([hidden]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255, 209, 102, 0.22), rgba(255, 111, 156, 0.12));
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  animation: jg-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.fm-win-banner > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.fm-win-banner small {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.fm-win-banner b {
+  font: 400 22px/1.15 "Dela Gothic One", sans-serif;
+}
+.fm-win-banner span {
+  color: var(--mute);
+  font-size: 13px;
+}
+.fm-win-banner em {
+  font-style: normal;
+  font-weight: 800;
+  color: #10231c;
+  background: var(--gold);
+  padding: 6px 12px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+/* status 4 game */
+.fm-games {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.fm-g {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.fm-ge {
+  font-size: 24px;
+}
+.fm-g > div {
+  display: grid;
+  min-width: 0;
+}
+.fm-g b {
+  font-size: 14px;
+}
+.fm-g small {
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fm-g > i {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.fm-g > i::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  transition: width 0.6s;
+}
+.fm-g.run {
+  border-color: rgba(255, 111, 111, 0.45);
+}
+.fm-g.run small {
+  color: #ffb0a0;
+}
+.fm-g.done {
+  border-color: rgba(95, 184, 120, 0.5);
+  background: rgba(95, 184, 120, 0.08);
+}
+.fm-g.done small {
+  color: #9ad1a8;
+}
+.fm-g.done > i::after {
+  background: #5fb878;
+}
+.fm-g.nr {
+  border-color: rgba(255, 209, 102, 0.6);
+}
+.fm-g.nr small {
+  color: var(--gold);
+  white-space: normal;
+}
+/* klasemen live */
+.fm-board-h,
+.fm-board li {
+  display: grid;
+  grid-template-columns: 30px 34px minmax(0, 1fr) auto 64px;
+  align-items: center;
+  gap: 10px;
+}
+.fm-board-h {
+  position: relative;
+  padding: 0 12px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.fm-board-h > span:nth-child(2) {
+  grid-column: 2 / 4;
+}
+.fm-board-h > span:last-child {
+  text-align: right;
+}
+.fm-gh {
+  display: flex;
+  gap: 4px;
+}
+.fm-gh span {
+  width: 46px;
+  text-align: center;
+  font-size: 15px;
+}
+.fm-board {
+  position: relative;
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.fm-board li {
+  position: relative;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  transition: background 0.3s, border-color 0.3s;
+}
+.fm-board li:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 209, 102, 0.35);
+}
+.fm-board .av {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+.fm-rk {
+  font-weight: 800;
+  color: var(--mute);
+  text-align: center;
+}
+.fm-nm {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-v {
+  display: flex;
+  gap: 4px;
+}
+.fm-v span {
+  width: 46px;
+  display: inline-flex;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mute);
+  background: rgba(255, 255, 255, 0.04);
+  font-variant-numeric: tabular-nums;
+}
+.fm-v span i {
+  display: none;
+  font-style: normal;
+}
+.fm-v span.pos {
+  color: var(--ink);
+}
+.fm-v span.neg {
+  color: #ff9a9a;
+}
+.fm-t {
+  position: relative;
+  text-align: right;
+  font: 400 22px/1 "Dela Gothic One", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fm-t em {
+  position: absolute;
+  right: 0;
+  top: -6px;
+  font: 800 12px "Plus Jakarta Sans", sans-serif;
+  padding: 1px 6px;
+  border-radius: 99px;
+  animation: fm-up 1.8s ease-out forwards;
+}
+.fm-t em.u {
+  color: #06130e;
+  background: #5fb878;
+}
+.fm-t em.d {
+  color: #2a0707;
+  background: #ff6f6f;
+}
+@keyframes fm-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+/* garis progres total di bawah tiap baris */
+.fm-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: var(--w);
+  background: linear-gradient(90deg, rgba(255, 209, 102, 0.15), rgba(255, 209, 102, 0.7));
+  border-radius: 0 3px 3px 0;
+  transition: width 0.6s;
+}
+.fm-board li.fm-lead {
+  background: linear-gradient(90deg, rgba(255, 209, 102, 0.2), rgba(255, 209, 102, 0.05));
+  border-color: rgba(255, 209, 102, 0.6);
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.15);
+}
+.fm-board li.fm-lead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%) -100% 0 / 200% 100% no-repeat;
+  animation: fm-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes fm-shine {
+  to {
+    background-position: 100% 0;
+  }
+}
+.fm-board li.fm-lead .fm-rk {
+  font-size: 18px;
+  animation: fm-bob 2.4s ease-in-out infinite;
+}
+.fm-board li.fm-lead .fm-t {
+  color: var(--gold);
+}
+.panel.fm .fm-go {
+  background: linear-gradient(90deg, var(--gold), #ffb08f, var(--gold)) 0 0 / 200% 100%;
+  color: #10231c;
+  animation: flow 4s linear infinite;
+  box-shadow: 0 8px 30px rgba(255, 209, 102, 0.3);
+}
+#fmreset.sure {
+  border-color: var(--ember);
+  color: var(--ember);
+}
+@media (max-width: 900px) {
+  .fm-games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* HP: nilai per game pindah ke baris kedua */
+@media (max-width: 640px) {
+  .fm-board-h {
+    display: none;
+  }
+  .fm-board li {
+    grid-template-columns: 26px 32px minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+  .fm-v {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .fm-v span {
+    flex: 1;
+    width: auto;
+  }
+  .fm-v span i {
+    display: inline;
+  }
+  .fm-t {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .fm-win-banner {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 400px) {
+  .fm-games {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* dialog konfirmasi */
+.fm-asl {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.tl-rules .fm-asl li::before {
+  content: none;
+}
+.tl-rules .fm-asl li {
+  padding: 8px 10px;
+  color: var(--ink);
+}
+.fm-asl li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  line-height: 1.3;
+}
+.fm-asl li > span {
+  grid-row: span 2;
+  font-size: 20px;
+}
+.fm-asl em {
+  font-style: normal;
+  font-size: 13px;
+  color: #ffb0a0;
+}
+.fm-asl li.done em {
+  color: #9ad1a8;
+}
+.fm-asl li.idle em {
+  color: var(--mute);
+}
+.fm-askp {
+  margin: 0 0 16px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+.fm-askp b {
+  color: var(--ink);
+}
+
+/* ---------- layar pengumuman FMVP ---------- */
+.fmo {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(255, 209, 102, 0.22), transparent 60%),
+    radial-gradient(ellipse at 50% -20%, rgba(198, 165, 255, 0.22), transparent 60%),
+    #070f14;
+}
+.fm-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: max(8px, 1.4vh);
+  width: 100%;
+  max-width: 180vh;
+  text-align: center;
+}
+.fm-lbl {
+  margin: 0;
+  font: 400 max(28px, min(6.4vw, 8.5vh)) / 1.05 "Dela Gothic One", sans-serif;
+  background: linear-gradient(90deg, var(--gold), var(--ember), var(--pink), #c6a5ff, var(--gold)) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: flow 4s linear infinite;
+}
+.fm-lbl.pop {
+  animation:
+    ny-pop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) backwards,
+    flow 4s linear infinite;
+}
+.fm-emo {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+.fm-sub {
+  margin: 0;
+  min-height: 1.3em;
+  color: var(--mute);
+  font-size: max(14px, min(1.9vw, 2.6vh));
+}
+.fm-sub b {
+  color: var(--ink);
+}
+.fm-stage {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+}
+/* 11 kartu + sorotan */
+.fm-grid {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: max(10px, 1.6vmin);
+  width: min(100%, 150vh);
+  font-size: max(13px, min(1.9vw, 2.7vh));
+}
+.fm-c {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  width: 8.2em;
+  padding: 0.8em 0.5em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  animation: jg-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 90ms);
+  transition:
+    transform 0.25s,
+    opacity 0.4s,
+    background 0.2s,
+    filter 0.4s;
+}
+.fm-c .av {
+  width: 3em;
+  height: 3em;
+  font-size: inherit;
+}
+.fm-c b {
+  font-size: 1.1em;
+}
+.fm-c small {
+  color: var(--mute);
+  font-size: 0.75em;
+}
+.fm-c.hl {
+  transform: scale(1.1) translateY(-4px);
+  background: rgba(255, 209, 102, 0.16);
+}
+.fm-c.hl .av {
+  animation: jg-dizzy 0.5s ease-in-out;
+}
+.fm-c.out {
+  opacity: 0.25;
+  filter: grayscale(0.7);
+  transform: scale(0.92);
+}
+.fm-c.got {
+  transform: scale(1.22);
+  background: rgba(255, 209, 102, 0.28);
+  border-color: var(--gold);
+  box-shadow: 0 0 40px rgba(255, 209, 102, 0.6);
+  z-index: 3;
+}
+.fm-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  border-radius: 1.1em;
+  border: 3px solid var(--gold);
+  box-shadow:
+    0 0 0 4px rgba(255, 209, 102, 0.2),
+    0 0 50px 10px rgba(255, 209, 102, 0.45),
+    inset 0 0 30px rgba(255, 209, 102, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.fm-spot.on {
+  opacity: 1;
+}
+/* kartu juara */
+.fm-win {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: max(16px, 3vw);
+  width: 100%;
+  font-size: max(13px, min(1.7vw, 2.4vh));
+}
+.fm-wcard {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  width: min(100%, 26em);
+  padding: 1.6em 1.6em 1.4em;
+  border-radius: 1.6em;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 209, 102, 0.3), transparent 60%),
+    linear-gradient(180deg, rgba(40, 30, 10, 0.85), rgba(10, 16, 20, 0.92));
+  border: 2px solid rgba(255, 209, 102, 0.7);
+  box-shadow: 0 0 80px rgba(255, 209, 102, 0.35), 0 30px 80px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  isolation: isolate;
+  overflow: clip;
+  animation: fm-card 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes fm-card {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+}
+.fm-rays {
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 209, 102, 0.16) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 65%);
+  mask: radial-gradient(circle, #000 20%, transparent 65%);
+  animation: fm-rot 18s linear infinite;
+  pointer-events: none;
+}
+.fm-crown {
+  font-size: 3.4em;
+  line-height: 1;
+  margin-bottom: -0.35em;
+  filter: drop-shadow(0 6px 18px rgba(255, 209, 102, 0.7));
+  animation:
+    fm-drop 1s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s backwards,
+    fm-bob 2.4s ease-in-out 1.6s infinite;
+  z-index: 1;
+}
+@keyframes fm-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-2.5em) rotate(-30deg) scale(0.4);
+  }
+}
+.fm-wav {
+  width: 6em !important;
+  height: 6em !important;
+  font-size: inherit !important;
+  box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(255, 209, 102, 0.6);
+}
+.fm-wcard > small {
+  margin-top: 0.4em;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 0.8em;
+}
+.fm-wn {
+  margin: 0;
+  font: 400 3em/1.05 "Dela Gothic One", sans-serif;
+  background: linear-gradient(90deg, #fff3c4, var(--gold), #ffb08f, var(--gold), #fff3c4) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    ny-pop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s backwards,
+    flow 5s linear infinite;
+  overflow-wrap: anywhere;
+}
+.fm-wt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+.fm-wt b {
+  font: 400 2.4em/1 "Dela Gothic One", sans-serif;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.fm-wt span {
+  color: var(--mute);
+}
+.fm-brk {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4em;
+  width: 100%;
+  margin-top: 0.3em;
+}
+.fm-brk span {
+  display: grid;
+  justify-items: center;
+  padding: 0.45em 0.2em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  animation: jg-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 120ms + 1s);
+}
+.fm-brk i {
+  font-style: normal;
+  font-size: 1.3em;
+}
+.fm-brk small {
+  color: var(--mute);
+  font-size: 0.72em;
+  white-space: nowrap;
+}
+.fm-brk b {
+  font-size: 1.2em;
+}
+.fm-brk span.idle {
+  opacity: 0.45;
+}
+.fm-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 0.5em;
+  padding: 0.5em 1.3em;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #5fb878, #9ad1a8, #5fb878) 0 0 / 200% 100%;
+  color: #06130e;
+  font-size: 1.3em;
+  box-shadow: 0 0 40px rgba(95, 184, 120, 0.5);
+  animation:
+    jg-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 1.6s backwards,
+    flow 3s linear infinite,
+    jg-beat 1.2s ease-in-out 2.4s infinite;
+}
+.fm-prize b {
+  font-family: "Dela Gothic One", sans-serif;
+  font-weight: 400;
+}
+.fm-tie {
+  margin: 0.3em 0 0;
+  font-size: 0.85em;
+  color: var(--mute);
+}
+.fm-side {
+  display: grid;
+  gap: 0.5em;
+  width: min(100%, 20em);
+  text-align: left;
+  animation: jg-in 0.7s ease-out 1.2s backwards;
+}
+.fm-side h4 {
+  margin: 0;
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.fm-rkl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3em;
+}
+.fm-rkl li {
+  display: grid;
+  grid-template-columns: 1.6em 1.9em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3em 0.7em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.05);
+  animation: jg-in 0.5s ease-out backwards;
+  animation-delay: calc(var(--i) * 70ms + 1.4s);
+}
+.fm-rkl i {
+  font-style: normal;
+  color: var(--mute);
+  font-weight: 800;
+  text-align: center;
+}
+.fm-rkl .av {
+  width: 1.9em;
+  height: 1.9em;
+  font-size: inherit;
+}
+.fm-rkl b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-rkl em {
+  font-style: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.fm-asof {
+  margin: 0.2em 0 0;
+  font-size: 0.75em;
+  color: var(--mute);
+}
+@media (max-width: 600px) {
+  .fm-in {
+    padding-top: 40px;
+  }
+}
+/* layar berdiri (HP): kartu juara di atas, klasemen di bawah */
+@media (max-aspect-ratio: 1/1) {
+  .fm-win {
+    flex-direction: column;
+    font-size: max(13px, min(3.6vw, 2.2vh));
+  }
+  .fm-grid {
+    font-size: max(12px, min(3.4vw, 2.4vh));
+  }
+  .fm-c {
+    width: 7.4em;
+  }
+}
+/* layar pendek (HP miring): kecilin */
+@media (max-height: 520px) {
+  .fm-win {
+    font-size: 9.5px;
+  }
+  .fm-lbl {
+    font-size: 24px;
+  }
+  .fm-in {
+    padding-top: 0;
+  }
+  .fm-rkl li {
+    padding: 0.15em 0.7em;
+  }
+  .fm-wcard {
+    padding: 1em;
+  }
+  .fm-wav {
+    width: 4em !important;
+    height: 4em !important;
+  }
+  .fm-wn {
+    font-size: 2.2em;
+  }
+  .fm-grid {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel.fm::before,
+  .fm-crownic,
+  .fm-live i,
+  .fm-board li.fm-lead::after,
+  .fm-board li.fm-lead .fm-rk,
+  .panel.fm .fm-go,
+  .fm-rays,
+  .fm-crown,
+  .fm-prize,
+  .fm-wn,
+  .fm-lbl {
+    animation: none;
+  }
+}

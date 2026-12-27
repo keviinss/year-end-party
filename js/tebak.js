@@ -141,6 +141,13 @@
     st.hist.forEach(([p, d]) => (pt[p] = (pt[p] || 0) + d));
     return pt;
   };
+  // buat FMVP (js/fmvp.js): poin persis sama kayak klasemen game ini. Selesai = yang kalah udah diumumkan
+  (window.YEPScores ||= {}).tl = () => ({
+    ready: true,
+    pt: points(),
+    state: !st.order ? "idle" : st.final ? "done" : "run",
+    info: !st.order ? "Belum mulai" : st.final ? "Selesai" : `Lagu ${st.cur + 1} / ${PLAY}`,
+  });
   const bottom = () => {
     const pt = points(),
       ppl = Object.keys(pt),

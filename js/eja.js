@@ -65,6 +65,13 @@
   const curRound = () => (st.rounds ? st.rounds.findIndex((r) => !fin(r)) : -1);
   const done = () => (st.rounds || []).filter(fin).length;
   const allDone = () => !!st.rounds && done() === ROUNDS;
+  // buat FMVP (js/fmvp.js): poin persis sama kayak klasemen game ini (points() di bawah)
+  (window.YEPScores ||= {}).ej = () => ({
+    ready: true,
+    pt: points(),
+    state: !st.rounds || !done() ? "idle" : allDone() ? "done" : "run",
+    info: !st.rounds || !done() ? "Belum mulai" : allDone() ? "Selesai" : `Ronde ${done()} / ${ROUNDS}`,
+  });
   const team = (r, t) => (t ? r.b : r.a);
   const points = () => {
     const pt = Object.fromEntries(PEOPLE.map((p) => [p, 0]));
