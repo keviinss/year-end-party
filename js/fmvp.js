@@ -189,7 +189,7 @@
       $("#fmbanner").innerHTML = `${av(res.win)}<div><small>👑 FMVP ${st.n > 1 ? `· dihitung ke-${st.n}` : ""}</small><b>${esc(res.win)}</b><span>${w.t} poin · ${res.games.filter((g) => g.state === "done").length}/4 game selesai pas dihitung</span></div><em>💰 ${PRIZE}</em>`;
     }
     $("#fmgo").textContent = res ? "👑 Lihat FMVP" : "👑 Cari FMVP";
-    $("#fmreset").hidden = !res || !open;
+    $("#fmreset").hidden = !res;
     $("#fmrelock").hidden = !open;
     $("#fmsecret").hidden = !open || !!res;
     $("#fmsecret").textContent = secret ? "👁 Tampilkan total" : "🙈 Rahasiakan total";
@@ -284,6 +284,10 @@
       .join("")}</ul>`;
   const tryAnnounce = (redo) => {
     const run = () => announce(redo);
+    const old = redo && st.res ? st.res.rows.find((x) => x.p === st.res.win) : null,
+      oldNote = old
+        ? `<p class="fm-askp fm-redo">↺ <b>Hitung ulang:</b> hasil lama (<b>${esc(old.p)}</b>, ${old.t} poin) bakal <b>diganti</b> sama hasil baru dari poin sekarang. Kalau batal, hasil lama tetap.</p>`
+        : "";
     const gs = games(),
       bad = gs.filter((g) => !g.ready && g.state !== "idle");
     if (bad.length)
@@ -294,16 +298,18 @@
         null,
       );
     const rows = table(gs);
-    if (!rows.some((r) => r.v.some((x) => x !== 0))) return ask("🤔 Belum ada poin", `<p class="fm-askp">Semua game masih 0 poin. Main dulu minimal 1 game ya.</p>`, "", null);
+    if (!rows.some((r) => r.v.some((x) => x !== 0)))
+      return ask("🤔 Belum ada poin", `<p class="fm-askp">Semua game masih 0 poin. Main dulu minimal 1 game ya.${redo ? " Hasil FMVP lama tetap dipakai." : ""}</p>`, "", null);
     const left = gs.filter((g) => g.state !== "done");
     if (left.length)
       return ask(
         `⚠️ ${left.length} game belum selesai`,
-        `${gameList(gs)}<p class="fm-askp">Kalau dihitung <b>sekarang</b>, poin game yang belum selesai dipakai <b>apa adanya</b> (yang belum mulai = 0) &amp; hasilnya langsung <b>dikunci</b>. Mau hitung sekarang atau selesaiin semua game dulu?</p>`,
+        `${oldNote}${gameList(gs)}<p class="fm-askp">Kalau dihitung <b>sekarang</b>, poin game yang belum selesai dipakai <b>apa adanya</b> (yang belum mulai = 0) &amp; hasilnya langsung <b>dikunci</b>. Mau hitung sekarang atau selesaiin semua game dulu?</p>`,
         "👑 Tetap hitung sekarang",
         run,
       );
-    ask("👑 Umumkan FMVP?", `${gameList(gs)}<p class="fm-askp">Semua game selesai ✓. Pemenangnya langsung dihitung &amp; <b>dikunci</b>, terus diumumin di layar.</p>`, "👑 Hitung & umumkan", run);
+    ask(redo ? "↺ Hitung ulang FMVP?" : "👑 Umumkan FMVP?", `${oldNote}${gameList(gs)}<p class="fm-askp">Semua game selesai ✓. Pemenangnya langsung dihitung &amp; <b>dikunci</b>, terus diumumin di layar.</p>`, redo ? "↺ Hitung ulang sekarang" : "👑 Hitung & umumkan", run);
+    $("#fmaskno").textContent = "Batal";
   };
   // hitung & KUNCI dulu, baru animasi
   const announce = (redo) => {
@@ -333,25 +339,7 @@
     show(true);
   };
   $("#fmgo").addEventListener("click", () => (st.res ? show(false) : needPw(() => tryAnnounce(false))));
-  let resetT = 0;
-  $("#fmreset").addEventListener("click", (e) => {
-    const b = e.currentTarget;
-    if (!st.res || !open) return;
-    if (!b.classList.contains("sure")) {
-      b.classList.add("sure");
-      b.textContent = "Yakin? Pemenang lama diganti";
-      clearTimeout(resetT);
-      resetT = setTimeout(() => {
-        b.classList.remove("sure");
-        b.textContent = "↺ Hitung ulang";
-      }, 2500);
-      return;
-    }
-    clearTimeout(resetT);
-    b.classList.remove("sure");
-    b.textContent = "↺ Hitung ulang";
-    tryAnnounce(true);
-  });
+  $("#fmreset").addEventListener("click", () => st.res && needPw(() => st.res && tryAnnounce(true)));
 
   // ---------- layar pengumuman ----------
   const O = $("#fmo"),

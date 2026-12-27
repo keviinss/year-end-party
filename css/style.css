@@ -10702,3 +10702,10 @@ dialog.tl-pw {
   max-width: 24em;
   line-height: 1.35;
 }
+.fm-askp.fm-redo {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 122, 69, 0.12);
+  border: 1px solid rgba(255, 122, 69, 0.45);
+  color: var(--ink);
+}
