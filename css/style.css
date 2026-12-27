@@ -10709,3 +10709,24 @@ dialog.tl-pw {
   border: 1px solid rgba(255, 122, 69, 0.45);
   color: var(--ink);
 }
+/* deskripsi kotak benefit: selalu 1 baris */
+.ben li small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+/* kartu sempit (iPad, HP miring, laptop kecil): deskripsi turun ke bawah ikon, pakai lebar penuh, tetap 1 baris */
+.ben li {
+  container-type: inline-size;
+}
+@container (max-width: 300px) {
+  .ben li .bi {
+    grid-row: 1;
+  }
+  .ben li small {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+    font-size: min(1em, 6.9cqi);
+  }
+}
