@@ -607,7 +607,7 @@
       return;
     }
     if (!live) {
-      box.innerHTML = `<button type="button" class="btn ghost" id="ejphon">📱 Pakai HP wasit</button><small>1 HP buat wasit, dioper tiap ronde: kata + huruf per orang + tombol Lanjut / Benar / Salah. Selama nyambung, tombol monitor dikunci (anti utak-atik).</small>`;
+      box.innerHTML = `<button type="button" class="btn ghost" id="ejphon">📱 Pakai HP wasit</button><small>Wasit pegang kata &amp; tombol Benar / Salah di HP. Monitor dikunci selama nyambung.</small>`;
       return;
     }
     if (away) {

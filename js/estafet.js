@@ -914,7 +914,7 @@
       return;
     }
     if (!live) {
-      box.innerHTML = `<button type="button" class="btn ghost" id="estphon">📱 Pakai HP wasit</button><small>1 HP buat wasit, dioper tiap ronde: tap tim yang menang, umumkan hukuman &amp; pilih dance dari HP. Selama nyambung, tombol monitor dikunci (anti utak-atik).</small>`;
+      box.innerHTML = `<button type="button" class="btn ghost" id="estphon">📱 Pakai HP wasit</button><small>Wasit tap tim menang &amp; pilih dance dari HP. Monitor dikunci selama nyambung.</small>`;
       return;
     }
     if (away) {
