@@ -576,9 +576,9 @@
         $("#tvg").dataset.h = html;
         $("#tvg").innerHTML = html;
       }
-      const fm = store.get("yep-fmvp", null)?.res;
-      $("#tvgt").textContent = fm?.win
-        ? `👑 FMVP: ${fm.win}!`
+      const win = window.YEPFmvp?.win();
+      $("#tvgt").textContent = win
+        ? `👑 FMVP: ${win}!`
         : done === 4
           ? "Semua game selesai · tinggal umumin FMVP 👑"
           : on

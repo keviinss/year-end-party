@@ -151,10 +151,16 @@
   const load = () => {
     const v = store.get(KEY, null),
       o = v && typeof v === "object" ? v : {};
-    return { res: okRes(o.res) ? o.res : null, n: Number.isInteger(o.n) && o.n >= 0 ? o.n : 0 };
+    const res = okRes(o.res) ? o.res : null;
+    // n = udah dihitung berapa kali, cuma berarti kalau ada hasilnya (hasil dibuang = mulai dari 0 lagi)
+    return { res, n: res && Number.isInteger(o.n) && o.n >= 1 ? o.n : 0 };
   };
   let st = load();
   const save = () => store.set(KEY, st);
+  // hasil yang tersimpan nggak valid (format lama / rusak) = dibersihin juga dari penyimpanan, biar nggak nyangkut di tempat lain
+  if (store.get(KEY, null)?.res && !st.res) save();
+  // buat Mode TV (js/live.js): pemenang yang udah dicek valid, bukan baca mentah dari penyimpanan
+  window.YEPFmvp = { win: () => load().res?.win || null };
 
   // ---------- klasemen live ----------
   let open = store.get(OPEN_K, "") === LOCK_H,
