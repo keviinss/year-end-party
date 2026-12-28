@@ -62,11 +62,16 @@
   // peringkat paling bawah. Game yang belum mulai = 0 semua
   const rankPts = (g) => {
     const rp = {};
-    if (g.state === "idle") {
+    // belum mulai, atau poinnya belum kebaca (bank soal Siapa Pintar belum kebuka di laptop ini) = 0 semua
+    if (g.state === "idle" || g.ready === false) {
       PEOPLE.forEach((p) => (rp[p] = 0));
       return rp;
     }
     const inn = PEOPLE.filter((p) => !g.out.includes(p));
+    if (!inn.length) {
+      PEOPLE.forEach((p) => (rp[p] = 0)); // nggak ada yang ikut main
+      return rp;
+    }
     PEOPLE.forEach((p) => {
       const rank = g.out.includes(p) ? inn.length + 1 : 1 + inn.filter((q) => g.pt[q] > g.pt[p]).length;
       rp[p] = N + 1 - rank;
@@ -160,7 +165,7 @@
   const render = (force) => {
     const gs = games(),
       rows = table(gs),
-      sig = JSON.stringify([gs.map((g) => [g.state, g.info, g.ready, g.pt]), !!st.res, st.n, open, secret]);
+      sig = JSON.stringify([gs.map((g) => [g.state, g.info, g.ready, g.pt, g.out]), !!st.res, st.n, open, secret]);
     if (sig === lastSig && !force) return;
     lastSig = sig;
     const any = rows.some((r) => r.v.some((x) => x !== 0)),
@@ -206,6 +211,8 @@
                 ? `<span title="${GAMES[k].n}: rahasia"><i>${GAMES[k].e}</i><b>?</b></span>`
                 : gs[k].state === "idle"
                   ? `<span class="idle" title="${GAMES[k].n}: belum mulai"><i>${GAMES[k].e}</i><b>–</b></span>`
+                  : !gs[k].ready
+                    ? `<span class="idle" title="${GAMES[k].n}: poin belum kebaca (bank soal belum kebuka di laptop ini)"><i>${GAMES[k].e}</i><b>⚠️</b></span>`
                   : `<span class="${r.r[k] === N ? "top" : ""}${x < 0 ? " neg" : ""}" title="${GAMES[k].n}: ${gs[k].out.includes(r.p) ? "nggak ikut main" : `${x} poin`} · peringkat ${N + 1 - r.r[k]} → ${r.r[k]} poin FMVP"><i>${GAMES[k].e}</i><b>${r.r[k]}</b><small>${gs[k].out.includes(r.p) ? "absen" : x}</small></span>`,
             )
             .join("")}</span>
@@ -550,7 +557,7 @@
           <small>Finalis MVP</small>
           <h2 class="fm-wn">${esc(w.p)}</h2>
           <div class="fm-wt"><b data-to="${w.t}">${fresh && !RM ? 0 : w.t}</b> <span>poin FMVP</span></div>
-          <div class="fm-brk">${GAMES.map((g, k) => `<span class="${gsUsed[k].state}" style="--i:${k}" title="${g.n}: ${w.v[k]} poin · peringkat ${N + 1 - w.r[k]}"><i>${g.e}</i><small>${g.s}</small><b>${w.r[k]}</b><small>${gsUsed[k].state === "idle" ? "belum main" : `${w.v[k]} poin`}</small></span>`).join("")}</div>
+          <div class="fm-brk">${GAMES.map((g, k) => `<span class="${gsUsed[k].state}" style="--i:${k}" title="${g.n}: ${w.v[k]} poin · peringkat ${N + 1 - w.r[k]}"><i>${g.e}</i><small>${g.s}</small><b>${w.r[k]}</b><small>${gsUsed[k].state === "idle" ? "belum main" : (gsUsed[k].out || []).includes(w.p) ? "absen" : `${w.v[k]} poin`}</small></span>`).join("")}</div>
           <div class="fm-prize"><span>💰</span><b>${PRIZE}</b></div>
           ${tieNote ? `<p class="fm-tie">${tieNote}</p>` : ""}
         </div>
