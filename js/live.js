@@ -582,8 +582,8 @@
         : done === 4
           ? "Semua game selesai · tinggal umumin FMVP 👑"
           : on
-            ? "Lagi seru-serunya! Poin dijumlahin buat FMVP"
-            : "Jum'at 19.00 · total poin tertinggi dapet Rp200.000";
+            ? "Lagi seru-serunya! Peringkat tiap game dijumlahin buat FMVP"
+            : "Jum'at 19.00 · peringkat terbaik di 4 game dapet Rp200.000";
     },
     doa(now) {
       const d = store.get("yep-doa", null),

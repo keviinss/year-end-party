@@ -113,6 +113,7 @@
   (window.YEPScores ||= {}).kz = () => ({
     ready: !!BANK || st.ph === "lobby",
     pt: points(),
+    who: st.players.slice(), // yang nggak join = nggak ikut main (peringkat paling bawah di FMVP)
     state: st.ph === "lobby" ? "idle" : st.ph === "done" ? "done" : "run",
     info: st.ph === "lobby" ? "Belum mulai" : st.ph === "done" ? "Selesai" : `Soal ${Math.min(PLAY, revealed())} / ${PLAY}`,
   });

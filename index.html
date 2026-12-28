@@ -499,7 +499,7 @@
             <div>
               <h3><span class="fm-crownic" aria-hidden="true">👑</span> FMVP · Finalis MVP</h3>
               <p class="note how">
-                Poin 4 game dijumlahin, total tertinggi jadi FMVP &amp; dapet <b>Rp200.000</b> 💰
+                Peringkat di 4 game diubah jadi poin (juara 1 = 11 … terakhir = 1), dijumlahin, tertinggi jadi FMVP &amp; dapet <b>Rp200.000</b> 💰
                 <button type="button" class="tl-rbtn" id="fmrulesbtn">📜 Cara hitung</button>
               </p>
             </div>
@@ -947,11 +947,28 @@
     <dialog class="tl-rules" id="fmrules" aria-labelledby="fmrulest">
       <h3 id="fmrulest">📜 Cara hitung FMVP</h3>
       <ol>
-        <li>Poin tiap orang dari <b>Siapa Pintar</b>, <b>Spelling kata</b>, <b>Tebak lagu</b> &amp; <b>Estafet sedotan</b> dijumlahin <b>apa adanya</b>, persis angka di klasemen tiap game (termasuk poin minus).</li>
-        <li>Yang nggak ikut / belum main suatu game dapet <b>0</b> dari game itu.</li>
-        <li>Total paling tinggi = <b>FMVP</b> 👑, dapet <b>Rp200.000</b> 💰.</li>
-        <li>Kalau <b>seri</b> di puncak, penentunya urut: ① paling sering <b>juara 1</b> 🥇 di game (poin tertinggi di game itu; di game tim, semua yang poinnya tertinggi dihitung juara 1), ② poin <b>Siapa Pintar</b> 🧠 lebih tinggi, ③ kalau masih sama juga baru <b>diundi</b> 🎲 (acakan crypto, adil).</li>
-        <li>Klasemen di sini <b>live</b>, tapi pakai <b>mode rahasia</b> 🙈: total &amp; urutannya disembunyiin biar nggak ketauan duluan, baru kebuka pas FMVP diumumin.</li>
+        <li>
+          Di tiap game (<b>Siapa Pintar</b>, <b>Spelling kata</b>, <b>Tebak lagu</b> &amp; <b>Estafet sedotan</b>), semua orang diurutin dari poin di klasemen game itu, terus urutannya diubah jadi
+          <b>poin FMVP</b>: juara 1 = <b>11</b>, peringkat 2 = <b>10</b>, … peringkat terakhir (11) = <b>1</b>.
+          <table class="fm-ex">
+            <thead><tr><th>Nama</th><th>Poin Tebak lagu</th><th>Peringkat</th><th>Poin FMVP</th></tr></thead>
+            <tbody>
+              <tr><td>Rey</td><td>8</td><td>1</td><td><b>11</b></td></tr>
+              <tr><td>Andri</td><td>5</td><td>2</td><td><b>10</b></td></tr>
+              <tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+              <tr><td>Kevin</td><td>0</td><td>9</td><td><b>3</b></td></tr>
+              <tr><td>Dendi</td><td>−2</td><td>10</td><td><b>2</b></td></tr>
+              <tr><td>Piyik</td><td>−4</td><td>11</td><td><b>1</b></td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li><b>Kenapa pakai peringkat?</b> Biar <b>4 game bobotnya sama</b>: juara 1 Siapa Pintar (poinnya bisa puluhan) &amp; juara 1 Estafet (cuma +1 per ronde) sama-sama dapet 11. Yang menang FMVP = yang <b>konsisten</b> di semua game, bukan yang jago 1 game aja.</li>
+        <li><b>Poin minus</b> nggak bikin poin FMVP minus: yang dipakai cuma urutannya (minus = urutannya di bawah). Mau −2 atau −20, kalau sama-sama paling bawah ya dapet 1.</li>
+        <li><b>Seri</b> di 1 game = sama-sama dapet peringkat paling atas di antara mereka, yang di bawahnya lompat. Contoh 5 orang 1 tim menang = peringkat 1 semua (11), orang berikutnya peringkat 6 (6).</li>
+        <li>Yang <b>nggak ikut main</b> (nggak join Siapa Pintar dari HP) = peringkat paling bawah di game itu. Game yang <b>belum mulai</b> = 0 buat semua.</li>
+        <li>Poin FMVP 4 game dijumlahin (maksimal 44). Paling tinggi = <b>FMVP</b> 👑, dapet <b>Rp200.000</b> 💰.</li>
+        <li>Kalau total poin FMVP <b>seri</b> di puncak, penentunya urut: ① paling sering <b>juara 1</b> 🥇 di game (poin tertinggi di game itu; di game tim, semua yang poinnya tertinggi dihitung juara 1), ② poin asli <b>Siapa Pintar</b> 🧠 lebih tinggi, ③ kalau masih sama juga baru <b>diundi</b> 🎲 (acakan crypto, adil).</li>
+        <li>Klasemen di sini <b>live</b>, tapi pakai <b>mode rahasia</b> 🙈: poin, total &amp; urutannya disembunyiin biar nggak ketauan duluan, baru kebuka pas FMVP diumumin.</li>
         <li>FMVP bisa dihitung habis 1, 2, 3 atau 4 game. Kalau masih ada game yang belum selesai, muncul <b>peringatan</b> dulu.</li>
         <li>Pemenang ditentuin &amp; <b>dikunci</b> duluan, baru animasinya jalan. Nutup layar / refresh nggak ngubah hasil.</li>
         <li><b>🗑 Reset FMVP</b> (password host) ngehapus pemenang &amp; hitungannya, balik ke awal. Poin tiap game nggak ikut kehapus: buat nolin poin, reset di game-nya masing-masing.</li>

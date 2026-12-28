@@ -1,4 +1,6 @@
-// FMVP (Finalis MVP): poin 4 game dijumlahin, total tertinggi dapet Rp200.000.
+// FMVP (Finalis MVP): tiap game poinnya diubah jadi POIN PERINGKAT (juara 1 = 11, peringkat 2 = 10, ... terakhir = 1),
+// poin peringkat 4 game dijumlahin, total tertinggi dapet Rp200.000. Jadi bobot tiap game sama
+// (Siapa Pintar yang poinnya gede nggak mendominasi) & poin minus nggak bikin tenggelam (yang dipakai urutannya).
 // Poin diambil langsung dari tiap game (window.YEPScores, diisi kuis.js / eja.js / tebak.js / estafet.js),
 // jadi angkanya persis sama kayak klasemen masing-masing game. Klasemen di sini live (dicek tiap detik).
 // Biar adil: pemenang (termasuk undian kalau seri) ditentuin & DISIMPEN dulu, baru animasinya jalan.
@@ -35,6 +37,7 @@
   };
   const av = (n, cls = "") => `<span class="av ${cls} col-${idx(n) % NCOL}">${face(idx(n))}</span>`;
   const num = (v) => (Number.isFinite(v) ? Math.round(v) : 0);
+  const N = PEOPLE.length; // juara 1 dapet N poin peringkat (11), terakhir 1
   const sgn = (v) => (v > 0 ? `+${v}` : `${v}`);
 
   // ---------- hitung ----------
@@ -49,15 +52,36 @@
       }
       const pt = {};
       PEOPLE.forEach((p) => (pt[p] = num(s?.pt?.[p])));
-      return { ...g, ready: s ? s.ready !== false : true, state: s?.state || "idle", info: s?.info || "Belum mulai", pt };
+      // out = yang nggak ikut main game ini (cuma Siapa Pintar yang bisa: nggak join dari HP)
+      const who = Array.isArray(s?.who) ? s.who : null;
+      const out = who ? PEOPLE.filter((p) => !who.includes(p)) : [];
+      return { ...g, ready: s ? s.ready !== false : true, state: s?.state || "idle", info: s?.info || "Belum mulai", pt, out };
     });
+  // poin peringkat 1 game: urut dari poin game itu (minus juga cuma diurutin). Seri = sama-sama dapet peringkat
+  // paling atas di antara mereka, yang di bawahnya lompat (kayak klasemen olahraga). Yang nggak ikut main =
+  // peringkat paling bawah. Game yang belum mulai = 0 semua
+  const rankPts = (g) => {
+    const rp = {};
+    if (g.state === "idle") {
+      PEOPLE.forEach((p) => (rp[p] = 0));
+      return rp;
+    }
+    const inn = PEOPLE.filter((p) => !g.out.includes(p));
+    PEOPLE.forEach((p) => {
+      const rank = g.out.includes(p) ? inn.length + 1 : 1 + inn.filter((q) => g.pt[q] > g.pt[p]).length;
+      rp[p] = N + 1 - rank;
+    });
+    return rp;
+  };
   // juara 1 tiap game = poin tertinggi di game itu (seri di puncak = juara 1 semua).
   // Game yang belum mulai / semua masih 0 poin = belum ada juaranya
   const champsOf = (rows, gs) =>
     GAMES.map((g, k) => {
       if (gs[k].state === "idle") return [];
-      const m = Math.max(...rows.map((r) => r.v[k]));
-      return m > 0 ? rows.filter((r) => r.v[k] === m).map((r) => r.p) : [];
+      const inn = rows.filter((r) => !gs[k].out.includes(r.p));
+      if (!inn.length) return [];
+      const m = Math.max(...inn.map((r) => r.v[k]));
+      return m > 0 ? inn.filter((r) => r.v[k] === m).map((r) => r.p) : [];
     });
   const withJ = (rows, gs) => {
     const ch = champsOf(rows, gs);
@@ -66,15 +90,17 @@
   // urutan: total poin -> paling sering juara 1 -> poin Siapa Pintar -> urutan daftar peserta (cuma buat tampilan)
   const cmp = (a, b) => b.t - a.t || b.j - a.j || b.v[0] - a.v[0] || idx(a.p) - idx(b.p);
   const same = (a, b) => a.t === b.t && a.j === b.j && a.v[0] === b.v[0];
-  // klasemen: total = jumlah poin semua game apa adanya
-  const table = (gs) =>
-    withJ(
+  // klasemen: v = poin asli tiap game, r = poin peringkat tiap game, total = jumlah poin peringkat
+  const table = (gs) => {
+    const rp = gs.map(rankPts);
+    return withJ(
       PEOPLE.map((p) => {
-        const v = gs.map((g) => g.pt[p]);
-        return { p, v, t: v.reduce((a, b) => a + b, 0) };
+        const r = rp.map((x) => x[p]);
+        return { p, v: gs.map((g) => g.pt[p]), r, t: r.reduce((a, b) => a + b, 0) };
       }),
       gs,
     ).sort(cmp);
+  };
   // siapa FMVP: total tertinggi. Kalau seri: 1) paling sering juara 1 game, 2) poin Siapa Pintar, 3) baru diundi
   const decide = (rows) => {
     const r = rows.slice().sort(cmp),
@@ -94,13 +120,20 @@
   const okRes = (r) => {
     try {
       if (!r || typeof r !== "object" || !Number.isFinite(r.at)) return false;
-      if (!Array.isArray(r.games) || r.games.length !== GAMES.length || !r.games.every((g) => g && ["idle", "run", "done"].includes(g.state) && typeof g.info === "string")) return false;
+      const okOut = (o) => Array.isArray(o) && o.every((p) => PEOPLE.includes(p)) && new Set(o).size === o.length;
+      if (!Array.isArray(r.games) || r.games.length !== GAMES.length || !r.games.every((g) => g && ["idle", "run", "done"].includes(g.state) && typeof g.info === "string" && okOut(g.out)))
+        return false;
       if (!Array.isArray(r.rows) || r.rows.length !== PEOPLE.length || new Set(r.rows.map((x) => x && x.p)).size !== PEOPLE.length) return false;
       const okRow = (x) =>
-        PEOPLE.includes(x.p) && Array.isArray(x.v) && x.v.length === GAMES.length && x.v.every(Number.isInteger) && x.v.reduce((a, b) => a + b, 0) === x.t;
+        PEOPLE.includes(x.p) &&
+        [x.v, x.r].every((a) => Array.isArray(a) && a.length === GAMES.length && a.every(Number.isInteger)) &&
+        x.r.reduce((a, b) => a + b, 0) === x.t;
       if (!r.rows.every(okRow)) return false;
-      // jumlah juara 1 & penentu seri dihitung ulang dari poinnya, harus sama persis
-      const re = withJ(r.rows.map(({ p, v, t }) => ({ p, v, t })), r.games);
+      // poin peringkat, jumlah juara 1 & penentu seri dihitung ulang dari poin asli, harus sama persis
+      const gs2 = r.games.map((g, k) => ({ state: g.state, out: g.out, pt: Object.fromEntries(r.rows.map((x) => [x.p, x.v[k]])) })),
+        rp = gs2.map(rankPts);
+      if (!r.rows.every((x) => x.r.every((v, k) => v === rp[k][x.p]))) return false;
+      const re = withJ(r.rows.map(({ p, v, r: rr, t }) => ({ p, v, r: rr, t })), gs2);
       if (!re.every((x, i) => r.rows[i].j === x.j)) return false;
       const d = decide(re),
         eq = (a, b) => (a === null ? b === null : Array.isArray(b) && a.length === b.length && a.every((p) => b.includes(p)));
@@ -166,7 +199,16 @@
           <span class="fm-rk">${hide ? "?" : lead ? "👑" : rank}</span>
           ${av(r.p)}
           <span class="fm-nm">${esc(r.p)}${!hide && r.j ? `<small class="fm-j" title="Juara 1 di ${r.j} game">🥇${r.j > 1 ? `×${r.j}` : ""}</small>` : ""}</span>
-          <span class="fm-v">${r.v.map((x, k) => `<span class="${x < 0 ? "neg" : x > 0 ? "pos" : ""}" title="${GAMES[k].n}: ${x} poin"><i>${GAMES[k].e}</i>${x}</span>`).join("")}</span>
+          <span class="fm-v">${r.v
+            .map((x, k) =>
+              // mode rahasia: poin per game juga ditutup (kalau kelihatan, totalnya tinggal dijumlah sendiri)
+              hide
+                ? `<span title="${GAMES[k].n}: rahasia"><i>${GAMES[k].e}</i><b>?</b></span>`
+                : gs[k].state === "idle"
+                  ? `<span class="idle" title="${GAMES[k].n}: belum mulai"><i>${GAMES[k].e}</i><b>–</b></span>`
+                  : `<span class="${r.r[k] === N ? "top" : ""}${x < 0 ? " neg" : ""}" title="${GAMES[k].n}: ${gs[k].out.includes(r.p) ? "nggak ikut main" : `${x} poin`} · peringkat ${N + 1 - r.r[k]} → ${r.r[k]} poin FMVP"><i>${GAMES[k].e}</i><b>${r.r[k]}</b><small>${gs[k].out.includes(r.p) ? "absen" : x}</small></span>`,
+            )
+            .join("")}</span>
           <b class="fm-t">${hide ? "???" : r.t}${up ? `<em class="${up > 0 ? "u" : "d"}">${sgn(up)}</em>` : ""}</b>
           <span class="fm-bar"></span>
         </li>`;
@@ -186,7 +228,7 @@
     $("#fmbanner").hidden = !res;
     if (res) {
       const w = res.rows.find((x) => x.p === res.win);
-      $("#fmbanner").innerHTML = `${av(res.win)}<div><small>👑 FMVP ${st.n > 1 ? `· dihitung ke-${st.n}` : ""}</small><b>${esc(res.win)}</b><span>${w.t} poin · ${res.games.filter((g) => g.state === "done").length}/4 game selesai pas dihitung</span></div><em>💰 ${PRIZE}</em>`;
+      $("#fmbanner").innerHTML = `${av(res.win)}<div><small>👑 FMVP ${st.n > 1 ? `· dihitung ke-${st.n}` : ""}</small><b>${esc(res.win)}</b><span>${w.t} poin FMVP · ${res.games.filter((g) => g.state === "done").length}/4 game selesai pas dihitung</span></div><em>💰 ${PRIZE}</em>`;
     }
     $("#fmgo").textContent = res ? "👑 Lihat FMVP" : "👑 Cari FMVP";
     $("#fmreset").hidden = !res;
@@ -197,7 +239,7 @@
     $("#fmmsg").textContent = res
       ? `Hasil FMVP udah dikunci (${new Date(res.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}). Klasemen di atas tetap live; kalau mau pakai poin terbaru, host tekan ↺ Hitung ulang.`
       : hide
-        ? `🙈 Mode rahasia: total & urutan disembunyiin biar nggak ketauan duluan, kebuka pas FMVP diumumin. ${nDone}/4 game selesai.`
+        ? `🙈 Mode rahasia: poin, total & urutan disembunyiin biar nggak ketauan duluan, kebuka pas FMVP diumumin. ${nDone}/4 game selesai.`
         : !any
           ? "Belum ada poin. Klasemen ini otomatis ke-update begitu game mulai jalan 🔴"
           : `${nDone}/4 game selesai · klasemen live, tiap poin berubah langsung ikut ke-update. 🥇 = juara 1 di game itu.`;
@@ -287,7 +329,7 @@
     const run = () => announce(redo);
     const old = redo && st.res ? st.res.rows.find((x) => x.p === st.res.win) : null,
       oldNote = old
-        ? `<p class="fm-askp fm-redo">↺ <b>Hitung ulang:</b> hasil lama (<b>${esc(old.p)}</b>, ${old.t} poin) bakal <b>diganti</b> sama hasil baru dari poin sekarang. Kalau batal, hasil lama tetap.</p>`
+        ? `<p class="fm-askp fm-redo">↺ <b>Hitung ulang:</b> hasil lama (<b>${esc(old.p)}</b>, ${old.t} poin FMVP) bakal <b>diganti</b> sama hasil baru dari poin sekarang. Kalau batal, hasil lama tetap.</p>`
         : "";
     const gs = games(),
       bad = gs.filter((g) => !g.ready && g.state !== "idle");
@@ -329,7 +371,7 @@
     st.n += 1;
     st.res = {
       at: Date.now(),
-      games: gs.map((g) => ({ id: g.id, state: g.state, info: g.info })),
+      games: gs.map((g) => ({ id: g.id, state: g.state, info: g.info, out: g.out })),
       rows,
       tb: { how: d.how, tot: d.tot, j: d.j, kz: d.kz },
       tied: d.pool,
@@ -349,7 +391,7 @@
       const w = res.rows.find((x) => x.p === res.win);
       ask(
         "🗑 Reset FMVP?",
-        `<p class="fm-askp fm-redo">Pemenang FMVP sekarang (<b>${esc(w.p)}</b>, ${w.t} poin${st.n > 1 ? `, dihitung ke-${st.n}` : ""}) bakal <b>dihapus</b> &amp; FMVP balik ke awal (belum ada pemenang).</p><p class="fm-askp">Poin di tiap game <b>nggak</b> ikut kehapus, klasemen tetap ngambil poin live dari game. Buat nolin poin, reset di game-nya masing-masing.</p>`,
+        `<p class="fm-askp fm-redo">Pemenang FMVP sekarang (<b>${esc(w.p)}</b>, ${w.t} poin FMVP${st.n > 1 ? `, dihitung ke-${st.n}` : ""}) bakal <b>dihapus</b> &amp; FMVP balik ke awal (belum ada pemenang).</p><p class="fm-askp">Poin di tiap game <b>nggak</b> ikut kehapus, klasemen tetap ngambil poin live dari game. Buat nolin poin, reset di game-nya masing-masing.</p>`,
         "🗑 Ya, reset",
         () => {
           st = { res: null, n: 0 };
@@ -393,7 +435,7 @@
     $("#fmstage").innerHTML = `<div class="fm-grid">${grid
       .map((p, i) => `<div class="fm-c" data-n="${esc(p)}" style="--i:${i}">${av(p)}<b>${esc(p)}</b><small>??? poin</small></div>`)
       .join("")}<span class="fm-spot" aria-hidden="true"></span></div>`;
-    lbl("👑 MENCARI FMVP…", `Poin ${res.games.filter((g) => g.state !== "idle").length} game dijumlahin buat ${PEOPLE.length} orang`);
+    lbl("👑 MENCARI FMVP…", `Poin peringkat ${res.games.filter((g) => g.state !== "idle").length} game dijumlahin buat ${PEOPLE.length} orang`);
     later(() => spin(res), 2600);
   };
   const spin = (res) => {
@@ -441,7 +483,7 @@
       step();
     };
     if (tb.how === "total") {
-      lbl("🔦 SIAPA FMVP-NYA?", "Sorotan jalan… berhentinya di total poin paling tinggi");
+      lbl("🔦 SIAPA FMVP-NYA?", "Sorotan jalan… berhentinya di total poin FMVP paling tinggi");
       return roll(PEOPLE.filter((p) => cell(p)), 3);
     }
     // seri di puncak: tunjukin penentunya satu-satu
@@ -450,7 +492,7 @@
       SEG = 3200;
     dim(tb.tot);
     small(tb.tot, (r) => `${r.t} poin`);
-    lbl("😱 SERI DI PUNCAK!", `<b>${list(ord(tb.tot))}</b> sama-sama <b>${top} poin</b>`);
+    lbl("😱 SERI DI PUNCAK!", `<b>${list(ord(tb.tot))}</b> sama-sama <b>${top} poin FMVP</b>`);
     let t = SEG;
     const stage = (f) => {
       later(f, t);
@@ -507,8 +549,8 @@
           ${av(w.p, "fm-wav")}
           <small>Finalis MVP</small>
           <h2 class="fm-wn">${esc(w.p)}</h2>
-          <div class="fm-wt"><b data-to="${w.t}">${fresh && !RM ? 0 : w.t}</b> <span>total poin</span></div>
-          <div class="fm-brk">${GAMES.map((g, k) => `<span class="${gsUsed[k].state}" style="--i:${k}"><i>${g.e}</i><small>${g.s}</small><b>${w.v[k]}</b></span>`).join("")}</div>
+          <div class="fm-wt"><b data-to="${w.t}">${fresh && !RM ? 0 : w.t}</b> <span>poin FMVP</span></div>
+          <div class="fm-brk">${GAMES.map((g, k) => `<span class="${gsUsed[k].state}" style="--i:${k}" title="${g.n}: ${w.v[k]} poin · peringkat ${N + 1 - w.r[k]}"><i>${g.e}</i><small>${g.s}</small><b>${w.r[k]}</b><small>${gsUsed[k].state === "idle" ? "belum main" : `${w.v[k]} poin`}</small></span>`).join("")}</div>
           <div class="fm-prize"><span>💰</span><b>${PRIZE}</b></div>
           ${tieNote ? `<p class="fm-tie">${tieNote}</p>` : ""}
         </div>
