@@ -11178,28 +11178,3 @@ dialog.tl-pw {
 .fm-v span.idle {
   opacity: 0.5;
 }
-/* contoh tabel di "Cara hitung" */
-.fm-ex {
-  width: 100%;
-  margin: 8px 0 4px;
-  border-collapse: collapse;
-  font-size: 13px;
-  text-align: center;
-}
-.fm-ex th,
-.fm-ex td {
-  padding: 4px 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-.fm-ex th {
-  font-size: 11px;
-  color: var(--mute);
-  font-weight: 800;
-}
-.fm-ex td:first-child,
-.fm-ex th:first-child {
-  text-align: left;
-}
-.fm-ex td b {
-  color: var(--gold);
-}
