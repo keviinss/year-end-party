@@ -948,31 +948,23 @@
       <h3 id="fmrulest">📜 Cara hitung FMVP</h3>
       <ol>
         <li>
-          Di tiap game (<b>Siapa Pintar</b>, <b>Spelling kata</b>, <b>Tebak lagu</b> &amp; <b>Estafet sedotan</b>), semua orang diurutin dari poin di klasemen game itu, terus urutannya diubah jadi
-          <b>poin FMVP</b>: juara 1 = <b>11</b>, peringkat 2 = <b>10</b>, … peringkat terakhir (11) = <b>1</b>.
+          Di tiap game, <b>peringkat</b> kamu jadi poin: juara 1 = <b>11</b>, juara 2 = <b>10</b>, … terakhir = <b>1</b>.
           <table class="fm-ex">
-            <thead><tr><th>Nama</th><th>Poin Tebak lagu</th><th>Peringkat</th><th>Poin FMVP</th></tr></thead>
+            <thead><tr><th>Nama</th><th>Poin game</th><th>Peringkat</th><th>Poin FMVP</th></tr></thead>
             <tbody>
               <tr><td>Rey</td><td>8</td><td>1</td><td><b>11</b></td></tr>
               <tr><td>Andri</td><td>5</td><td>2</td><td><b>10</b></td></tr>
               <tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
-              <tr><td>Kevin</td><td>0</td><td>9</td><td><b>3</b></td></tr>
-              <tr><td>Dendi</td><td>−2</td><td>10</td><td><b>2</b></td></tr>
               <tr><td>Piyik</td><td>−4</td><td>11</td><td><b>1</b></td></tr>
             </tbody>
           </table>
         </li>
-        <li><b>Kenapa pakai peringkat?</b> Biar <b>4 game bobotnya sama</b>: juara 1 Siapa Pintar (poinnya bisa puluhan) &amp; juara 1 Estafet (cuma +1 per ronde) sama-sama dapet 11. Yang menang FMVP = yang <b>konsisten</b> di semua game, bukan yang jago 1 game aja.</li>
-        <li><b>Poin minus</b> nggak bikin poin FMVP minus: yang dipakai cuma urutannya (minus = urutannya di bawah). Mau −2 atau −20, kalau sama-sama paling bawah ya dapet 1.</li>
-        <li><b>Seri</b> di 1 game = sama-sama dapet peringkat paling atas di antara mereka, yang di bawahnya lompat. Contoh 5 orang 1 tim menang = peringkat 1 semua (11), orang berikutnya peringkat 6 (6).</li>
-        <li>Yang <b>nggak ikut main</b> (nggak join Siapa Pintar dari HP) = peringkat paling bawah di game itu. Game yang <b>belum mulai</b> = 0 buat semua.</li>
-        <li>Poin FMVP 4 game dijumlahin (maksimal 44). Paling tinggi = <b>FMVP</b> 👑, dapet <b>Rp200.000</b> 💰.</li>
-        <li>Kalau total poin FMVP <b>seri</b> di puncak, penentunya urut: ① paling sering <b>juara 1</b> 🥇 di game (poin tertinggi di game itu; di game tim, semua yang poinnya tertinggi dihitung juara 1), ② poin asli <b>Siapa Pintar</b> 🧠 lebih tinggi, ③ kalau masih sama juga baru <b>diundi</b> 🎲 (acakan crypto, adil).</li>
-        <li>Klasemen di sini <b>live</b>, tapi pakai <b>mode rahasia</b> 🙈: poin, total &amp; urutannya disembunyiin biar nggak ketauan duluan, baru kebuka pas FMVP diumumin.</li>
-        <li>FMVP bisa dihitung habis 1, 2, 3 atau 4 game. Kalau masih ada game yang belum selesai, muncul <b>peringatan</b> dulu.</li>
-        <li>Pemenang ditentuin &amp; <b>dikunci</b> duluan, baru animasinya jalan. Nutup layar / refresh nggak ngubah hasil.</li>
-        <li><b>🗑 Reset FMVP</b> (password host) ngehapus pemenang &amp; hitungannya, balik ke awal. Poin tiap game nggak ikut kehapus: buat nolin poin, reset di game-nya masing-masing.</li>
-        <li><b>↺ Hitung ulang</b> cuma lewat password host &amp; tercatat (<i>dihitung ke-2, ke-3…</i>) biar semua orang tau.</li>
+        <li>Poin FMVP <b>4 game dijumlah</b>. Paling tinggi = <b>FMVP</b> 👑 <b>Rp200.000</b> 💰</li>
+        <li>Semua game <b>bobotnya sama</b>, jadi yang menang = yang paling <b>konsisten</b>.</li>
+        <li><b>Minus</b> cuma bikin peringkat turun, poin FMVP nggak pernah minus.</li>
+        <li><b>Seri</b> di 1 game = poinnya sama (juara Siapa Pintar yang diundi juga sama-sama <b>11</b>). Nggak ikut main = peringkat paling bawah.</li>
+        <li>Total <b>seri</b>? Penentu: paling sering <b>juara 1</b> 🥇 → poin <b>Siapa Pintar</b> 🧠 → <b>diundi</b> 🎲</li>
+        <li>Klasemen <b>dirahasiain</b> 🙈 sampai FMVP diumumin. Hitung ulang / reset cuma pakai <b>password host</b>.</li>
       </ol>
       <button class="btn" id="fmrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
@@ -1039,14 +1031,12 @@
     <dialog class="tl-rules" id="kzrules" aria-labelledby="kzrulest">
       <h3 id="kzrulest">📜 Aturan main Siapa Pintar</h3>
       <ol>
-        <li>Semua main <b>sendiri-sendiri</b>. Scan QR di monitor, pilih nama, tunggu semua masuk, baru kuis dimulai. <b>Juara 1 dapet uang tunai Rp50.000 💸</b></li>
-        <li><b>50 soal</b> campur kategori (bendera, matematika, IPA, sejarah, kesehatan, dll), diacak tiap game. Matematikanya bisa dihitung di kepala, nggak perlu kertas.</li>
-        <li>Poin: <b>Gampang +1</b>, <b>Sedang +2</b>, <b>Susah +4</b>. Salah <b>−1</b>, nggak jawab <b>0</b>. Jawaban nggak bisa diganti.</li>
-        <li>Soal kebuka <b>barengan</b> di semua HP setelah semua HP siap. Waktunya <b>10 detik</b> per soal, habis itu soal lanjut sendiri.</li>
-        <li><b>Streak 🔥</b>: bener <b>5x beruntun</b>, nama kamu nyala merah + ada apinya di klasemen. Salah / nggak jawab = streak putus.</li>
-        <li>Urutan A/B/C/D <b>beda di tiap HP</b>, jadi nggak bisa nyontek huruf temen 😉</li>
-        <li><b>Jangan pindah tab / aplikasi!</b> Kalau keluar, semua HP dibekukan, monitor kasih tau siapa yang keluar, dan jawaban dia di soal itu <b>hangus</b>.</li>
-        <li>Poin paling kecil di akhir kuis <b>kena hukuman</b> 💄: pakai <b>daster, kerudung &amp; lipstik</b> sampai game #4 selesai, plus wajib <b>story IG</b> (video sambil bilang <i>“Aku kalah game Siapa Pintar”</i>), bukan Close Friends &amp; nggak boleh dihapus, biarin hilang sendiri 24 jam. Kalau seri (juara / yang kalah), diundi 🎲.</li>
+        <li>Main <b>sendiri-sendiri</b> dari HP: scan QR, pilih nama. <b>Juara 1 dapet Rp50.000 💸</b></li>
+        <li><b>50 soal</b>, <b>10 detik</b> per soal. Jawaban nggak bisa diganti.</li>
+        <li>Poin: Gampang <b>+1</b>, Sedang <b>+2</b>, Susah <b>+4</b>. Salah <b>−1</b>, nggak jawab <b>0</b>. Bener 5x beruntun dapet 🔥</li>
+        <li>Pilihan A/B/C/D <b>beda tiap HP</b>, jadi nggak bisa nyontek 😉</li>
+        <li><b>Jangan keluar</b> dari tab / aplikasi! Keluar = jawaban soal itu <b>hangus</b>.</li>
+        <li>Poin paling kecil kena hukuman 💄: <b>daster, kerudung &amp; lipstik</b> sampai game #4 selesai + <b>story IG</b> <i>“Aku kalah game Siapa Pintar”</i> (bukan Close Friends, nggak boleh dihapus). Seri = diundi 🎲</li>
       </ol>
       <button class="btn" id="kzrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
@@ -1065,46 +1055,34 @@
     <dialog class="tl-rules" id="ejrules" aria-labelledby="ejrulest">
       <h3 id="ejrulest">📜 Aturan main Spelling kata</h3>
       <ol>
-        <li>Main <b>11 ronde</b>, 5 lawan 5. Timnya diacak ulang tiap ronde. Semua orang jadi <b>wasit tepat 1x</b> 🧑‍⚖️ dan main <b>10 ronde</b>, jadi poin maksimal semua orang sama.</li>
-        <li>Pemain <b>membelakangi layar</b>. Wasit bacain katanya, tim yang lagi giliran ngeja <b>1 huruf per orang</b> sesuai urutan di layar.</li>
-        <li>Dieja <b>2 putaran</b>: maju dari orang pertama, lalu yang ngomong huruf terakhir <b>langsung mulai lagi</b> dari huruf pertama dengan arah dibalik. Contoh RAWON: R-A-W-O-N, lalu orang ke-5 mulai lagi R, terus balik ke orang pertama.</li>
-        <li>Tiap ronde <b>duel</b>: Tim A &amp; Tim B <b>sama-sama dapet 1 giliran</b>, masing-masing dapet <b>kata baru</b> yang panjangnya mirip. Ronde ganjil Tim A duluan, ronde genap Tim B duluan.</li>
-        <li>Salah huruf, kelewat, keceplosan, atau ngeja di luar giliran = <b>salah (0 poin)</b>. Bener semua = <b>+1 poin</b> buat tiap anggotanya. Dua tim bener? <b>Dua-duanya +1</b>.</li>
-        <li>Dua-duanya salah? <b>Duel diulang</b> pakai kata baru, terus sampai ronde itu ada pemenangnya.</li>
-        <li>Huruf yang lagi dieja <b>disorot di TV</b>, jadi yang nonton bisa ikut ngecek. Wasit bisa pakai <b>1 HP wasit</b> (scan QR di monitor): tombol <b>Lanjut</b> / <b>Benar</b> / <b>Salah</b>.</li>
-        <li>Wasit tekan <b>Lanjut</b> tiap huruf bener. Tombol <b>Benar</b> baru aktif setelah semua huruf dilewati satu-satu.</li>
-        <li>Habis ronde 11, <b>4 poin terendah</b> kena hukuman: muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b> di bibir, terus upload <b>story IG video 30 detik</b> 💄. Videonya <b>direkamin temen</b> yang nggak kena hukuman 🎥. Kalau poinnya seri di batas, yang kena diundi 🎲. Hasil undian langsung dikunci.</li>
-        <li>Jadwal cuma bisa <b>diacak 1x</b>. Mau acak lagi harus <b>↺ Reset ke awal</b> dulu (bisa kapan aja, tap 2x buat konfirmasi). Semua jadwal &amp; poin balik kosong.</li>
-        <li>Selama <b>HP wasit</b> nyambung, semua kendali dari HP dan tombol di monitor <b>dikunci</b> (biar nggak diutak-atik). Ambil alih monitor pakai <b>kode 6 huruf</b> yang tampil di HP wasit (kodenya baru tiap ganti HP).</li>
-        <li>Ejaannya ngikutin <b>KBBI</b> (yang tampil di layar). Salah tap? Pakai <b>↩ Batalin penilaian terakhir</b>.</li>
+        <li><b>11 ronde</b>, 5 lawan 5, tim diacak tiap ronde. Semua kebagian jadi <b>wasit 1x</b> 🧑‍⚖️</li>
+        <li>Pemain <b>membelakangi layar</b>. Wasit bacain kata, tim ngeja <b>1 huruf per orang</b> sesuai urutan di layar. Ejaan ikut <b>KBBI</b>.</li>
+        <li>Dieja <b>2 putaran</b>: orang 1 → 5, lalu langsung balik orang 5 → 1. Contoh RAWON: R-A-W-O-N, R-A-W-O-N.</li>
+        <li>Bener semua = <b>+1</b> per anggota. Salah huruf / kelewat / keceplosan = <b>0</b>.</li>
+        <li>Tiap tim dapet kata sendiri. Dua tim salah? <b>Diulang</b> pakai kata baru.</li>
+        <li><b>4 poin terendah</b> kena hukuman 💄: <b>bedak full &amp; lipstik</b> + <b>story IG video 30 detik</b> (direkamin temen). Seri = diundi 🎲</li>
       </ol>
       <button class="btn" id="ejrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
     <dialog class="tl-rules" id="estrules" aria-labelledby="estrulest">
       <h3 id="estrulest">📜 Aturan main Estafet sedotan</h3>
       <ol>
-        <li>Main <b>11 ronde</b>, 5 lawan 5. Timnya diacak ulang tiap ronde, jadi lawan &amp; kawan ganti-ganti.</li>
-        <li>Tiap ronde ada 1 <b>wasit</b> 🧑‍⚖️. Semua orang kebagian jadi wasit <b>tepat 1x</b> dan main <b>10 ronde</b>, jadi poin maksimal semua orang sama.</li>
-        <li>Pembagian tim dibikin serata mungkin: tiap orang setim sama orang lain <b>minimal 3x, maksimal 5x</b>.</li>
-        <li>Tim yang menang: <b>+1 poin</b> buat tiap anggotanya. Wasit tap tim yang menang di layar.</li>
-        <li>Habis ronde 11, <b>4 poin terendah</b> kena hukuman. Kalau poinnya seri di batas, <b>diundi</b> 🎲.</li>
-        <li>Hukumannya: <b>joget TikTok</b> bareng-bareng 🕺, muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b> di bibir 💄, terus videonya di-upload ke <b>story IG</b> dan nggak boleh dihapus selama <b>24 jam</b> 📱.</li>
-        <li>Lagunya diundi lewat tombol <b>💃 Pilih Dance</b> dari 4 dance: <b>Negoro Angin</b>, <b>Onty Holic</b>, <b>Dame Tu Cosita</b>, <b>Astaga Becanda</b>. Begitu kepilih, lagunya langsung muter sampai habis. Dance-nya boleh <b>diacak ulang 1x</b> aja (dari 3 dance lainnya), habis itu dikunci.</li>
-        <li>Biar adil: hasil ronde cuma bisa diubah buat ronde terakhir, dan setelah hukuman diumumkan semua hasil <b>dikunci</b>.</li>
-        <li>Bisa pakai <b>📱 HP wasit</b>: 1 HP scan QR, dioper ke wasit tiap ronde. Dari HP wasit tap tim yang menang, umumkan hukuman &amp; pilih dance. Selama HP nyambung, tombol monitor dikunci (ambil alih pakai kode di HP).</li>
-        <li>Jadwal cuma bisa <b>diacak 1x</b>. Mau acak lagi harus <b>↺ Reset ke awal</b> dulu (bisa kapan aja, tap 2x buat konfirmasi). Semua jadwal &amp; poin balik kosong.</li>
+        <li><b>11 ronde</b>, 5 lawan 5, tim diacak tiap ronde. Semua kebagian jadi <b>wasit 1x</b> 🧑‍⚖️</li>
+        <li>Tim menang = <b>+1</b> per anggota.</li>
+        <li><b>4 poin terendah</b> kena hukuman. Seri = diundi 🎲</li>
+        <li>Hukuman: <b>joget TikTok</b> bareng 🕺 + <b>bedak full &amp; lipstik</b> 💄 + <b>story IG</b> 24 jam 📱</li>
+        <li>Lagu dance diundi dari 4: <b>Negoro Angin</b>, <b>Onty Holic</b>, <b>Dame Tu Cosita</b>, <b>Astaga Becanda</b>. Boleh diacak ulang <b>1x</b>.</li>
       </ol>
       <button class="btn" id="estrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
     <dialog class="tl-rules" id="tlrules" aria-labelledby="tlrulest">
       <h3 id="tlrulest">📜 Aturan main Tebak lagu</h3>
       <ol>
-        <li>Semua 11 orang ikut, main sendiri-sendiri. <b>Juara 1 dapet uang tunai Rp50.000 💸</b></li>
-        <li>Klik <b>Lagu berikutnya</b> → hitung mundur <b>3 detik</b> → lagu muter mulai dari menit <b>0:30</b>. Lagunya gantian Indo – barat – Indo – barat.</li>
-        <li>Tau judulnya? Tap <b>✋</b> di HP (baru bisa setelah lagunya kedengeran). Yang paling duluan dapet <b>10 detik</b> buat jawab, lagu dijeda, HP yang lain kekunci. Kalau tap-nya barengan banget (selisih di bawah 0,025 detik), diundi 🎲.</li>
+        <li>Main <b>sendiri-sendiri</b>. <b>Juara 1 dapet Rp50.000 💸</b></li>
+        <li>Tau lagunya? Tap <b>✋</b> di HP. Paling cepet dapet <b>10 detik</b> buat jawab.</li>
         <li>Poin: judul + penyanyi <b>+2</b>, judul aja <b>+1</b>, penyanyi aja <b>0</b>, salah / diem <b>−1</b>.</li>
-        <li>Tiap orang cuma boleh jawab <b>sekali per lagu</b>. Kalau salah, lagu lanjut muter dan yang lain boleh rebutan. Kalau udah ada yang <b>bener</b>, lagu ditutup &amp; jawabannya dibuka.</li>
-        <li>Poin paling kecil di akhir game kena hukuman: <b>cosplay tuyul</b> pakai <b>pampers</b>, muka di-<b>bedakin full</b> &amp; pakai <b>lipstik</b>, terus upload <b>story IG video 30 detik</b> 👶 (kalau seri, diundi).</li>
+        <li>Jawab cuma <b>1x per lagu</b>. Kalau salah, yang lain boleh rebutan.</li>
+        <li>Poin paling kecil kena hukuman 👶: <b>cosplay tuyul</b> (pampers) + <b>bedak full &amp; lipstik</b> + <b>story IG video 30 detik</b>. Seri = diundi 🎲</li>
       </ol>
       <button class="btn" id="tlrulesx" type="button">Siap, paham! 👍</button>
     </dialog>
