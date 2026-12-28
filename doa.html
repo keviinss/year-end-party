@@ -156,6 +156,17 @@
       textarea:focus {
         outline: 3px solid rgba(255, 179, 199, 0.55);
       }
+      .note {
+        width: 100%;
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px dashed rgba(255, 255, 255, 0.25);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--mute);
+      }
       .row {
         width: 100%;
         display: flex;
@@ -317,7 +328,9 @@
           draft = me.text || "",
           view = "", // "" otomatis | "write" | "pw"
           pwErr = false,
-          sendT = 0;
+          sendT = 0,
+          monOn = false, // monitor (laptop) lagi online?
+          boxed = new Set(); // server yang udah dititipin doa (kotak surat) di sesi ini
         const conn = (t, c) => {
           const el = $("#conn");
           el.textContent = t;
@@ -346,10 +359,17 @@
           }
           // udah kirim (atau lagi ngirim): tampilin doanya sendiri
           if (me.sent && view !== "write" && view !== "pw") {
-            const ok = me.done || acked();
-            v.innerHTML = `<div class="big">${ok ? "🙏" : '<span class="spin">⏳</span>'}</div>
-              <h1>${ok ? "Doa kamu udah <em>sampai</em>" : "Lagi ngirim…"}</h1>
-              <p>${ok ? "Tersegel &amp; anonim di layar. Kebuka bareng-bareng pas <b>1 Jan 2027 · 00.00</b>. Aamiin 🤲" : "Jangan tutup halaman ini dulu ya, nunggu monitor nerima."}</p>
+            const ok = me.done || acked(),
+              titip = !ok && me.boxed;
+            v.innerHTML = `<div class="big">${ok ? "🙏" : titip ? "📮" : '<span class="spin">⏳</span>'}</div>
+              <h1>${ok ? "Doa kamu udah <em>sampai</em>" : titip ? "Doa kamu udah <em>dititipin</em>" : "Lagi ngirim…"}</h1>
+              <p>${
+                ok
+                  ? "Tersegel &amp; anonim di layar. Kebuka bareng-bareng pas <b>1 Jan 2027 · 00.00</b>. Aamiin 🤲"
+                  : titip
+                    ? "Monitor lagi offline. Doa kamu disimpan aman (terkunci) &amp; <b>masuk otomatis pas monitor nyala</b>. Halaman ini boleh ditutup kok 🤲"
+                    : "Jangan tutup halaman ini dulu ya, nunggu server nerima."
+              }</p>
               <div class="mine">${esc(me.text)}<small>— doa kamu, cuma kelihatan di HP ini</small></div>
               ${ok ? `<button type="button" class="link" id="again">Mau ganti doa? (minta Kevin)</button>` : ""}`;
             return;
@@ -393,6 +413,7 @@
           v.innerHTML = `<p>Halo <b>${esc(me.who)}</b> 👋 ${me.re ? "" : `<button type="button" class="link" id="notme">bukan kamu?</button>`}</p>
             <div class="prompt">✍️ Tuliskan doa terbaik kamu di 2027, agar didengar oleh Sang Maha Pencipta dan terkabul 🙏</div>
             <textarea id="txt" maxlength="${MAX()}" placeholder="Ya Allah / Ya Tuhan, di 2027 aku pengen…" aria-label="Doa kamu buat 2027">${esc(draft)}</textarea>
+            ${monOn ? "" : `<p class="note">📮 Monitor lagi offline, nggak apa-apa. Doanya nanti dititipin &amp; masuk otomatis pas monitor nyala.</p>`}
             <div class="row"><span>🔒 Anonim · cuma bisa kirim 1x</span><span id="cnt">${n}/${MAX()}</span></div>
             <button type="button" class="btn" id="send"${draft.trim() ? "" : " disabled"}>🙏 Kirim doa</button>`;
         };
@@ -427,13 +448,34 @@
             try {
               const box = await seal(me.text, state.key);
               const body = JSON.stringify({ who: me.who, tok: me.tok, re: !!me.re, ...box });
-              mqs.forEach((c) => c.connected && c.publish(T("send"), body, { qos: 1 }));
+              // kotak surat (retained): disimpan server sampai monitor ngambil, jadi laptop nggak harus nyala.
+              // Sekali per server per sesi; dikosongin lagi sama monitor habis diambil
+              mqs.forEach((c) => {
+                if (!c.connected || boxed.has(c)) return;
+                boxed.add(c);
+                c.publish(T("box/" + myK), body, { retain: true, qos: 1 }, (err) => {
+                  if (err) return boxed.delete(c);
+                  if (!me.boxed) {
+                    me.boxed = true;
+                    saveMe();
+                    if (!me.done && document.activeElement?.id !== "txt") draw();
+                  }
+                });
+              });
+              // monitor online: kirim langsung juga, diulang sampai ada tanda terima
+              if (monOn) mqs.forEach((c) => c.connected && c.publish(T("send"), body, { qos: 1 }));
             } catch (e) {}
           }
           sendT = setTimeout(push, 4000);
         };
 
         const onMsg = (topic, buf) => {
+          if (topic === T("mon")) {
+            const was = monOn;
+            monOn = buf.toString() === "1";
+            if (was !== monOn && document.activeElement?.id !== "txt") draw();
+            return;
+          }
           if (topic !== T("state")) return;
           let m;
           try {
@@ -459,11 +501,14 @@
           mqs = BROKERS.map((br) => {
             const c = mqtt.connect(br.url, { clientId: cid, username: br.username, password: br.password, reconnectPeriod: 3000, connectTimeout: 20000 });
             c.on("connect", () => {
-              c.subscribe([T("state")], { qos: 1 });
+              c.subscribe([T("state"), T("mon")], { qos: 1 });
               conn("Online", "ok");
               if (me.sent && !me.done) push();
             });
-            c.on("offline", () => !mqs.some((x) => x.connected) && conn("Offline", "bad"));
+            c.on("offline", () => {
+              boxed.delete(c); // nyambung lagi: titip ulang ke server ini (bisa aja servernya sempat restart)
+              !mqs.some((x) => x.connected) && conn("Offline", "bad");
+            });
             c.on("error", () => {});
             c.on("message", onMsg);
             return c;
@@ -528,6 +573,8 @@
           me.text = t;
           me.sent = true;
           me.done = false;
+          me.boxed = false;
+          boxed.clear();
           view = "";
           saveMe();
           draw();

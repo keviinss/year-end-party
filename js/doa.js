@@ -282,22 +282,26 @@
       sc.onerror = no;
       document.head.append(sc);
     });
+  // isi "state" (retained di server): tetap ada walau laptop mati, jadi HP tetap bisa nulis & ngunci doanya.
+  // live = room dibuka host. Monitor online / nggak dikabarin terpisah lewat topik "mon".
+  const stateBody = (live) =>
+    JSON.stringify({
+      live: live && !!pubJwk,
+      people: PEOPLE,
+      who: st.who,
+      // tanda terima: sidik jari (token HP + isi doa), bukan nama. Ikut isi doa biar pas ganti doa,
+      // HP tau doa yang BARU udah nyampe
+      acks: st.list.map((d) => fp(d.k + "|" + d.t)),
+      key: pubJwk,
+      open: isOpen(),
+      max: MAX,
+      at: Date.now(),
+    });
   const pub = () => {
     if (!mqs.some((c) => c.connected) || pubT) return;
     pubT = setTimeout(() => {
       pubT = 0;
-      const body = JSON.stringify({
-        live: on && !!pubJwk,
-        people: PEOPLE,
-        who: st.who,
-        // tanda terima: sidik jari (token HP + isi doa), bukan nama. Ikut isi doa biar pas ganti doa,
-        // HP tau doa yang BARU udah nyampe
-        acks: st.list.map((d) => fp(d.k + "|" + d.t)),
-        key: pubJwk,
-        open: isOpen(),
-        max: MAX,
-        at: Date.now(),
-      });
+      const body = stateBody(on);
       mqs.forEach((c) => c.connected && c.publish(TP("state"), body, { retain: true, qos: 1 }));
     }, 250);
   };
@@ -340,10 +344,13 @@
         password: b.password,
         reconnectPeriod: 3000,
         connectTimeout: 20000,
-        will: { topic: TP("state"), payload: JSON.stringify({ live: false, people: PEOPLE, who: [] }), retain: true, qos: 1 },
+        // laptop mati / tab ketutup: cuma kabar "monitor offline", state (kunci, daftar nama) tetap di server
+        will: { topic: TP("mon"), payload: "0", retain: true, qos: 1 },
       });
       c.on("connect", () => {
-        c.subscribe([TP("send"), TP("hello")], { qos: 1 });
+        // box/+ = kotak surat: doa yang dititipin HP pas laptop lagi mati, diambil di sini
+        c.subscribe([TP("send"), TP("hello"), TP("box/+")], { qos: 1 });
+        c.publish(TP("mon"), "1", { retain: true, qos: 1 });
         pub();
         drawRoom();
       });
@@ -356,12 +363,30 @@
   };
   const disconnect = () => {
     mqs.forEach((c) => {
-      if (c.connected) c.publish(TP("state"), JSON.stringify({ live: false, people: PEOPLE, who: st.who }), { retain: true, qos: 1 });
+      if (c.connected) {
+        c.publish(TP("state"), stateBody(false), { retain: true, qos: 1 });
+        c.publish(TP("mon"), "0", { retain: true, qos: 1 });
+      }
       setTimeout(() => c.end(false), 300);
     });
     mqs = [];
   };
+  // kotak surat dikosongin di semua server (doanya udah disimpan di laptop / emang nggak valid)
+  const clearBox = (topic) => mqs.forEach((c) => c.connected && c.publish(topic, "", { retain: true, qos: 1 }));
   const onMsg = async (topic, buf) => {
+    const box = topic.startsWith(TP("box/"));
+    if (box) {
+      if (!buf.length) return; // kotak udah kosong
+      try {
+        await take(topic, buf, true);
+      } finally {
+        clearBox(topic);
+      }
+      return;
+    }
+    return take(topic, buf, false);
+  };
+  const take = async (topic, buf, box) => {
     let m;
     try {
       m = JSON.parse(buf.toString());
@@ -370,8 +395,9 @@
     }
     if (!m || typeof m !== "object") return;
     if (topic === TP("hello")) return pub();
-    if (topic !== TP("send")) return;
+    if (topic !== TP("send") && !box) return;
     if (!PEOPLE.includes(m.who) || typeof m.tok !== "string" || m.tok.length < 8 || m.tok.length > 64) return;
+    if (box && topic !== TP("box/" + fp(m.tok))) return; // kotak cuma boleh diisi HP pemiliknya
     if (!m.epk || typeof m.iv !== "string" || typeof m.ct !== "string" || m.ct.length > 4000) return;
     let text;
     try {
