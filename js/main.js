@@ -612,8 +612,9 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     }
   }
   // "Siapa yang paling...?": sorotan muter di kartu peserta, lalu berhenti di satu orang
+  let ALLQS = [];
   {
-    const QS = [
+    const QS = (ALLQS = [
       "Siapa yang paling lama mandi?",
       "Siapa yang paling susah dibangunin?",
       "Siapa yang paling banyak makan BBQ?",
@@ -626,7 +627,7 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
       "Siapa yang paling ribet packing?",
       "Siapa yang paling nggak kuat dingin?",
       "Siapa yang paling rajin nyuci piring?",
-    ];
+    ]);
     let qi = (Math.random() * QS.length) | 0,
       busyM = false;
     const cards = [...document.querySelectorAll("#ppl .p")],
@@ -1567,6 +1568,8 @@ b.classList.remove("jump");s.classList.remove("show");void b.getBBox();b.classLi
     NY,
     END,
     GAMES: GAMES.map((g) => g[0]),
+    MENU,
+    QS: ALLQS,
     face,
     NCOL,
     burst: (x, y, n, s) => burst(x, y, n, s),

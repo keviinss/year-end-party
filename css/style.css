@@ -10730,3 +10730,420 @@ dialog.tl-pw {
     font-size: min(1em, 6.9cqi);
   }
 }
+
+/* ===================== Mode TV: lebih hidup ===================== */
+/* pemandangan villa jadi latar, kartu sampai bawah */
+.tvo {
+  padding-top: clamp(10px, 2.2vh, 60px) !important;
+  padding-bottom: max(14px, 3vh) !important;
+}
+.tvo .tv-grid {
+  gap: max(8px, 1.5vh) !important;
+}
+.tvo .tv-grid {
+  position: relative;
+  z-index: 2;
+}
+.tvo .tv-clock {
+  font-size: min(17vw, 23vh) !important;
+  line-height: 0.95;
+}
+.tvo .tv-now b {
+  font-size: min(4vw, 4.6vh) !important;
+}
+.tvo .tv-now,
+.tvo .tv-next,
+.tvo .tv-wx {
+  padding-top: max(10px, 1.9vh) !important;
+  padding-bottom: max(10px, 1.9vh) !important;
+}
+.tvo .tv-now,
+.tvo .tv-next,
+.tvo .tv-wx,
+.tv-tl {
+  background: rgba(8, 14, 24, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* timeline acara hari ini */
+.tv-tl {
+  border: 1px solid var(--line);
+  border-radius: max(11px, 2.2vh);
+  padding: max(8px, 1.6vh) max(11px, 2.2vh);
+  display: grid;
+  gap: max(5px, 1vh);
+  min-width: 0;
+}
+.tv-tl[hidden] {
+  display: none;
+}
+.tv-tl > small {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: max(11px, min(1.3vw, 1.6vh));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tv-tl ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: max(5px, 0.8vw);
+  min-width: 0;
+}
+.tv-tl li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: max(5px, 1vh) max(6px, 1vw) max(6px, 1.2vh);
+  border-radius: max(7px, 1.4vh);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition:
+    opacity 0.4s,
+    background 0.4s;
+}
+.tv-tl time {
+  font: 400 max(12px, min(1.4vw, 1.9vh)) "Dela Gothic One", sans-serif;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.tv-tl b {
+  font-size: max(11px, min(1.2vw, 1.7vh));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tv-tl li i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: var(--p, 0%);
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  transition: width 1s linear;
+}
+.tv-tl li.past {
+  opacity: 0.4;
+}
+.tv-tl li.past time {
+  color: #9ad1a8;
+}
+.tv-tl li.now {
+  background: rgba(255, 209, 102, 0.16);
+  border-color: var(--gold);
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.25);
+  flex-grow: 1.5;
+}
+.tv-tl li.now::before {
+  content: "SEKARANG";
+  position: absolute;
+  top: max(4px, 0.8vh);
+  right: max(5px, 0.9vw);
+  font-size: max(9px, min(0.8vw, 1.1vh));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #10231c;
+  background: var(--gold);
+  padding: 1px 6px;
+  border-radius: 99px;
+  animation: tvblink 1.6s steps(2, jump-none) infinite;
+}
+.tv-tl li.up {
+  border-color: rgba(255, 122, 69, 0.6);
+}
+.tv-tl li.up::before {
+  content: "NEXT";
+  position: absolute;
+  top: max(4px, 0.8vh);
+  right: max(5px, 0.9vw);
+  font-size: max(9px, min(0.8vw, 1.1vh));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: var(--ember);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+/* kartu yang ganti-ganti */
+.tv-rot {
+  position: relative;
+  display: grid !important;
+  overflow: hidden;
+}
+.tvr-s {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.tvr-s.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.tvr-s > small {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: max(12px, min(1.3vw, 1.6vh));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tv-next.soon .tvr-s > small {
+  color: var(--ember);
+}
+.tvr-dots {
+  position: absolute;
+  right: max(11px, 2vh);
+  top: max(9px, 1.8vh);
+  display: flex;
+  gap: 6px;
+}
+.tvr-dots i {
+  position: relative;
+  width: max(11px, 2.2vh);
+  height: max(4px, 0.4vh);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.tvr-dots i.on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform-origin: left;
+  animation: tvdot var(--t) linear forwards;
+}
+@keyframes tvdot {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* menu */
+.tvm-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(4px, 0.8vh);
+  margin-top: 4px;
+}
+.tvm-items span {
+  padding: max(4px, 0.6vh) max(7px, 1.2vh);
+  border-radius: 99px;
+  background: rgba(95, 184, 120, 0.16);
+  border: 1px solid rgba(95, 184, 120, 0.45);
+  font-weight: 700;
+  font-size: max(12px, min(1.4vw, 2vh));
+  animation: tvpop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 90ms + 0.2s);
+}
+@keyframes tvpop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* siapa yang paling */
+.tvq {
+  font-size: max(16px, min(2.4vw, 3.6vh));
+  line-height: 1.2;
+}
+.tvq-pick {
+  display: flex;
+  align-items: center;
+  gap: max(6px, 1.2vh);
+  margin-top: 4px;
+}
+.tvq-pick .av {
+  width: max(34px, min(4.4vw, 6vh));
+  height: max(34px, min(4.4vw, 6vh));
+  font-size: max(14px, min(1.8vw, 2.6vh));
+}
+.tvq-pick b {
+  font: 400 max(18px, min(2.6vw, 3.8vh)) "Dela Gothic One", sans-serif;
+}
+.tvq-pick.got .av {
+  box-shadow: 0 0 0 3px var(--gold), 0 0 26px rgba(255, 209, 102, 0.6);
+  animation: tvpop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.tvq-pick.got b {
+  color: var(--gold);
+  animation: tvpop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.tvq-pick.spin .av {
+  filter: blur(1px);
+}
+/* status 4 game */
+.tvg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: max(4px, 0.8vh);
+  margin: 4px 0 2px;
+}
+.tvg span {
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  padding: max(4px, 0.8vh) max(5px, 0.9vw);
+  border-radius: max(6px, 1.2vh);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 0;
+  animation: tvpop 0.5s ease backwards;
+  animation-delay: calc(var(--i) * 80ms);
+}
+.tvg i {
+  font-style: normal;
+  font-size: max(16px, min(2vw, 2.8vh));
+}
+.tvg b {
+  font-size: max(11px, min(1.2vw, 1.7vh));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.tvg small {
+  font-size: max(10px, min(1vw, 1.4vh));
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.tvg span.run {
+  border-color: rgba(255, 111, 111, 0.55);
+}
+.tvg span.run small {
+  color: #ffb0a0;
+}
+.tvg span.done {
+  border-color: rgba(95, 184, 120, 0.55);
+  background: rgba(95, 184, 120, 0.1);
+}
+.tvg span.done small {
+  color: #9ad1a8;
+}
+/* doa */
+.tvd-faces {
+  display: flex;
+  gap: max(4px, 0.6vh);
+  flex-wrap: wrap;
+  margin: 4px 0 2px;
+}
+.tvd-faces .av {
+  width: max(26px, min(3vw, 4.2vh));
+  height: max(26px, min(3vw, 4.2vh));
+  font-size: max(11px, min(1.3vw, 1.8vh));
+  opacity: 0.3;
+  filter: grayscale(0.8);
+  transition:
+    opacity 0.4s,
+    filter 0.4s;
+}
+.tvd-faces .ok .av {
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 0 0 2px #5fb878;
+}
+/* pemandangan villa di bawah */
+.tv-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(120px, min(31vh, 22vw));
+  z-index: 1;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 22%);
+  mask: linear-gradient(transparent, #000 22%);
+}
+.tv-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tv-walk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: min(1.5vh, 1vw);
+  height: 10vh;
+}
+.tvw {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  animation: tvwalk var(--d) linear infinite;
+  animation-delay: var(--dl);
+}
+.tvw.back {
+  animation-direction: reverse;
+  bottom: min(4.2vh, 3vw);
+  z-index: 1;
+}
+.tvw:not(.back) {
+  z-index: 2;
+}
+.tvw.back .av {
+  width: max(26px, min(4.6vh, 3.2vw));
+  height: max(26px, min(4.6vh, 3.2vw));
+}
+.tvw .av {
+  width: max(30px, min(5.4vh, 3.8vw));
+  height: max(30px, min(5.4vh, 3.8vw));
+  font-size: max(13px, min(2.3vh, 1.6vw));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+  animation: tvbob var(--b) ease-in-out infinite alternate;
+}
+.tvw small {
+  font-size: max(9px, min(1.25vh, 0.9vw));
+  font-weight: 800;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(8, 14, 24, 0.6);
+  white-space: nowrap;
+}
+@keyframes tvwalk {
+  from {
+    transform: translateX(-8vw);
+  }
+  to {
+    transform: translateX(104vw);
+  }
+}
+@keyframes tvbob {
+  from {
+    transform: translateY(0) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-0.9vh) rotate(6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tvw,
+  .tvw .av,
+  .tv-tl li.now::before,
+  .tvr-dots i.on::after {
+    animation: none !important;
+  }
+}
+/* tombol tes hitung mundur disembunyiin (hitung mundur asli muncul otomatis) */
+.tvo .tv-test {
+  display: none !important;
+}

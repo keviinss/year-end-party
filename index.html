@@ -834,12 +834,40 @@
           <span id="tvnowt"></span>
           <div class="tv-bar"><i id="tvbar"></i></div>
         </div>
+        <div class="tv-tl" id="tvtl" hidden>
+          <small id="tvtld">Hari ini</small>
+          <ol id="tvtll"></ol>
+        </div>
         <div class="tv-row">
-          <div class="tv-next" id="tvnext">
-            <small id="tvnxl">Next up</small>
-            <div class="tvn-main"><time id="tvnxt">–</time><b id="tvnxn">–</b></div>
-            <span class="tvn-cd" id="tvnxc"></span>
-            <span class="tvn-later" id="tvnxa"></span>
+          <div class="tv-next tv-rot" id="tvnext">
+            <div class="tvr-s on" data-k="next">
+              <small id="tvnxl">Next up</small>
+              <div class="tvn-main"><time id="tvnxt">–</time><b id="tvnxn">–</b></div>
+              <span class="tvn-cd" id="tvnxc"></span>
+              <span class="tvn-later" id="tvnxa"></span>
+            </div>
+            <div class="tvr-s" data-k="menu">
+              <small>🍽️ Menu makan berikutnya</small>
+              <div class="tvn-main"><time id="tvmt">–</time><b id="tvmn">–</b></div>
+              <div class="tvm-items" id="tvmi"></div>
+            </div>
+            <div class="tvr-s" data-k="q">
+              <small>🎯 Siapa yang paling…?</small>
+              <b class="tvq" id="tvq">–</b>
+              <div class="tvq-pick" id="tvqp"></div>
+            </div>
+            <div class="tvr-s" data-k="game">
+              <small>🎮 Fun game · rebutan FMVP Rp200rb 👑</small>
+              <div class="tvg" id="tvg"></div>
+              <span class="tvn-later" id="tvgt"></span>
+            </div>
+            <div class="tvr-s" data-k="doa">
+              <small>🙏 Doa 2027</small>
+              <div class="tvn-main"><b id="tvdn">–</b></div>
+              <div class="tvd-faces" id="tvdf"></div>
+              <span class="tvn-later" id="tvdt"></span>
+            </div>
+            <div class="tvr-dots" id="tvdots" aria-hidden="true"></div>
           </div>
           <div class="tv-wx" id="tvwx">
             <small>Cuaca Megamendung</small>
@@ -849,6 +877,7 @@
           </div>
         </div>
       </div>
+      <div class="tv-scene" id="tvscene" aria-hidden="true"></div>
     </div>
 
     <div class="ovl nyo" id="nyo" role="dialog" aria-modal="true" aria-label="Hitung mundur tahun baru" hidden>

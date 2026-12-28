@@ -4,6 +4,11 @@
   const Y = window.YEP;
   if (!Y) return;
   const { $, esc, store, DAYS, START, NY, END, GAMES } = Y;
+  const PEOPLE = Y.PEOPLE || [],
+    face = Y.face,
+    NCOL = Y.NCOL || 11,
+    MENU = Y.MENU || {},
+    QS = Y.QS || [];
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pad = (n) => String(n).padStart(2, "0");
   // jam WIB (UTC+7) apa pun zona waktu HP-nya
@@ -465,6 +470,169 @@
       $("#tvnxa").textContent = "";
     }
     if (now - wxAt > 15 * 6e4) loadWx(now);
+    tvTl(now);
+    tvRot(now);
+  };
+
+  // ---------- mode TV: timeline acara hari ini ----------
+  // sebelum berangkat: rundown hari pertama. Pas acara: hari yang lagi jalan. Udahan: disembunyiin
+  let tlSig = "";
+  const tvTl = (now) => {
+    const box = $("#tvtl");
+    if (now >= END) return (box.hidden = true);
+    const ref = EVS.find((e) => now < e.f) || EVS[EVS.length - 1],
+      D = DAYS.find((d) => d.n === ref.day),
+      list = EVS.filter((e) => e.day === D.n),
+      st = (e) => (now >= e.f ? "past" : now >= e.s ? "now" : "next"),
+      firstNext = list.find((e) => now < e.s),
+      sig = D.n + list.map(st).join() + (firstNext ? firstNext.s : "");
+    box.hidden = false;
+    if (sig !== tlSig) {
+      tlSig = sig;
+      $("#tvtld").textContent = now < START ? `Hari H · ${D.n}, ${D.d}` : `Hari ini · ${D.n}, ${D.d}`;
+      $("#tvtll").innerHTML = list
+        .map((e) => {
+          const k = st(e),
+            up = e === firstNext;
+          return `<li class="${k}${up ? " up" : ""}"><time>${k === "past" ? "✓ " : ""}${fmtT(e.s)}</time><b>${esc(e.n)}</b><i></i></li>`;
+        })
+        .join("");
+    }
+    // bar progres acara yang lagi jalan
+    $("#tvtll")
+      .querySelectorAll("li.now")
+      .forEach((li) => {
+        const e = list[[...li.parentNode.children].indexOf(li)];
+        li.style.setProperty("--p", Math.max(0, Math.min(1, (now - e.s) / (e.f - e.s))) * 100 + "%");
+      });
+  };
+
+  // ---------- mode TV: kartu yang ganti-ganti sendiri ----------
+  const ROT_MS = 12000,
+    TVG = [
+      ["kz", "🧠", "Siapa Pintar"],
+      ["ej", "🔤", "Spelling kata"],
+      ["tl", "🎵", "Tebak lagu"],
+      ["es", "🥤", "Estafet sedotan"],
+    ];
+  const av = (n, cls = "") => {
+    const i = PEOPLE.indexOf(n);
+    return `<span class="av ${cls} col-${i % NCOL}">${face ? face(i) : ""}</span>`;
+  };
+  let rotK = "next",
+    rotAt = 0,
+    qTimer = 0;
+  const menuNext = (now) => EVS.find((e) => /^MBG/.test(e.tag || "") && now < e.f && MENU[e.tag]);
+  const slides = (now) => {
+    const k = ["next"];
+    if (menuNext(now)) k.push("menu");
+    if (QS.length && PEOPLE.length) k.push("q");
+    if (now < END) k.push("game");
+    if (now < NY + 36e5) k.push("doa");
+    return k;
+  };
+  // isi tiap kartu (diisi pas kartunya mau muncul)
+  const fill = {
+    menu(now) {
+      const e = menuNext(now),
+        q = wibParts(e.s),
+        lagi = now >= e.s;
+      $("#tvmt").textContent = lagi ? "Sekarang" : fmtT(e.s);
+      $("#tvmn").textContent = `${e.tag} · ${e.n}${lagi || e.s - now < 864e5 ? "" : ` (${HARI[q.d.getUTCDay()]})`}`;
+      $("#tvmi").innerHTML = MENU[e.tag].map((m, i) => `<span style="--i:${i}">${esc(m)}</span>`).join("");
+    },
+    q() {
+      clearTimeout(qTimer);
+      const q = QS[(Math.random() * QS.length) | 0],
+        who = PEOPLE[(Math.random() * PEOPLE.length) | 0],
+        box = $("#tvqp");
+      $("#tvq").textContent = q;
+      // wajah muter dulu, terus berhenti di satu orang
+      let k = 0;
+      const steps = RM ? 0 : 14;
+      const spin = () => {
+        const n = k < steps ? PEOPLE[(Math.random() * PEOPLE.length) | 0] : who;
+        box.className = "tvq-pick" + (k < steps ? " spin" : " got");
+        box.innerHTML = `${av(n)}<b>${k < steps ? "…" : "👉 " + esc(n) + "!"}</b>`;
+        if (k++ < steps) qTimer = setTimeout(spin, 90 + k * 18);
+      };
+      spin();
+    },
+    game() {
+      let on = 0,
+        done = 0;
+      const html = TVG.map(([id, e, n], i) => {
+        let s = null;
+        try {
+          s = window.YEPScores?.[id]?.() || null;
+        } catch (err) {}
+        const state = s?.state || "idle";
+        if (state === "done") done++;
+        if (state === "run") on++;
+        const info = state === "done" ? "✓ Selesai" : state === "run" ? "🔴 " + esc(s.info || "Lagi main") : "Belum mulai";
+        return `<span class="${state}" style="--i:${i}"><i>${e}</i><b>${n}</b><small>${info}</small></span>`;
+      }).join("");
+      if ($("#tvg").dataset.h !== html) {
+        $("#tvg").dataset.h = html;
+        $("#tvg").innerHTML = html;
+      }
+      const fm = store.get("yep-fmvp", null)?.res;
+      $("#tvgt").textContent = fm?.win
+        ? `👑 FMVP: ${fm.win}!`
+        : done === 4
+          ? "Semua game selesai · tinggal umumin FMVP 👑"
+          : on
+            ? "Lagi seru-serunya! Poin dijumlahin buat FMVP"
+            : "Jum'at 19.00 · total poin tertinggi dapet Rp200.000";
+    },
+    doa(now) {
+      const d = store.get("yep-doa", null),
+        who = Array.isArray(d?.who) ? d.who.filter((n) => PEOPLE.includes(n)) : [];
+      if (now >= NY) {
+        $("#tvdn").textContent = "Doa 2027 udah kebuka 🎉";
+        $("#tvdt").textContent = `${who.length} doa dari ${PEOPLE.length} orang · semoga terkabul semua 🤲`;
+      } else {
+        $("#tvdn").textContent = `${who.length}/${PEOPLE.length} udah kirim doa`;
+        $("#tvdt").textContent = who.length === PEOPLE.length ? "Lengkap! Kebuka bareng 1 Jan 2027 · 00.00 🎆" : "Tulis dari HP masing-masing · kebuka 1 Jan 2027 · 00.00";
+      }
+      $("#tvdf").innerHTML = PEOPLE.map((n) => `<span class="${who.includes(n) ? "ok" : ""}" title="${esc(n)}">${av(n)}</span>`).join("");
+    },
+  };
+  const showSlide = (k, now) => {
+    if (fill[k]) fill[k](now);
+    rotK = k;
+    rotAt = now;
+    $("#tvnext")
+      .querySelectorAll(".tvr-s")
+      .forEach((el) => el.classList.toggle("on", el.dataset.k === k));
+  };
+  const tvRot = (now) => {
+    const ks = slides(now),
+      soon = $("#tvnext").classList.contains("soon");
+    // acara berikutnya udah mepet (≤5 menit): kunci di Next up
+    if (soon && rotK !== "next") showSlide("next", now);
+    else if (!soon && (now - rotAt >= ROT_MS || !ks.includes(rotK))) showSlide(ks[(ks.indexOf(rotK) + 1) % ks.length], now);
+    else if (rotK === "game") fill.game(now); // status game ikut live
+    const dots = ks.map((k) => `<i class="${k === rotK && !soon ? "on" : ""}" style="--t:${ROT_MS}ms"></i>`).join("") + rotAt;
+    if ($("#tvdots").dataset.h !== dots) {
+      $("#tvdots").dataset.h = dots;
+      $("#tvdots").innerHTML = dots.slice(0, dots.lastIndexOf(">") + 1);
+    }
+  };
+
+  // ---------- mode TV: pemandangan villa di belakang ----------
+  let sceneMade = false;
+  const makeScene = () => {
+    if (sceneMade) return;
+    const src = document.querySelector(".hero svg.scene"),
+      box = $("#tvscene");
+    if (!src || !box) return;
+    sceneMade = true;
+    const svg = src.cloneNode(true);
+    svg.removeAttribute("class");
+    svg.querySelectorAll("[id]").forEach((el) => el.tagName !== "linearGradient" && el.tagName !== "radialGradient" && el.removeAttribute("id"));
+    svg.querySelectorAll(".fw").forEach((el) => el.remove());
+    box.appendChild(svg);
   };
   // cuaca live Megamendung (Open-Meteo, tanpa API key)
   const WXC = [
@@ -504,6 +672,10 @@
       });
   };
   const openTv = () => {
+    makeScene();
+    rotK = "next";
+    rotAt = Date.now();
+    showSlide("next", Date.now());
     openOv(tvO, tvFx);
     window.YEPMusic?.tvEnter(); // mode TV: musik latar berhenti
     tvFx.rate(4200);
@@ -512,6 +684,7 @@
     if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
   };
   const closeTv = () => {
+    clearTimeout(qTimer);
     closeOv(tvO, tvFx);
     window.YEPMusic?.tvExit();
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
