@@ -329,7 +329,8 @@
           view = "", // "" otomatis | "write" | "pw"
           pwErr = false,
           sendT = 0,
-          monOn = false, // monitor (laptop) lagi online?
+          monOn = false, // monitor (laptop) lagi online? (salah satu server bilang online)
+          monBy = new Map(),
           boxed = new Set(); // server yang udah dititipin doa (kotak surat) di sesi ini
         const conn = (t, c) => {
           const el = $("#conn");
@@ -357,16 +358,27 @@
             v.innerHTML = `<div class="big">😕</div><h1>Browser nggak didukung</h1><p>Buka link ini di Chrome / Safari versi terbaru ya.</p>`;
             return;
           }
+          // room ini udah di-reset host (QR-nya diganti): doa di room ini nggak dipakai lagi
+          if (state && state.gone) {
+            v.innerHTML = `<div class="big">🔄</div><h1>Room doa udah diganti</h1>
+              <p>Host udah bikin room doa yang baru. <b>Scan QR yang baru</b> di monitor (atau minta link barunya) buat kirim doa ya.</p>
+              ${me.text ? `<div class="mine">${esc(me.text)}<small>— doa kamu kemarin, tinggal salin &amp; kirim lagi</small></div>` : ""}`;
+            return;
+          }
           // udah kirim (atau lagi ngirim): tampilin doanya sendiri
           if (me.sent && view !== "write" && view !== "pw") {
             const ok = me.done || acked(),
-              titip = !ok && me.boxed;
+              // udah dititipin & monitor emang nggak online (kalau monitor online, tanda terimanya bentar lagi nyampe)
+              titip = !ok && me.boxed && !(monOn && state && state.live),
+              tutup = titip && state && !state.live;
             v.innerHTML = `<div class="big">${ok ? "🙏" : titip ? "📮" : '<span class="spin">⏳</span>'}</div>
               <h1>${ok ? "Doa kamu udah <em>sampai</em>" : titip ? "Doa kamu udah <em>dititipin</em>" : "Lagi ngirim…"}</h1>
               <p>${
                 ok
                   ? "Tersegel &amp; anonim di layar. Kebuka bareng-bareng pas <b>1 Jan 2027 · 00.00</b>. Aamiin 🤲"
-                  : titip
+                  : tutup
+                    ? "Room doa lagi ditutup host. Doa kamu tetap tersimpan aman (terkunci) &amp; <b>masuk otomatis pas room dibuka lagi</b>. Halaman ini boleh ditutup kok 🤲"
+                    : titip
                     ? "Monitor lagi offline. Doa kamu disimpan aman (terkunci) &amp; <b>masuk otomatis pas monitor nyala</b>. Halaman ini boleh ditutup kok 🤲"
                     : "Jangan tutup halaman ini dulu ya, nunggu server nerima."
               }</p>
@@ -433,7 +445,7 @@
         // kirim lewat semua server, diulang tiap 4 detik sampai monitor bales "udah masuk"
         const push = async () => {
           clearTimeout(sendT);
-          if (!me.sent || me.done) return;
+          if (!me.sent || me.done || (state && state.gone)) return;
           if (acked()) {
             me.done = true;
             me.re = false;
@@ -469,10 +481,11 @@
           sendT = setTimeout(push, 4000);
         };
 
-        const onMsg = (topic, buf) => {
+        const onMsg = (topic, buf, cl) => {
           if (topic === T("mon")) {
             const was = monOn;
-            monOn = buf.toString() === "1";
+            monBy.set(cl, buf.toString() === "1");
+            monOn = [...monBy.values()].some(Boolean);
             if (was !== monOn && document.activeElement?.id !== "txt") draw();
             return;
           }
@@ -484,7 +497,7 @@
             return;
           }
           if (!m || typeof m !== "object") return;
-          if (state && m.at && state.at && m.at < state.at && m.live === state.live) return; // pesan lama dari server lain
+          if (state && m.at && state.at && m.at < state.at) return; // pesan lama dari server lain (urutan pakai waktu, bukan server mana duluan)
           state = m;
           if (me.sent && !me.done && acked()) {
             me.done = true;
@@ -506,11 +519,13 @@
               if (me.sent && !me.done) push();
             });
             c.on("offline", () => {
+              monBy.delete(c);
+              monOn = [...monBy.values()].some(Boolean);
               boxed.delete(c); // nyambung lagi: titip ulang ke server ini (bisa aja servernya sempat restart)
               !mqs.some((x) => x.connected) && conn("Offline", "bad");
             });
             c.on("error", () => {});
-            c.on("message", onMsg);
+            c.on("message", (t, b) => onMsg(t, b, c));
             return c;
           });
           setInterval(() => !state && mqs.forEach((c) => c.connected && c.publish(T("hello"), "{}", { qos: 1 })), 3000);

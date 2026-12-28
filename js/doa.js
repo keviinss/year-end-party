@@ -361,10 +361,12 @@
     });
     drawRoom();
   };
-  const disconnect = () => {
+  // gone = room ini di-reset (diganti room baru): HP yang masih di room lama dikasih tau buat scan QR baru
+  const disconnect = (gone) => {
+    const body = gone ? JSON.stringify({ live: false, gone: true, people: PEOPLE, who: [], acks: [], at: Date.now() }) : stateBody(false);
     mqs.forEach((c) => {
       if (c.connected) {
-        c.publish(TP("state"), stateBody(false), { retain: true, qos: 1 });
+        c.publish(TP("state"), body, { retain: true, qos: 1 });
         c.publish(TP("mon"), "0", { retain: true, qos: 1 });
       }
       setTimeout(() => c.end(false), 300);
@@ -505,7 +507,7 @@
       render();
       // kode room diganti: HP yang dulu udah kirim (catatannya nyimpen di HP) mulai dari awal lagi pas scan QR baru
       const was = mqs.length > 0;
-      if (was) disconnect();
+      if (was) disconnect(true);
       newRoom();
       drawRoom();
       if (on) connect();
