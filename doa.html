@@ -380,7 +380,9 @@
                     ? "Room doa lagi ditutup host. Doa kamu tetap tersimpan aman (terkunci) &amp; <b>masuk otomatis pas room dibuka lagi</b>. Halaman ini boleh ditutup kok 🤲"
                     : titip
                     ? "Monitor lagi offline. Doa kamu disimpan aman (terkunci) &amp; <b>masuk otomatis pas monitor nyala</b>. Halaman ini boleh ditutup kok 🤲"
-                    : "Jangan tutup halaman ini dulu ya, nunggu server nerima."
+                    : me.boxed
+                      ? "Doa kamu udah aman di server, tinggal nunggu monitor nerima. Halaman ini boleh ditutup kok."
+                      : "Jangan tutup halaman ini dulu ya, nunggu server nerima."
               }</p>
               <div class="mine">${esc(me.text)}<small>— doa kamu, cuma kelihatan di HP ini</small></div>
               ${ok ? `<button type="button" class="link" id="again">Mau ganti doa? (minta Kevin)</button>` : ""}`;

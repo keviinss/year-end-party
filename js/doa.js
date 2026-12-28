@@ -362,8 +362,27 @@
     drawRoom();
   };
   // gone = room ini di-reset (diganti room baru): HP yang masih di room lama dikasih tau buat scan QR baru
+  const goneBody = () => JSON.stringify({ live: false, gone: true, people: PEOPLE, who: [], acks: [], at: Date.now() });
+  // reset pas room lagi dimatiin (nggak nyambung): nyambung sebentar ke room lama cuma buat ngabarin "udah diganti"
+  const announceGone = async (old) => {
+    try {
+      if (!window.mqtt) await load(LIBS[0]);
+    } catch (e) {
+      return;
+    }
+    const T = (k) => `yep-doa/${old}/${k}`;
+    BROKERS.forEach((b) => {
+      const c = window.mqtt.connect(b.url, { username: b.username, password: b.password, reconnectPeriod: 0, connectTimeout: 15000 });
+      c.on("connect", () => {
+        c.publish(T("state"), goneBody(), { retain: true, qos: 1 });
+        c.publish(T("mon"), "0", { retain: true, qos: 1 }, () => c.end());
+      });
+      c.on("error", () => c.end());
+      setTimeout(() => c.end(true), 20000);
+    });
+  };
   const disconnect = (gone) => {
-    const body = gone ? JSON.stringify({ live: false, gone: true, people: PEOPLE, who: [], acks: [], at: Date.now() }) : stateBody(false);
+    const body = gone ? goneBody() : stateBody(false);
     mqs.forEach((c) => {
       if (c.connected) {
         c.publish(TP("state"), body, { retain: true, qos: 1 });
@@ -508,6 +527,7 @@
       // kode room diganti: HP yang dulu udah kirim (catatannya nyimpen di HP) mulai dari awal lagi pas scan QR baru
       const was = mqs.length > 0;
       if (was) disconnect(true);
+      else announceGone(room);
       newRoom();
       drawRoom();
       if (on) connect();
@@ -519,7 +539,8 @@
     askPw("⬇️ Download backup doa", "File backup berisi semua doa (tanpa nama).<br />Cuma Kevin yang tau passwordnya 😉", () => {
     const urut = [...st.list].sort((a, b) => a.s - b.s);
     // "kunci" = sidik jari token HP (bukan nama), biar habis dipulihkan HP yang sama masih bisa ganti doanya
-    const blob = new Blob([JSON.stringify({ doa: urut.map((d) => d.t), sudah_kirim: st.who, kunci: urut.map((d) => d.k), dibuat: new Date().toISOString() }, null, 2)], {
+    // room & kunci_room ikut, biar kalau dipulihin di laptop lain, QR yang udah dibagi tetap nyambung ke laptop itu
+    const blob = new Blob([JSON.stringify({ doa: urut.map((d) => d.t), sudah_kirim: st.who, kunci: urut.map((d) => d.k), room, kunci_room: store.get("yep-doa-key", null), dibuat: new Date().toISOString() }, null, 2)], {
       type: "application/json",
     });
     const a = document.createElement("a");
@@ -556,13 +577,31 @@
       list.push({ k, t, s: list.length });
     });
     const who = [...new Set((Array.isArray(b.sudah_kirim) ? b.sudah_kirim : []).filter((n) => PEOPLE.includes(n)))];
-    if (!list.length) return alert("Backup-nya kosong, nggak ada doa yang bisa dipulihin.");
+    // room + kunci dari backup (pindah laptop): dicek dulu kuncinya beneran bisa dipakai
+    let mv = null;
+    const kr = b.kunci_room;
+    if (typeof b.room === "string" && /^[A-Z0-9]{5}$/.test(b.room) && kr && kr.priv && kr.pub && (b.room !== room || JSON.stringify(kr) !== JSON.stringify(store.get("yep-doa-key", null)))) {
+      try {
+        await crypto.subtle.importKey("jwk", kr.priv, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+        mv = { room: b.room, key: { priv: kr.priv, pub: { kty: kr.pub.kty, crv: kr.pub.crv, x: kr.pub.x, y: kr.pub.y } } };
+      } catch (e) {}
+    }
+    if (!list.length && !mv) return alert("Backup-nya kosong, nggak ada doa yang bisa dipulihin.");
     const tgl = b.dibuat && !isNaN(new Date(b.dibuat)) ? ` (dibuat ${new Date(b.dibuat).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })})` : "";
-    askPw("⬆️ Pulihkan dari backup", `Ketemu <b>${list.length} doa</b> &amp; <b>${who.length} nama</b>${esc(tgl)}.<br />Doa yang sekarang ada di layar <b>diganti</b> sama isi backup ini.`, () => {
+    askPw("⬆️ Pulihkan dari backup", `Ketemu <b>${list.length} doa</b> &amp; <b>${who.length} nama</b>${esc(tgl)}.<br />Doa yang sekarang ada di layar <b>diganti</b> sama isi backup ini.${mv ? "<br />📱 QR / room dari backup juga dipakai di laptop ini." : ""}`, () => {
       st = read();
       if (st.list.length && !confirm(`Sekarang ada ${st.list.length} doa di layar, bakal diganti sama ${list.length} doa dari backup. Lanjut?`)) return;
       st = { list, who };
       save();
+      if (mv) {
+        // pindah laptop: pakai room & kunci dari backup, room langsung dibuka. HP yang scan QR lama nyambung ke sini
+        if (mqs.length) disconnect();
+        store.set("yep-doa-key", mv.key);
+        store.set("yep-doa-room", mv.room);
+        store.set("yep-doa-on", true);
+        alert(`Udah dipulihin ✅\nRoom ${mv.room} (QR yang udah dibagi) sekarang nyambung ke laptop ini.\nJangan buka web doa di laptop lama lagi ya, biar doanya nggak kebagi ke 2 laptop.`);
+        return setTimeout(() => location.reload(), 400);
+      }
       fresh = true;
       render();
       pub();
