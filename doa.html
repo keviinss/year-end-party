@@ -325,7 +325,8 @@
         const myK = fp(me.tok);
         let state = null,
           mqs = [],
-          draft = me.text || "",
+          draft = me.draft ?? me.text ?? "", // ketikan disimpan di HP, biar nggak hilang kalau tab ke-reload (iPhone sering gini pas pindah aplikasi)
+          lama = false, // udah nunggu lama tapi status room belum kebaca
           view = "", // "" otomatis | "write" | "pw"
           pwErr = false,
           sendT = 0,
@@ -398,7 +399,9 @@
             return;
           }
           if (!state) {
-            v.innerHTML = `<div class="big"><span class="spin">⏳</span></div><h1>Nyambung ke monitor…</h1><p>Pastikan internetnya nyala ya.</p>`;
+            v.innerHTML = lama
+              ? `<div class="big">💤</div><h1>Monitor lagi offline</h1><p>Room doa belum kebaca. Coba buka lagi link ini <b>nanti</b> ya (pastikan internet nyala). Halaman ini juga nyoba nyambung terus.</p>`
+              : `<div class="big"><span class="spin">⏳</span></div><h1>Nyambung ke monitor…</h1><p>Pastikan internetnya nyala ya.</p>`;
             return;
           }
           if (!state.live) {
@@ -461,7 +464,7 @@
           if (state && state.live && state.key) {
             try {
               const box = await seal(me.text, state.key);
-              const body = JSON.stringify({ who: me.who, tok: me.tok, re: !!me.re, ...box });
+              const body = JSON.stringify({ who: me.who, tok: me.tok, re: !!me.re, ts: me.ts || 0, ...box });
               // kotak surat (retained): disimpan server sampai monitor ngambil, jadi laptop nggak harus nyala.
               // Sekali per server per sesi; dikosongin lagi sama monitor habis diambil
               mqs.forEach((c) => {
@@ -510,6 +513,10 @@
           if (document.activeElement && document.activeElement.id === "txt") return;
           draw();
         };
+        setTimeout(() => {
+          lama = true;
+          if (!state) draw();
+        }, 15000);
         const start = () => {
           if (!room || !window.mqtt) return conn(window.mqtt ? "No room" : "Gagal muat", "bad");
           const cid = "yepdoap_" + Math.random().toString(16).slice(2, 10);
@@ -563,6 +570,8 @@
         $("#view").addEventListener("input", (e) => {
           if (e.target.id !== "txt") return;
           draft = e.target.value.slice(0, MAX());
+          me.draft = draft;
+          saveMe();
           $("#cnt").textContent = `${draft.length}/${MAX()}`;
           $("#send").disabled = !draft.trim();
         });
@@ -588,6 +597,8 @@
           const t = clean(draft.trim().slice(0, MAX())).trim();
           if (!t || !me.who) return;
           me.text = t;
+          me.ts = Date.now(); // waktu kirim: kalau doa diganti, versi lama yang telat nyampe nggak nimpa yang baru
+          delete me.draft;
           me.sent = true;
           me.done = false;
           me.boxed = false;

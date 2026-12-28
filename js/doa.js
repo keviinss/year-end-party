@@ -437,8 +437,10 @@
     if (had >= 0) {
       // kirim ulang: cuma boleh kalau udah dibukain Kevin (password di HP-nya). Kartunya tetap di tempat.
       const d = st.list[had];
-      if (m.re && (d.t !== text || d.k !== k)) {
-        Object.assign(d, { k, t: text, n: nk });
+      // versi lama yang telat nyampe (misal dari server yang sempat mati) nggak boleh nimpa doa yang lebih baru
+      const ts = Number.isFinite(m.ts) ? m.ts : 0;
+      if (m.re && (d.t !== text || d.k !== k) && !(d.ts && ts < d.ts)) {
+        Object.assign(d, { k, t: text, n: nk, ts });
         if (!st.who.includes(m.who)) st.who.push(m.who);
         save();
         render();
@@ -447,7 +449,7 @@
     }
     if (st.who.includes(m.who) && !m.re) return pub(); // udah pernah kirim
     fix();
-    st.list.push({ k, t: text, n: nk });
+    st.list.push({ k, t: text, n: nk, ts: Number.isFinite(m.ts) ? m.ts : 0 });
     shuffle();
     if (!st.who.includes(m.who)) st.who.push(m.who);
     save();
